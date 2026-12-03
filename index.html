@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FotoFy</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -15,7 +16,8 @@
                         cream: '#FAF8F5',
                         primary: '#2D2A32',
                         secondary: '#7A7582',
-                        lavender: '#C8B6FF',
+                        lavender: '#D8B4FE',
+                        pearl: '#E9D5FF',
                         peach: '#FFD6BA',
                         mint: '#B8E0D2',
                         rose: '#F4C2C2',
@@ -28,169 +30,953 @@
     </script>
     <style>
         body { background-color: #FAF8F5; color: #2D2A32; -webkit-tap-highlight-color: transparent; }
+        .pearlescent {
+            background: linear-gradient(135deg, #ffffff 0%, #F3E8FF 40%, #E9D5FF 70%, #D8B4FE 100%);
+            position: relative;
+        }
+        .pearlescent::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.8) 0%, transparent 40%);
+            pointer-events: none;
+        }
         .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #EFECE6; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .like-anim { animation: likePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes likePop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .toast { animation: slideUp 0.3s ease-out forwards; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex justify-center">
     <div class="w-full max-w-xl bg-cream min-h-screen relative pb-24 shadow-2xl shadow-primary/5">
         
         <!-- Шапка -->
-        <header class="sticky top-0 z-30 glass px-4 py-3 flex justify-between items-center border-b border-border">
-            <h1 class="text-xl font-bold tracking-tight text-primary">FotoFy</h1>
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-lavender to-peach border border-border overflow-hidden cursor-pointer"></div>
+        <header class="sticky top-0 z-30 pearlescent px-4 py-3 flex justify-between items-center border-b border-border shadow-sm">
+            <div class="flex items-center gap-2">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-lavender drop-shadow-sm">
+                    <path d="M12 22C12 22 20 18 20 12C20 8 16 4 12 4C8 4 4 8 4 12C4 18 12 22 12 22Z" fill="#E9D5FF" stroke="#D8B4FE" stroke-width="1.5"/>
+                    <path d="M12 14C13.6569 14 15 12.6569 15 11C15 9.34315 13.6569 8 12 8C10.3431 8 9 9.34315 9 11C9 12.6569 10.3431 14 12 14Z" fill="#D8B4FE"/>
+                    <path d="M12 14V20" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12 17H15" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12 17H9" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <h1 class="text-xl font-bold tracking-tight text-primary">FotoFy</h1>
+            </div>
+            <div id="headerAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-lavender to-peach border border-white/50 overflow-hidden cursor-pointer shadow-sm" onclick="app.navigate('profile')"></div>
         </header>
 
-        <!-- Основной контент: Лента -->
-        <main class="p-4 space-y-4">
-            
-            <!-- Пост 1: Фото -->
-            <article class="bg-white rounded-3xl p-4 border border-border shadow-sm">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-mint to-lavender border border-border"></div>
-                    <div>
-                        <h4 class="font-bold text-sm text-primary">Анна Смирнова</h4>
-                        <p class="text-xs text-secondary">@anna_art · 2 ч. назад</p>
-                    </div>
-                </div>
-                <p class="text-primary text-sm leading-relaxed mb-3">Утренний свет и пастельные тона 🌸 Идеальное начало дня для творчества.</p>
-                <img src="https://images.unsplash.com/photo-1516834474-48c0abc2a902?w=800&auto=format&fit=crop&q=80" class="w-full rounded-2xl border border-border object-cover max-h-96" alt="Post image">
-                <div class="flex items-center gap-6 mt-4 pt-3 border-t border-border">
-                    <button class="flex items-center gap-1.5 text-rose transition-colors group">
-                        <i data-lucide="heart" class="w-5 h-5 fill-rose"></i>
-                        <span class="text-xs font-medium">128</span>
-                    </button>
-                    <button class="flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
-                        <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        <span class="text-xs font-medium">14</span>
-                    </button>
-                </div>
-            </article>
+        <!-- Основной контент -->
+        <main id="mainContent" class="p-4 space-y-4 min-h-[60vh]"></main>
 
-            <!-- Пост 2: Видео -->
-            <article class="bg-white rounded-3xl p-4 border border-border shadow-sm">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-peach to-rose border border-border"></div>
+        <!-- Нижняя навигация -->
+        <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass rounded-2xl shadow-lg shadow-primary/5 px-4 py-3 flex justify-between items-center z-40 border border-border">
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="feed">
+                <i data-lucide="home" class="w-6 h-6"></i><span class="text-[10px] font-medium">Лента</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="gallery">
+                <i data-lucide="image" class="w-6 h-6"></i><span class="text-[10px] font-medium">Галерея</span>
+            </button>
+            <button onclick="app.openStudio()" class="w-12 h-12 bg-lavender text-primary rounded-full flex items-center justify-center shadow-md shadow-lavender/40 hover:scale-105 transition-transform -mt-6 border-4 border-cream">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="saved">
+                <i data-lucide="bookmark" class="w-6 h-6"></i><span class="text-[10px] font-medium">Сохраненное</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="profile">
+                <i data-lucide="user" class="w-6 h-6"></i><span class="text-[10px] font-medium">Профиль</span>
+            </button>
+        </nav>
+
+        <!-- Модальное окно: Онбординг -->
+        <div id="onboardingModal" class="fixed inset-0 z-50 bg-cream/95 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm border border-border shadow-xl">
+                <h2 class="text-2xl font-bold text-primary mb-1">Добро пожаловать!</h2>
+                <p class="text-secondary text-sm mb-6">Создайте профиль, чтобы начать.</p>
+                <div class="space-y-4">
+                    <input id="onboardName" type="text" placeholder="Ваше имя" class="w-full px-4 py-3 rounded-xl bg-cream border border-border focus:border-lavender focus:outline-none">
+                    <input id="onboardHandle" type="text" placeholder="@никнейм" class="w-full px-4 py-3 rounded-xl bg-cream border border-border focus:border-lavender focus:outline-none">
                     <div>
-                        <h4 class="font-bold text-sm text-primary">Максим Дизайн</h4>
-                        <p class="text-xs text-secondary">@max_design · 5 ч. назад</p>
-                    </div>
-                </div>
-                <p class="text-primary text-sm leading-relaxed mb-3">Процесс создания нового интерфейса в FotoFy Studio 🎨</p>
-                <div class="relative w-full rounded-2xl border border-border overflow-hidden bg-black">
-                    <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&auto=format&fit=crop&q=80" class="w-full max-h-96 object-cover opacity-80" alt="Video thumbnail">
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
-                            <i data-lucide="play" class="w-5 h-5 text-primary fill-primary ml-0.5"></i>
+                        <label class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2 block">Аватар</label>
+                        <div class="flex gap-3 mb-3">
+                            <button onclick="app.selectAvatar('bg-gradient-to-br from-lavender to-peach')" class="w-10 h-10 rounded-full bg-gradient-to-br from-lavender to-peach border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
+                            <button onclick="app.selectAvatar('bg-gradient-to-br from-mint to-lavender')" class="w-10 h-10 rounded-full bg-gradient-to-br from-mint to-lavender border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
+                            <label class="w-10 h-10 rounded-full bg-cream border border-border flex items-center justify-center cursor-pointer hover:border-lavender transition-all">
+                                <i data-lucide="upload" class="w-4 h-4 text-secondary"></i>
+                                <input type="file" id="avatarUpload" class="hidden" accept="image/*" onchange="app.handleAvatarUpload(this)">
+                            </label>
                         </div>
                     </div>
-                </div>
-                <div class="flex items-center gap-6 mt-4 pt-3 border-t border-border">
-                    <button class="flex items-center gap-1.5 text-secondary hover:text-rose transition-colors group">
-                        <i data-lucide="heart" class="w-5 h-5"></i>
-                        <span class="text-xs font-medium">84</span>
-                    </button>
-                    <button class="flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
-                        <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        <span class="text-xs font-medium">5</span>
-                    </button>
-                </div>
-            </article>
-
-            <!-- Пост 3: Текстовый тред -->
-            <article class="bg-white rounded-3xl p-4 border border-border shadow-sm">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-lavender to-peach border border-border"></div>
-                    <div>
-                        <h4 class="font-bold text-sm text-primary">FotoFy Official</h4>
-                        <p class="text-xs text-secondary">@fotofy · 1 д. назад</p>
-                    </div>
-                </div>
-                <p class="text-primary text-sm leading-relaxed">Добро пожаловать в новую эру визуального контента! 🚀<br><br>Теперь создавать эстетичные истории стало еще проще. Пробуйте новые пастельные фильтры и делитесь вдохновением с сообществом.</p>
-                <div class="flex items-center gap-6 mt-4 pt-3 border-t border-border">
-                    <button class="flex items-center gap-1.5 text-secondary hover:text-rose transition-colors group">
-                        <i data-lucide="heart" class="w-5 h-5"></i>
-                        <span class="text-xs font-medium">342</span>
-                    </button>
-                    <button class="flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
-                        <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        <span class="text-xs font-medium">28</span>
-                    </button>
-                </div>
-            </article>
-        </main>
-
-        <!-- Модальное окно: FotoFy Studio (Скрыто по умолчанию, класс 'hidden' можно убрать для просмотра) -->
-        <div id="studioModal" class="fixed inset-0 z-50 bg-cream hidden flex-col">
-            <div class="flex justify-between items-center p-4 border-b border-border bg-white/50 backdrop-blur-md">
-                <button class="text-secondary hover:text-primary"><i data-lucide="x" class="w-6 h-6"></i></button>
-                <h3 class="font-bold text-primary">FotoFy Studio</h3>
-                <button class="bg-lavender text-primary px-4 py-1.5 rounded-full text-sm font-bold hover:bg-lavender/90 transition-colors">Опубликовать</button>
-            </div>
-            <div class="flex-1 relative overflow-hidden flex flex-col bg-black">
-                <div class="flex-1 flex items-center justify-center relative">
-                    <img src="https://images.unsplash.com/photo-1516834474-48c0abc2a902?w=800&auto=format&fit=crop&q=80" class="max-w-full max-h-full object-contain" alt="Canvas preview">
-                    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 bg-white/80 backdrop-blur px-4 py-2 rounded-xl border border-border">
-                        <p class="text-primary font-bold text-lg" style="font-family: 'Plus Jakarta Sans', sans-serif;">Утренний свет 🌸</p>
-                    </div>
-                </div>
-                
-                <!-- Панель управления студией -->
-                <div class="bg-white border-t border-border p-4 space-y-4 max-h-[40vh] overflow-y-auto hide-scrollbar">
-                    <div class="flex gap-2 mb-2">
-                        <button class="flex-1 py-2 rounded-xl text-sm font-bold bg-lavender text-primary">Фильтры</button>
-                        <button class="flex-1 py-2 rounded-xl text-sm font-bold bg-cream text-secondary">Текст</button>
-                        <button class="flex-1 py-2 rounded-xl text-sm font-bold bg-cream text-secondary">Обрезка</button>
-                    </div>
-                    <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-                        <button class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-lavender bg-lavender/20 text-primary">Оригинал</button>
-                        <button class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary">Лаванда</button>
-                        <button class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary">Персик</button>
-                        <button class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary">Мята</button>
-                        <button class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary">Пленка</button>
-                    </div>
-                    <div class="space-y-3">
-                        <div>
-                            <div class="flex justify-between mb-1"><label class="text-[10px] text-secondary uppercase">Яркость</label><span class="text-[10px] text-secondary">100%</span></div>
-                            <input type="range" min="50" max="150" value="100" class="w-full accent-lavender h-1 bg-border rounded-lg appearance-none cursor-pointer">
-                        </div>
-                        <div>
-                            <div class="flex justify-between mb-1"><label class="text-[10px] text-secondary uppercase">Насыщенность</label><span class="text-[10px] text-secondary">100%</span></div>
-                            <input type="range" min="0" max="200" value="100" class="w-full accent-lavender h-1 bg-border rounded-lg appearance-none cursor-pointer">
-                        </div>
-                    </div>
+                    <button onclick="app.completeOnboarding()" class="w-full bg-lavender text-primary font-bold py-3 rounded-xl hover:bg-lavender/90 transition-colors mt-4">Создать профиль</button>
                 </div>
             </div>
         </div>
 
-        <!-- Нижняя навигация -->
-        <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass rounded-2xl shadow-lg shadow-primary/5 px-6 py-3 flex justify-between items-center z-40 border border-border">
-            <button class="flex flex-col items-center gap-1 text-lavender">
-                <i data-lucide="home" class="w-6 h-6"></i>
-                <span class="text-[10px] font-medium">Лента</span>
-            </button>
-            <button class="flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors">
-                <i data-lucide="image" class="w-6 h-6"></i>
-                <span class="text-[10px] font-medium">Галерея</span>
-            </button>
-            <button class="w-12 h-12 bg-lavender text-primary rounded-full flex items-center justify-center shadow-md shadow-lavender/40 hover:scale-105 transition-transform -mt-6 border-4 border-cream">
-                <i data-lucide="plus" class="w-6 h-6"></i>
-            </button>
-            <button class="flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors">
-                <i data-lucide="bookmark" class="w-6 h-6"></i>
-                <span class="text-[10px] font-medium">Сохраненное</span>
-            </button>
-            <button class="flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors">
-                <i data-lucide="user" class="w-6 h-6"></i>
-                <span class="text-[10px] font-medium">Профиль</span>
-            </button>
-        </nav>
+        <!-- Модальное окно: Studio -->
+        <div id="studioModal" class="fixed inset-0 z-50 bg-cream hidden flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-border bg-white/50 backdrop-blur-md">
+                <button onclick="app.closeStudio()" class="text-secondary hover:text-primary"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <h3 class="font-bold text-primary">FotoFy Studio</h3>
+                <button id="exportBtn" class="bg-lavender text-primary px-4 py-1.5 rounded-full text-sm font-bold hover:bg-lavender/90 transition-colors">Опубликовать</button>
+            </div>
+            <div id="studioContainer" class="flex-1 relative overflow-hidden flex flex-col"></div>
+        </div>
+
+        <!-- Модальное окно: Просмотр поста -->
+        <div id="postDetailModal" class="fixed inset-0 z-50 bg-black/90 hidden flex-col overflow-y-auto">
+            <div class="sticky top-0 z-10 flex justify-between items-center p-4 bg-black/50 backdrop-blur-md">
+                <button onclick="app.closePostDetail()" class="text-white hover:text-lavender"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <span class="text-white font-medium text-sm">Публикация</span>
+                <div class="w-6"></div>
+            </div>
+            <div id="postDetailContent" class="p-4 max-w-xl mx-auto w-full space-y-4"></div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toastContainer" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
     </div>
-    
+
     <script>
-        // Минимальный скрипт только для рендеринга иконок Lucide (не содержит бизнес-логики)
-        lucide.createIcons();
+        const SUPABASE_URL = 'https://rchjucmnkpkyzuwabhzz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_SrMN7cZ5XtNgZicwFe8xuQ_I2oRcZNw';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const app = {
+            user: JSON.parse(localStorage.getItem('fotofy_user')) || null,
+            currentTab: 'feed',
+            selectedAvatarClass: 'bg-gradient-to-br from-lavender to-peach',
+            customAvatarUrl: null,
+
+            init() {
+                lucide.createIcons();
+                if (!this.user) {
+                    document.getElementById('onboardingModal').classList.remove('hidden');
+                    document.getElementById('onboardingModal').classList.add('flex');
+                } else {
+                    this.updateHeaderAvatar();
+                    this.navigate('feed');
+                }
+                this.setupGlobalEventDelegation();
+            },
+
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                const bg = type === 'error' ? 'bg-rose text-primary' : 'bg-mint text-primary';
+                toast.className = `toast pointer-events-auto ${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-white/20`;
+                toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-5 h-5"></i> ${message}`;
+                container.appendChild(toast);
+                lucide.createIcons();
+                setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+            },
+
+            selectAvatar(className) {
+                this.selectedAvatarClass = className;
+                this.customAvatarUrl = null;
+                document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('border-primary'));
+                event.target.classList.add('border-primary');
+            },
+
+            handleAvatarUpload(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.customAvatarUrl = e.target.result;
+                        document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('border-primary'));
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            },
+
+            completeOnboarding() {
+                const name = document.getElementById('onboardName').value.trim();
+                const handle = document.getElementById('onboardHandle').value.trim().replace('@', '');
+                if (!name || !handle) return this.showToast('Заполните имя и никнейм', 'error');
+                this.user = { name, handle: `@${handle}`, avatar: this.customAvatarUrl || this.selectedAvatarClass, isCustomAvatar: !!this.customAvatarUrl };
+                localStorage.setItem('fotofy_user', JSON.stringify(this.user));
+                document.getElementById('onboardingModal').classList.add('hidden');
+                document.getElementById('onboardingModal').classList.remove('flex');
+                this.updateHeaderAvatar();
+                this.navigate('feed');
+                this.showToast('Профиль создан!');
+            },
+
+            updateHeaderAvatar() {
+                const el = document.getElementById('headerAvatar');
+                if (this.user.isCustomAvatar) {
+                    el.className = 'w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm';
+                    el.innerHTML = `<img src="${this.user.avatar}" class="w-full h-full object-cover">`;
+                } else {
+                    el.className = `w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm ${this.user.avatar}`;
+                    el.innerHTML = '';
+                }
+            },
+
+            navigate(tab) {
+                this.currentTab = tab;
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.toggle('text-lavender', btn.dataset.tab === tab);
+                    btn.classList.toggle('text-secondary', btn.dataset.tab !== tab);
+                });
+                const main = document.getElementById('mainContent');
+                main.innerHTML = '<div class="flex justify-center py-10"><i data-lucide="loader-2" class="w-8 h-8 text-lavender animate-spin"></i></div>';
+                lucide.createIcons();
+                
+                if (tab === 'feed') this.renderFeed();
+                else if (tab === 'gallery') this.renderGallery();
+                else if (tab === 'saved') this.renderSaved();
+                else if (tab === 'profile') this.renderProfile();
+            },
+
+            setupGlobalEventDelegation() {
+                document.getElementById('mainContent').addEventListener('click', async (e) => {
+                    const likeBtn = e.target.closest('.like-btn');
+                    if (likeBtn) {
+                        const postId = likeBtn.dataset.postId;
+                        const icon = likeBtn.querySelector('svg');
+                        const countEl = likeBtn.querySelector('.like-count');
+                        let count = parseInt(likeBtn.dataset.likes);
+                        icon.classList.add('fill-rose', 'text-rose', 'like-anim');
+                        count++;
+                        countEl.textContent = count;
+                        likeBtn.dataset.likes = count;
+                        setTimeout(() => icon.classList.remove('like-anim'), 300);
+                        await supabase.from('posts').update({ likes_count: count }).eq('id', postId);
+                        return;
+                    }
+
+                    const commentBtn = e.target.closest('.comment-btn');
+                    if (commentBtn) {
+                        const article = commentBtn.closest('.post-card') || commentBtn.closest('.post-detail-card');
+                        const section = article.querySelector('.comments-section');
+                        section.classList.toggle('hidden');
+                        if (!section.classList.contains('hidden') && section.querySelector('.comments-list').children.length === 0) {
+                            this.loadComments(article.dataset.postId, section.querySelector('.comments-list'));
+                        }
+                        return;
+                    }
+
+                    const sendCommentBtn = e.target.closest('.send-comment');
+                    if (sendCommentBtn) {
+                        const article = sendCommentBtn.closest('.post-card') || sendCommentBtn.closest('.post-detail-card');
+                        const postId = article.dataset.postId;
+                        const input = article.querySelector('.comment-input');
+                        const content = input.value.trim();
+                        if (!content) return;
+                        const { error } = await supabase.from('comments').insert({ post_id: postId, author_name: this.user.name, content: content });
+                        if (error) this.showToast('Ошибка отправки', 'error');
+                        else { input.value = ''; this.loadComments(postId, article.querySelector('.comments-list')); }
+                        return;
+                    }
+
+                    const saveBtn = e.target.closest('.save-btn');
+                    if (saveBtn) {
+                        const postId = saveBtn.dataset.postId;
+                        const isSaved = saveBtn.dataset.saved === 'true';
+                        const icon = saveBtn.querySelector('svg');
+                        if (isSaved) {
+                            await supabase.from('saved_posts').delete().match({ user_handle: this.user.handle, post_id: postId });
+                            saveBtn.dataset.saved = 'false';
+                            icon.classList.remove('fill-lavender', 'text-lavender');
+                            this.showToast('Удалено из сохраненного');
+                            if (this.currentTab === 'saved') this.renderSaved();
+                        } else {
+                            await supabase.from('saved_posts').insert({ user_handle: this.user.handle, post_id: postId });
+                            saveBtn.dataset.saved = 'true';
+                            icon.classList.add('fill-lavender', 'text-lavender');
+                            this.showToast('Сохранено');
+                        }
+                        return;
+                    }
+
+                    const gridPost = e.target.closest('.grid-post-item');
+                    if (gridPost && this.currentTab === 'profile') {
+                        this.openPostDetail(gridPost.dataset.postId);
+                        return;
+                    }
+
+                    const togglePrivacyBtn = e.target.closest('.toggle-privacy-btn');
+                    if (togglePrivacyBtn && this.currentTab === 'gallery') {
+                        const postId = togglePrivacyBtn.dataset.postId;
+                        const isPrivate = togglePrivacyBtn.dataset.private === 'true';
+                        const { error } = await supabase.from('posts').update({ is_private: !isPrivate }).eq('id', postId);
+                        if (!error) {
+                            this.showToast(isPrivate ? 'Опубликовано в ленте!' : 'Скрыто в приватное');
+                            this.renderGallery();
+                        }
+                        return;
+                    }
+                });
+            },
+
+            async renderFeed() {
+                const main = document.getElementById('mainContent');
+                const { data, error } = await supabase.from('posts').select('*').eq('is_private', false).order('created_at', { ascending: false });
+                if (error) return this.showToast('Ошибка загрузки', 'error');
+                
+                if (!data || data.length === 0) {
+                    main.innerHTML = `
+                        <div class="text-center py-20 px-6">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-border shadow-sm">
+                                <i data-lucide="sparkles" class="w-8 h-8 text-lavender"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-primary mb-2">Пока нет публикаций</h3>
+                            <p class="text-secondary text-sm mb-6">Будьте первым, кто создаст пост в этой ленте!</p>
+                            <button onclick="app.openStudio()" class="bg-lavender text-primary px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-lavender/90 transition-colors">Создать первый пост</button>
+                        </div>`;
+                    lucide.createIcons();
+                    return;
+                }
+
+                main.innerHTML = data.map(post => this.createPostHTML(post)).join('');
+                lucide.createIcons();
+                await this.checkSavedStatuses(data.map(p => p.id));
+            },
+
+            createPostHTML(post, isDetail = false) {
+                const date = new Date(post.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                let mediaHTML = '';
+                if (post.media_type === 'image') mediaHTML = `<img src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border object-cover max-h-[60vh]" loading="lazy">`;
+                else if (post.media_type === 'video') mediaHTML = `<video src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border max-h-[60vh]" controls playsinline></video>`;
+                
+                const avatarHTML = post.author_avatar?.includes('http') ? `<img src="${post.author_avatar}" class="w-full h-full object-cover">` : '';
+                const avatarClass = post.author_avatar?.includes('http') ? '' : (post.author_avatar || 'bg-gradient-to-br from-lavender to-peach');
+
+                const containerClass = isDetail ? 'post-detail-card bg-cream rounded-3xl p-0 overflow-hidden' : 'post-card bg-white rounded-3xl p-4 border border-border shadow-sm';
+                
+                return `
+                    <article class="${containerClass}" data-post-id="${post.id}">
+                        <div class="flex items-center gap-3 ${isDetail ? 'p-4 border-b border-border' : 'mb-3'}">
+                            <div class="w-10 h-10 rounded-full overflow-hidden border border-border ${avatarClass}">${avatarHTML}</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm text-primary">${post.author_name}</h4>
+                                <p class="text-xs text-secondary">${post.author_handle} · ${date}</p>
+                            </div>
+                            ${!isDetail && post.author_handle === this.user.handle ? `<button class="toggle-privacy-btn text-xs px-3 py-1 rounded-full border border-border ${post.is_private ? 'bg-peach/30 text-primary' : 'bg-mint/30 text-primary'}" data-post-id="${post.id}" data-private="${post.is_private}">${post.is_private ? '🔒 Приватно' : '🌍 Публично'}</button>` : ''}
+                        </div>
+                        ${!isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap">${post.content || ''}</p>` : ''}
+                        ${mediaHTML}
+                        ${isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap p-4">${post.content || ''}</p>` : ''}
+                        ${isDetail ? `<div class="px-4 pb-2 flex items-center gap-4 text-xs text-secondary"><span><i data-lucide="eye" class="w-3 h-3 inline"></i> ${post.views_count || 0}</span><span><i data-lucide="heart" class="w-3 h-3 inline"></i> ${post.likes_count || 0}</span></div>` : ''}
+                        <div class="flex items-center gap-6 ${isDetail ? 'px-4 pb-4' : 'mt-4 pt-3 border-t border-border'}">
+                            <button class="like-btn flex items-center gap-1.5 text-secondary hover:text-rose transition-colors group" data-post-id="${post.id}" data-likes="${post.likes_count || 0}">
+                                <i data-lucide="heart" class="w-5 h-5 group-hover:fill-rose transition-all"></i>
+                                <span class="text-xs font-medium like-count">${post.likes_count || 0}</span>
+                            </button>
+                            <button class="comment-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                <span class="text-xs font-medium">Комментировать</span>
+                            </button>
+                            <button class="save-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors ml-auto" data-post-id="${post.id}" data-saved="false">
+                                <i data-lucide="bookmark" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="comments-section hidden ${isDetail ? 'p-4 pt-0' : 'mt-3 pt-3 border-t border-border'} space-y-3">
+                            <div class="comments-list space-y-2 max-h-40 overflow-y-auto hide-scrollbar"></div>
+                            <div class="flex gap-2">
+                                <input type="text" placeholder="Написать комментарий..." class="comment-input flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
+                                <button class="send-comment bg-lavender text-primary p-2 rounded-xl hover:bg-lavender/90"><i data-lucide="send" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </article>`;
+            },
+
+            async checkSavedStatuses(postIds) {
+                const { data } = await supabase.from('saved_posts').select('post_id').in('post_id', postIds).eq('user_handle', this.user.handle);
+                const savedIds = new Set(data ? data.map(d => d.post_id) : []);
+                document.querySelectorAll('.save-btn').forEach(btn => {
+                    if (savedIds.has(btn.dataset.postId)) {
+                        btn.dataset.saved = 'true';
+                        btn.querySelector('svg').classList.add('fill-lavender', 'text-lavender');
+                    }
+                });
+            },
+
+            async loadComments(postId, container) {
+                container.innerHTML = '<div class="text-xs text-secondary text-center py-2">Загрузка...</div>';
+                const { data, error } = await supabase.from('comments').select('*').eq('post_id', postId).order('created_at', { ascending: true });
+                if (error) { container.innerHTML = '<div class="text-xs text-rose text-center py-2">Ошибка</div>'; return; }
+                container.innerHTML = data.length ? data.map(c => `
+                    <div class="bg-cream rounded-xl p-2.5 border border-border">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-xs font-bold text-primary">${c.author_name}</span>
+                            <span class="text-[10px] text-secondary">${new Date(c.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <p class="text-xs text-primary leading-snug">${c.content}</p>
+                    </div>`).join('') : '<div class="text-xs text-secondary text-center py-2">Нет комментариев</div>';
+            },
+
+            async renderGallery() {
+                const main = document.getElementById('mainContent');
+                const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).order('created_at', { ascending: false });
+                if (error) return this.showToast('Ошибка', 'error');
+                
+                if (!data || data.length === 0) {
+                    main.innerHTML = `<div class="text-center py-20 text-secondary"><i data-lucide="image-off" class="w-10 h-10 mx-auto mb-2 opacity-50"></i><p>Ваша галерея пуста</p></div>`;
+                    lucide.createIcons();
+                    return;
+                }
+
+                main.innerHTML = `<div class="grid grid-cols-2 gap-3">${data.map(post => {
+                    let thumb = '';
+                    if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
+                    else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><i data-lucide="play" class="w-6 h-6 text-white absolute fill-white"></i></div>`;
+                    else thumb = `<div class="w-full h-32 bg-cream rounded-xl flex items-center justify-center p-2 border border-border"><p class="text-[10px] text-secondary text-center line-clamp-3">${post.content}</p></div>`;
+                    
+                    return `<div class="relative group">
+                        ${thumb}
+                        <button class="toggle-privacy-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm border border-border" data-post-id="${post.id}" data-private="${post.is_private}">
+                            <i data-lucide="${post.is_private ? 'lock' : 'globe'}" class="w-4 h-4 ${post.is_private ? 'text-peach' : 'text-mint'}"></i>
+                        </button>
+                    </div>`;
+                }).join('')}</div>`;
+                lucide.createIcons();
+            },
+
+            async renderSaved() {
+                const main = document.getElementById('mainContent');
+                const { data: savedData, error: sError } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
+                if (sError || !savedData || savedData.length === 0) {
+                    main.innerHTML = `<div class="text-center py-20 text-secondary"><i data-lucide="bookmark" class="w-10 h-10 mx-auto mb-2 opacity-50"></i><p>Нет сохраненных постов</p></div>`;
+                    lucide.createIcons();
+                    return;
+                }
+                const postIds = savedData.map(d => d.post_id);
+                const { data: posts, error: pError } = await supabase.from('posts').select('*').in('id', postIds).order('created_at', { ascending: false });
+                if (pError) return this.showToast('Ошибка', 'error');
+                
+                main.innerHTML = posts.map(post => this.createPostHTML(post)).join('');
+                lucide.createIcons();
+                await this.checkSavedStatuses(postIds);
+            },
+
+            async renderProfile() {
+                const main = document.getElementById('mainContent');
+                const { data: posts } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', false);
+                const totalPosts = posts ? posts.length : 0;
+                const totalLikes = posts ? posts.reduce((sum, p) => sum + (p.likes_count || 0), 0) : 0;
+                const totalViews = posts ? posts.reduce((sum, p) => sum + (p.views_count || 0), 0) : 0;
+                
+                const avatarHTML = this.user.isCustomAvatar ? `<img src="${this.user.avatar}" class="w-full h-full object-cover">` : `<div class="w-full h-full ${this.user.avatar}"></div>`;
+
+                main.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 border border-border shadow-sm mb-4">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-20 h-20 rounded-full border-2 border-border overflow-hidden flex-shrink-0 relative group cursor-pointer" onclick="document.getElementById('profileAvatarUpload').click()">
+                                ${avatarHTML}
+                                <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i data-lucide="camera" class="w-6 h-6 text-white"></i>
+                                </div>
+                                <input type="file" id="profileAvatarUpload" class="hidden" accept="image/*" onchange="app.updateProfileAvatar(this)">
+                            </div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-bold text-primary">${this.user.name}</h2>
+                                <p class="text-secondary text-sm mb-2">${this.user.handle}</p>
+                                <button onclick="app.editProfileName()" class="text-xs bg-cream border border-border px-3 py-1.5 rounded-lg font-medium text-secondary hover:border-lavender transition-colors">Изменить профиль</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-around border-t border-border pt-4">
+                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalPosts}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Посты</div></div>
+                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalLikes}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Лайки</div></div>
+                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalViews}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Просмотры</div></div>
+                        </div>
+                    </div>
+                    <h3 class="font-bold text-primary mb-3 px-1">Публикации</h3>
+                    <div class="grid grid-cols-3 gap-1 rounded-2xl overflow-hidden border border-border">
+                        ${(posts || []).map(p => {
+                            if (p.media_type === 'image') return `<div class="aspect-square bg-cream grid-post-item cursor-pointer" data-post-id="${p.id}"><img src="${p.media_url}" class="w-full h-full object-cover"></div>`;
+                            if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><i data-lucide="play" class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white"></i></div>`;
+                            return `<div class="aspect-square bg-cream grid-post-item cursor-pointer flex items-center justify-center p-2 border border-border" data-post-id="${p.id}"><p class="text-[10px] text-secondary text-center line-clamp-3">${p.content || 'Текст'}</p></div>`;
+                        }).join('')}
+                    </div>`;
+                lucide.createIcons();
+            },
+
+            async updateProfileAvatar(input) {
+                if (!input.files || !input.files[0]) return;
+                this.showToast('Загрузка аватара...', 'success');
+                const file = input.files[0];
+                const fileName = `avatar_${this.user.handle.replace('@', '')}_${Date.now()}.jpg`;
+                const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file, { contentType: 'image/jpeg', upsert: true });
+                if (uploadError) return this.showToast('Ошибка загрузки', 'error');
+                
+                const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
+                this.user.avatar = publicUrl;
+                this.user.isCustomAvatar = true;
+                localStorage.setItem('fotofy_user', JSON.stringify(this.user));
+                this.updateHeaderAvatar();
+                this.renderProfile();
+                this.showToast('Аватар обновлен!');
+            },
+
+            editProfileName() {
+                const newName = prompt('Введите новое имя:', this.user.name);
+                if (newName && newName.trim()) {
+                    this.user.name = newName.trim();
+                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
+                    this.renderProfile();
+                    this.showToast('Имя обновлено');
+                }
+            },
+
+            async openPostDetail(postId) {
+                const { data: post, error } = await supabase.from('posts').select('*').eq('id', postId).single();
+                if (error || !post) return;
+                
+                await supabase.from('posts').update({ views_count: (post.views_count || 0) + 1 }).eq('id', postId);
+                post.views_count = (post.views_count || 0) + 1;
+
+                const modal = document.getElementById('postDetailModal');
+                const content = document.getElementById('postDetailContent');
+                content.innerHTML = this.createPostHTML(post, true);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+                
+                this.loadComments(postId, content.querySelector('.comments-list'));
+                this.checkSavedStatuses([postId]);
+            },
+
+            closePostDetail() {
+                document.getElementById('postDetailModal').classList.add('hidden');
+                document.getElementById('postDetailModal').classList.remove('flex');
+                if (this.currentTab === 'profile') this.renderProfile();
+            },
+
+            openStudio() {
+                document.getElementById('studioModal').classList.remove('hidden');
+                document.getElementById('studioModal').classList.add('flex');
+                if (window.fotofyStudio) window.fotofyStudio.init();
+            },
+
+            closeStudio() {
+                document.getElementById('studioModal').classList.add('hidden');
+                document.getElementById('studioModal').classList.remove('flex');
+                if (window.fotofyStudio) window.fotofyStudio.destroy();
+            },
+
+            async publishPost(content, blob, mediaType, isPrivate) {
+                this.showToast('Загрузка медиа...', 'success');
+                const exportBtn = document.getElementById('exportBtn');
+                exportBtn.disabled = true;
+                exportBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline"></i> Загрузка...';
+                lucide.createIcons();
+
+                try {
+                    const ext = mediaType === 'video' ? 'webm' : 'jpg';
+                    const fileName = `${this.user.handle.replace('@', '')}_${Date.now()}.${ext}`;
+                    const { error: uploadError } = await supabase.storage.from('media').upload(fileName, blob, { contentType: mediaType === 'video' ? 'video/webm' : 'image/jpeg' });
+                    if (uploadError) throw uploadError;
+
+                    const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
+                    const { error: insertError } = await supabase.from('posts').insert({
+                        author_name: this.user.name,
+                        author_handle: this.user.handle,
+                        author_avatar: this.user.isCustomAvatar ? this.user.avatar : this.selectedAvatarClass,
+                        content: content,
+                        media_url: publicUrl,
+                        media_type: mediaType,
+                        likes_count: 0,
+                        views_count: 0,
+                        is_private: isPrivate
+                    });
+                    if (insertError) throw insertError;
+
+                    this.showToast(isPrivate ? 'Сохранено в Галерею!' : 'Опубликовано в ленте!');
+                    this.closeStudio();
+                    this.navigate(isPrivate ? 'gallery' : 'feed');
+                } catch (err) {
+                    this.showToast('Ошибка: ' + err.message, 'error');
+                } finally {
+                    exportBtn.disabled = false;
+                    exportBtn.textContent = 'Опубликовать';
+                }
+            }
+        };
+
+        // --- ВСТРОЕННЫЙ FOTOFFY STUDIO ---
+        class FotoFyStudio {
+            constructor() {
+                this.container = document.getElementById('studioContainer');
+                this.canvas = null;
+                this.ctx = null;
+                this.mode = 'photo';
+                this.sourceMedia = null;
+                this.isPlaying = false;
+                this.animationFrame = null;
+                this.filterPreset = 'none';
+                this.brightness = 100;
+                this.contrast = 100;
+                this.saturation = 100;
+                this.warmth = 0;
+                this.texts = [];
+                this.draggingTextId = null;
+                this.dragOffset = { x: 0, y: 0 };
+                this.videoTrimStart = 0;
+                this.videoTrimEnd = 100;
+                this.audioContext = null;
+                this.musicElement = null;
+                this.musicGainNode = null;
+                this.sourceMediaGain = null;
+                this.dest = null;
+            }
+
+            init() {
+                this.setupUI();
+                this.setupEvents();
+                this.resizeCanvas(800, 800);
+                this.render();
+            }
+
+            destroy() {
+                if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+                if (this.sourceMedia && this.sourceMedia.pause) this.sourceMedia.pause();
+                if (this.musicElement) this.musicElement.pause();
+                if (this.audioContext && this.audioContext.state !== 'closed') this.audioContext.close();
+                this.container.innerHTML = '';
+            }
+
+            setupUI() {
+                this.container.innerHTML = `
+                    <div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden p-4" id="canvasWrapper">
+                        <canvas id="editorCanvas" class="max-w-full max-h-full object-contain shadow-2xl"></canvas>
+                    </div>
+                    <div class="bg-white border-t border-border p-4 space-y-4 max-h-[45vh] overflow-y-auto hide-scrollbar">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex gap-2">
+                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-lavender text-primary" data-mode="photo">Фото</button>
+                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-secondary" data-mode="video">Видео</button>
+                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-secondary" data-mode="text">Текст</button>
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="privacyToggle" class="accent-lavender w-4 h-4">
+                                <span class="text-xs font-medium text-secondary">Только для меня</span>
+                            </label>
+                        </div>
+                        <div class="flex gap-2">
+                            <label class="flex-1 bg-cream border border-border rounded-xl py-2.5 text-center text-sm font-medium text-secondary cursor-pointer hover:border-lavender transition-colors">
+                                <i data-lucide="image-plus" class="w-4 h-4 inline mr-1"></i> Загрузить
+                                <input type="file" id="mediaInput" class="hidden" accept="image/*,video/*">
+                            </label>
+                            <label class="flex-1 bg-cream border border-border rounded-xl py-2.5 text-center text-sm font-medium text-secondary cursor-pointer hover:border-lavender transition-colors hidden" id="musicInputLabel">
+                                <i data-lucide="music" class="w-4 h-4 inline mr-1"></i> Музыка
+                                <input type="file" id="musicInput" class="hidden" accept="audio/*">
+                            </label>
+                        </div>
+                        <div id="filterControls" class="space-y-3">
+                            <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                                ${[{id:'none',n:'Оригинал'},{id:'lavender',n:'Лаванда'},{id:'peach',n:'Персик'},{id:'mint',n:'Мята'},{id:'vintage',n:'Пленка'},{id:'mono',n:'Монохром'}].map(f => `
+                                    <button class="filter-btn flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary" data-filter="${f.id}">${f.n}</button>
+                                `).join('')}
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="text-[10px] text-secondary uppercase">Яркость</label><input type="range" id="brightRange" min="50" max="150" value="100" class="w-full accent-lavender"></div>
+                                <div><label class="text-[10px] text-secondary uppercase">Контраст</label><input type="range" id="contrastRange" min="50" max="150" value="100" class="w-full accent-lavender"></div>
+                                <div><label class="text-[10px] text-secondary uppercase">Насыщенность</label><input type="range" id="satRange" min="0" max="200" value="100" class="w-full accent-lavender"></div>
+                                <div><label class="text-[10px] text-secondary uppercase">Теплота</label><input type="range" id="warmRange" min="-50" max="50" value="0" class="w-full accent-lavender"></div>
+                            </div>
+                        </div>
+                        <div id="videoControls" class="hidden space-y-3">
+                            <div class="flex items-center gap-2">
+                                <button id="playPauseBtn" class="w-8 h-8 rounded-full bg-lavender flex items-center justify-center text-primary"><i data-lucide="play" class="w-4 h-4 fill-current"></i></button>
+                                <span id="timeDisplay" class="text-xs font-mono text-secondary">00:00 / 00:00</span>
+                            </div>
+                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Начало</label><input type="range" id="trimStart" min="0" max="100" value="0" class="w-full accent-peach"></div>
+                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Конец</label><input type="range" id="trimEnd" min="0" max="100" value="100" class="w-full accent-peach"></div>
+                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Громкость</label><input type="range" id="volRange" min="0" max="100" value="100" class="w-full accent-mint"></div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-border">
+                            <input type="text" id="textInput" placeholder="Добавить текст..." class="flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
+                            <select id="textColor" class="bg-cream border border-border rounded-xl px-2 text-sm">
+                                <option value="#2D2A32">Темный</option><option value="#FFFFFF">Белый</option><option value="#D8B4FE">Лаванда</option><option value="#FFD6BA">Персик</option>
+                            </select>
+                            <button id="addTextBtn" class="bg-lavender text-primary px-4 rounded-xl font-bold text-sm">+</button>
+                        </div>
+                        <div class="pt-2">
+                            <input type="text" id="postCaption" placeholder="Подпись к публикации..." class="w-full bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
+                        </div>
+                    </div>`;
+                this.canvas = document.getElementById('editorCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                lucide.createIcons();
+            }
+
+            setupEvents() {
+                this.container.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.container.querySelectorAll('.mode-btn').forEach(b => { b.classList.remove('bg-lavender', 'text-primary'); b.classList.add('bg-cream', 'text-secondary'); });
+                        e.target.classList.remove('bg-cream', 'text-secondary'); e.target.classList.add('bg-lavender', 'text-primary');
+                        this.mode = e.target.dataset.mode;
+                        document.getElementById('videoControls').classList.toggle('hidden', this.mode !== 'video');
+                        document.getElementById('musicInputLabel').classList.toggle('hidden', this.mode !== 'video');
+                        document.getElementById('filterControls').classList.toggle('hidden', this.mode === 'text');
+                        if (this.mode === 'text' && !this.sourceMedia) { this.resizeCanvas(800, 800); this.render(); }
+                    });
+                });
+
+                document.getElementById('mediaInput').addEventListener('change', (e) => {
+                    const file = e.target.files[0]; if (!file) return;
+                    const url = URL.createObjectURL(file);
+                    if (file.type.startsWith('image/')) {
+                        this.mode = 'photo'; this.container.querySelector('[data-mode="photo"]').click();
+                        this.sourceMedia = new Image();
+                        this.sourceMedia.onload = () => { this.resizeCanvas(this.sourceMedia.naturalWidth, this.sourceMedia.naturalHeight); this.render(); };
+                        this.sourceMedia.src = url;
+                    } else if (file.type.startsWith('video/')) {
+                        this.mode = 'video'; this.container.querySelector('[data-mode="video"]').click();
+                        this.sourceMedia = document.createElement('video');
+                        this.sourceMedia.src = url; this.sourceMedia.muted = true; this.sourceMedia.crossOrigin = 'anonymous';
+                        this.sourceMedia.onloadedmetadata = () => { this.resizeCanvas(this.sourceMedia.videoWidth, this.sourceMedia.videoHeight); this.sourceMedia.currentTime = 0; this.render(); };
+                    }
+                });
+
+                document.getElementById('musicInput').addEventListener('change', (e) => {
+                    const file = e.target.files[0]; if (file) {
+                        if (this.musicElement) this.musicElement.pause();
+                        this.musicElement = new Audio(URL.createObjectURL(file)); this.musicElement.loop = true;
+                        app.showToast('Музыка добавлена');
+                    }
+                });
+
+                this.container.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.container.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('bg-lavender', 'text-primary', 'border-lavender'); b.classList.add('bg-cream', 'text-secondary', 'border-border'); });
+                        e.target.classList.remove('bg-cream', 'text-secondary', 'border-border'); e.target.classList.add('bg-lavender', 'text-primary', 'border-lavender');
+                        this.filterPreset = e.target.dataset.filter; this.render();
+                    });
+                });
+
+                ['brightRange', 'contrastRange', 'satRange', 'warmRange'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => this.render());
+                });
+
+                document.getElementById('playPauseBtn').addEventListener('click', () => {
+                    if (!this.sourceMedia || this.mode !== 'video') return;
+                    if (this.isPlaying) {
+                        this.sourceMedia.pause(); if (this.musicElement) this.musicElement.pause();
+                        this.isPlaying = false; document.querySelector('#playPauseBtn svg').setAttribute('data-lucide', 'play');
+                    } else {
+                        this.initAudioContext(); this.sourceMedia.play(); if (this.musicElement) this.musicElement.play();
+                        this.isPlaying = true; document.querySelector('#playPauseBtn svg').setAttribute('data-lucide', 'pause');
+                        this.renderLoop();
+                    }
+                    lucide.createIcons();
+                });
+
+                document.getElementById('trimStart').addEventListener('input', (e) => {
+                    this.videoTrimStart = parseInt(e.target.value);
+                    if (this.sourceMedia) this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
+                });
+                document.getElementById('trimEnd').addEventListener('input', (e) => { this.videoTrimEnd = parseInt(e.target.value); });
+                document.getElementById('volRange').addEventListener('input', (e) => { if (this.sourceMediaGain) this.sourceMediaGain.gain.value = e.target.value / 100; });
+
+                document.getElementById('addTextBtn').addEventListener('click', () => {
+                    const text = document.getElementById('textInput').value.trim(); if (!text) return;
+                    const color = document.getElementById('textColor').value;
+                    this.texts.push({ id: Date.now(), text, x: this.canvas.width / 2, y: this.canvas.height / 2, size: 40, color, bg: color === '#FFFFFF' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)' });
+                    document.getElementById('textInput').value = ''; this.render();
+                });
+
+                this.canvas.addEventListener('mousedown', this.handlePointerDown.bind(this));
+                this.canvas.addEventListener('mousemove', this.handlePointerMove.bind(this));
+                this.canvas.addEventListener('mouseup', this.handlePointerUp.bind(this));
+                this.canvas.addEventListener('touchstart', this.handlePointerDown.bind(this), {passive: false});
+                this.canvas.addEventListener('touchmove', this.handlePointerMove.bind(this), {passive: false});
+                this.canvas.addEventListener('touchend', this.handlePointerUp.bind(this));
+
+                document.getElementById('exportBtn').addEventListener('click', () => this.exportMedia());
+            }
+
+            resizeCanvas(w, h) {
+                const maxDim = 800;
+                const ratio = Math.min(maxDim / w, maxDim / h, 1);
+                this.canvas.width = w * ratio;
+                this.canvas.height = h * ratio;
+            }
+
+            getFilterString() {
+                let f = `brightness(${this.brightness}%) contrast(${this.contrast}%) saturate(${this.saturation}%)`;
+                if (this.filterPreset === 'lavender') f += ' sepia(20%) hue-rotate(220deg)';
+                if (this.filterPreset === 'peach') f += ' sepia(30%) hue-rotate(340deg)';
+                if (this.filterPreset === 'mint') f += ' sepia(20%) hue-rotate(100deg)';
+                if (this.filterPreset === 'vintage') f += ' sepia(40%) contrast(120%)';
+                if (this.filterPreset === 'mono') f += ' grayscale(100%)';
+                if (this.warmth > 0) f += ` sepia(${this.warmth}%)`;
+                return f;
+            }
+
+            render() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.filter = this.getFilterString();
+                if (this.sourceMedia) {
+                    if (this.mode === 'video' && this.sourceMedia.readyState >= 2) {
+                        this.ctx.drawImage(this.sourceMedia, 0, 0, this.canvas.width, this.canvas.height);
+                    } else if (this.mode === 'photo' && this.sourceMedia.complete) {
+                        this.ctx.drawImage(this.sourceMedia, 0, 0, this.canvas.width, this.canvas.height);
+                    }
+                } else if (this.mode === 'text') {
+                    this.ctx.fillStyle = '#FAF8F5';
+                    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+                this.ctx.filter = 'none';
+                this.drawTexts();
+            }
+
+            drawTexts() {
+                this.texts.forEach(t => {
+                    this.ctx.font = `bold ${t.size}px "Plus Jakarta Sans", sans-serif`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    const metrics = this.ctx.measureText(t.text);
+                    const pad = 10;
+                    if (t.bg) {
+                        this.ctx.fillStyle = t.bg;
+                        this.ctx.fillRect(t.x - metrics.width/2 - pad, t.y - t.size/2 - pad, metrics.width + pad*2, t.size + pad*2);
+                    }
+                    this.ctx.fillStyle = t.color;
+                    this.ctx.fillText(t.text, t.x, t.y);
+                });
+            }
+
+            renderLoop() {
+                if (!this.isPlaying) return;
+                if (this.sourceMedia && this.mode === 'video') {
+                    const dur = this.sourceMedia.duration;
+                    const endSec = (this.videoTrimEnd / 100) * dur;
+                    if (this.sourceMedia.currentTime >= endSec) {
+                        this.sourceMedia.currentTime = (this.videoTrimStart / 100) * dur;
+                        if (this.musicElement) this.musicElement.currentTime = 0;
+                    }
+                    const mins = Math.floor(this.sourceMedia.currentTime / 60).toString().padStart(2, '0');
+                    const secs = Math.floor(this.sourceMedia.currentTime % 60).toString().padStart(2, '0');
+                    const totalMins = Math.floor(dur / 60).toString().padStart(2, '0');
+                    const totalSecs = Math.floor(dur % 60).toString().padStart(2, '0');
+                    document.getElementById('timeDisplay').textContent = `${mins}:${secs} / ${totalMins}:${totalSecs}`;
+                }
+                this.render();
+                this.animationFrame = requestAnimationFrame(this.renderLoop.bind(this));
+            }
+
+            initAudioContext() {
+                if (this.audioContext) return;
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                this.dest = this.audioContext.createMediaStreamDestination();
+                
+                if (this.sourceMedia && !this.sourceMediaGain) {
+                    this.sourceMediaGain = this.audioContext.createGain();
+                    const source = this.audioContext.createMediaElementSource(this.sourceMedia);
+                    source.connect(this.sourceMediaGain);
+                    this.sourceMediaGain.connect(this.audioContext.destination);
+                    this.sourceMediaGain.connect(this.dest);
+                }
+                if (this.musicElement && !this.musicGainNode) {
+                    this.musicGainNode = this.audioContext.createGain();
+                    const mSource = this.audioContext.createMediaElementSource(this.musicElement);
+                    mSource.connect(this.musicGainNode);
+                    this.musicGainNode.connect(this.audioContext.destination);
+                    this.musicGainNode.connect(this.dest);
+                }
+            }
+
+            handlePointerDown(e) {
+                e.preventDefault();
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+                const x = (e.clientX || e.touches[0].clientX - rect.left) * scaleX;
+                const y = (e.clientY || e.touches[0].clientY - rect.top) * scaleY;
+                
+                for (let i = this.texts.length - 1; i >= 0; i--) {
+                    const t = this.texts[i];
+                    this.ctx.font = `bold ${t.size}px "Plus Jakarta Sans", sans-serif`;
+                    const metrics = this.ctx.measureText(t.text);
+                    const pad = 10;
+                    if (x >= t.x - metrics.width/2 - pad && x <= t.x + metrics.width/2 + pad &&
+                        y >= t.y - t.size/2 - pad && y <= t.y + t.size/2 + pad) {
+                        this.draggingTextId = t.id;
+                        this.dragOffset = { x: x - t.x, y: y - t.y };
+                        return;
+                    }
+                }
+            }
+
+            handlePointerMove(e) {
+                if (!this.draggingTextId) return;
+                e.preventDefault();
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+                const x = (e.clientX || e.touches[0].clientX - rect.left) * scaleX;
+                const y = (e.clientY || e.touches[0].clientY - rect.top) * scaleY;
+                
+                const text = this.texts.find(t => t.id === this.draggingTextId);
+                if (text) {
+                    text.x = x - this.dragOffset.x;
+                    text.y = y - this.dragOffset.y;
+                    this.render();
+                }
+            }
+
+            handlePointerUp() {
+                this.draggingTextId = null;
+            }
+
+            async exportMedia() {
+                const content = document.getElementById('postCaption').value.trim();
+                const isPrivate = document.getElementById('privacyToggle').checked;
+                const exportBtn = document.getElementById('exportBtn');
+                exportBtn.textContent = 'Рендеринг...';
+                exportBtn.disabled = true;
+
+                try {
+                    if (this.mode === 'photo' || this.mode === 'text') {
+                        this.canvas.toBlob(async (blob) => {
+                            await app.publishPost(content, blob, 'image', isPrivate);
+                        }, 'image/jpeg', 0.9);
+                    } else if (this.mode === 'video' && this.sourceMedia) {
+                        this.initAudioContext();
+                        const stream = this.canvas.captureStream(30);
+                        const audioStream = this.dest.stream;
+                        const combinedStream = new MediaStream([...stream.getVideoTracks(), ...audioStream.getAudioTracks()]);
+                        
+                        const recorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm; codecs=vp9' });
+                        const chunks = [];
+                        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+                        recorder.onstop = async () => {
+                            const blob = new Blob(chunks, { type: 'video/webm' });
+                            await app.publishPost(content, blob, 'video', isPrivate);
+                        };
+                        
+                        this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
+                        if (this.musicElement) this.musicElement.currentTime = 0;
+                        
+                        recorder.start();
+                        this.sourceMedia.play();
+                        if (this.musicElement) this.musicElement.play();
+                        
+                        const checkEnd = setInterval(() => {
+                            if (this.sourceMedia.currentTime >= (this.videoTrimEnd / 100) * this.sourceMedia.duration || this.sourceMedia.ended) {
+                                clearInterval(checkEnd);
+                                recorder.stop();
+                                this.sourceMedia.pause();
+                                if (this.musicElement) this.musicElement.pause();
+                            }
+                        }, 100);
+                    } else {
+                        this.canvas.toBlob(async (blob) => {
+                            await app.publishPost(content, blob, 'image', isPrivate);
+                        }, 'image/jpeg', 0.9);
+                    }
+                } catch (err) {
+                    app.showToast('Ошибка экспорта: ' + err.message, 'error');
+                    exportBtn.textContent = 'Опубликовать';
+                    exportBtn.disabled = false;
+                }
+            }
+        }
+
+        window.fotofyStudio = new FotoFyStudio();
+        document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
 </html>
