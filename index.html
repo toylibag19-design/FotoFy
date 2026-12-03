@@ -39,9 +39,21 @@
         @keyframes likePop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
         .toast { animation: slideUp 0.3s ease-out forwards; }
         @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.7s ease-out; }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex justify-center">
+    
+    <!-- Анимированная заставка (Splash Screen) -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-white via-[#F3E8FF] to-[#D8B4FE] flex flex-col items-center justify-center">
+        <div class="animate-pulse flex flex-col items-center">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-lg mb-4">
+                <path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5s2-5 5-5 5 2 5 5-2 5-5 5z"/><path d="M12 13c-2 0-3 1-3 3"/><path d="M12 13c2 0 3 1 3 3"/>
+            </svg>
+            <h1 class="text-3xl font-bold text-primary tracking-tight">FotoFy</h1>
+        </div>
+    </div>
+
     <div class="w-full max-w-xl bg-cream min-h-screen relative pb-24 shadow-2xl shadow-primary/5">
         
         <!-- Шапка -->
@@ -139,8 +151,16 @@
             currentTab: 'feed',
             selectedAvatarClass: 'bg-gradient-to-br from-lavender to-peach',
             customAvatarUrl: null,
+            galleryFilter: 'public', // 'public' or 'private'
 
             init() {
+                // Splash screen logic
+                setTimeout(() => {
+                    const splash = document.getElementById('splashScreen');
+                    splash.classList.add('fade-out');
+                    setTimeout(() => splash.remove(), 700);
+                }, 1500);
+
                 if (!this.user) {
                     document.getElementById('onboardingModal').classList.remove('hidden');
                     document.getElementById('onboardingModal').classList.add('flex');
@@ -155,10 +175,10 @@
                 const container = document.getElementById('toastContainer');
                 const toast = document.createElement('div');
                 const bg = type === 'error' ? 'bg-rose text-primary' : 'bg-mint text-primary';
-                toast.className = `toast pointer-events-auto ${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-white/20`;
                 const icon = type === 'error' 
                     ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
                     : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+                toast.className = `toast pointer-events-auto ${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-white/20`;
                 toast.innerHTML = `${icon} <span>${message}</span>`;
                 container.appendChild(toast);
                 setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
@@ -223,6 +243,7 @@
 
             setupGlobalEventDelegation() {
                 document.getElementById('mainContent').addEventListener('click', async (e) => {
+                    // Like
                     const likeBtn = e.target.closest('.like-btn');
                     if (likeBtn) {
                         const postId = likeBtn.dataset.postId;
@@ -238,6 +259,7 @@
                         return;
                     }
 
+                    // Comment toggle
                     const commentBtn = e.target.closest('.comment-btn');
                     if (commentBtn) {
                         const article = commentBtn.closest('.post-card') || commentBtn.closest('.post-detail-card');
@@ -249,6 +271,7 @@
                         return;
                     }
 
+                    // Send comment
                     const sendCommentBtn = e.target.closest('.send-comment');
                     if (sendCommentBtn) {
                         const article = sendCommentBtn.closest('.post-card') || sendCommentBtn.closest('.post-detail-card');
@@ -262,6 +285,7 @@
                         return;
                     }
 
+                    // Save/Unsave
                     const saveBtn = e.target.closest('.save-btn');
                     if (saveBtn) {
                         const postId = saveBtn.dataset.postId;
@@ -283,12 +307,14 @@
                         return;
                     }
 
+                    // Open post detail from profile grid
                     const gridPost = e.target.closest('.grid-post-item');
                     if (gridPost && this.currentTab === 'profile') {
                         this.openPostDetail(gridPost.dataset.postId);
                         return;
                     }
 
+                    // Toggle privacy in gallery
                     const togglePrivacyBtn = e.target.closest('.toggle-privacy-btn');
                     if (togglePrivacyBtn && this.currentTab === 'gallery') {
                         const postId = togglePrivacyBtn.dataset.postId;
@@ -298,6 +324,20 @@
                             this.showToast(isPrivate ? 'Опубликовано в ленте!' : 'Скрыто в приватное');
                             this.renderGallery();
                         }
+                        return;
+                    }
+
+                    // Gallery filter toggle
+                    const galleryFilterBtn = e.target.closest('.gallery-filter-btn');
+                    if (galleryFilterBtn) {
+                        this.galleryFilter = galleryFilterBtn.dataset.filter;
+                        document.querySelectorAll('.gallery-filter-btn').forEach(b => {
+                            b.classList.toggle('bg-lavender', b.dataset.filter === this.galleryFilter);
+                            b.classList.toggle('text-primary', b.dataset.filter === this.galleryFilter);
+                            b.classList.toggle('bg-cream', b.dataset.filter !== this.galleryFilter);
+                            b.classList.toggle('text-secondary', b.dataset.filter !== this.galleryFilter);
+                        });
+                        this.renderGallery();
                         return;
                     }
                 });
@@ -315,8 +355,8 @@
                                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
                             </div>
                             <h3 class="text-lg font-bold text-primary mb-2">Пока нет публикаций</h3>
-                            <p class="text-secondary text-sm mb-6">Будьте первым, кто создаст пост в этой ленте!</p>
-                            <button onclick="app.openStudio()" class="bg-lavender text-primary px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-lavender/90 transition-colors">Создать первый пост</button>
+                            <p class="text-secondary text-sm mb-6">Нажмите + внизу, чтобы создать первый пост!</p>
+                            <button onclick="app.openStudio()" class="bg-lavender text-primary px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-lavender/90 transition-colors">Создать пост</button>
                         </div>`;
                     return;
                 }
@@ -335,7 +375,6 @@
                 const avatarClass = post.author_avatar?.includes('http') ? '' : (post.author_avatar || 'bg-gradient-to-br from-lavender to-peach');
 
                 const containerClass = isDetail ? 'post-detail-card bg-cream rounded-3xl p-0 overflow-hidden' : 'post-card bg-white rounded-3xl p-4 border border-border shadow-sm';
-                const fillAttr = isDetail ? '' : '';
                 
                 return `
                     <article class="${containerClass}" data-post-id="${post.id}">
@@ -403,15 +442,25 @@
 
             async renderGallery() {
                 const main = document.getElementById('mainContent');
-                const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).order('created_at', { ascending: false });
+                const isPrivate = this.galleryFilter === 'private';
+                const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', isPrivate).order('created_at', { ascending: false });
                 if (error) return this.showToast('Ошибка', 'error');
                 
+                main.innerHTML = `
+                    <div class="flex gap-2 mb-4 p-1 bg-cream rounded-xl border border-border">
+                        <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'public' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="public">Публичные</button>
+                        <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'private' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="private">Для себя</button>
+                    </div>
+                `;
+
                 if (!data || data.length === 0) {
-                    main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Ваша галерея пуста</p></div>`;
+                    main.innerHTML += `<div class="text-center py-10 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Здесь пока пусто</p></div>`;
                     return;
                 }
 
-                main.innerHTML = `<div class="grid grid-cols-2 gap-3">${data.map(post => {
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-2 gap-3';
+                grid.innerHTML = data.map(post => {
                     let thumb = '';
                     if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
                     else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><svg class="w-6 h-6 text-white absolute fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
@@ -425,7 +474,8 @@
                                 : '<svg class="w-4 h-4 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'}
                         </button>
                     </div>`;
-                }).join('')}</div>`;
+                }).join('');
+                main.appendChild(grid);
             },
 
             async renderSaved() {
@@ -633,7 +683,7 @@
                             </div>
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" id="privacyToggle" class="accent-lavender w-4 h-4">
-                                <span class="text-xs font-medium text-secondary">Только для меня</span>
+                                <span class="text-xs font-medium text-secondary">Только для себя</span>
                             </label>
                         </div>
                         <div class="flex gap-2">
@@ -644,7 +694,7 @@
                         </div>
                         <div id="filterControls" class="space-y-3">
                             <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-                                ${[{id:'none',n:'Оригинал'},{id:'lavender',n:'Лаванда'},{id:'peach',n:'Персик'},{id:'mint',n:'Мята'},{id:'vintage',n:'Пленка'},{id:'mono',n:'Монохром'}].map(f => `
+                                ${[{id:'none',n:'Оригинал'},{id:'lavender',n:'Лаванда'},{id:'peach',n:'Персик'},{id:'mint',n:'Мята'},{id:'vintage',n:'Плёнка'},{id:'mono',n:'Ч/Б'}].map(f => `
                                     <button class="filter-btn flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary" data-filter="${f.id}">${f.n}</button>
                                 `).join('')}
                             </div>
