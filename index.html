@@ -39,13 +39,13 @@
         @keyframes likePop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
         .toast { animation: slideUp 0.3s ease-out forwards; }
         @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.7s ease-out; }
+        .splash-hidden { opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex justify-center">
     
-    <!-- Анимированная заставка (Splash Screen) -->
-    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-white via-[#F3E8FF] to-[#D8B4FE] flex flex-col items-center justify-center">
+    <!-- Шаг 1: Заставка (Splash Screen) -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-white via-[#F3E8FF] to-[#D8B4FE] flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="animate-pulse flex flex-col items-center">
             <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-lg mb-4">
                 <path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5s2-5 5-5 5 2 5 5-2 5-5 5z"/><path d="M12 13c-2 0-3 1-3 3"/><path d="M12 13c2 0 3 1 3 3"/>
@@ -93,30 +93,6 @@
             </button>
         </nav>
 
-        <!-- Модальное окно: Онбординг -->
-        <div id="onboardingModal" class="fixed inset-0 z-50 bg-cream/95 backdrop-blur-sm flex items-center justify-center p-6 hidden">
-            <div class="bg-white rounded-3xl p-6 w-full max-w-sm border border-border shadow-xl">
-                <h2 class="text-2xl font-bold text-primary mb-1">Добро пожаловать!</h2>
-                <p class="text-secondary text-sm mb-6">Создайте профиль, чтобы начать.</p>
-                <div class="space-y-4">
-                    <input id="onboardName" type="text" placeholder="Ваше имя" class="w-full px-4 py-3 rounded-xl bg-cream border border-border focus:border-lavender focus:outline-none">
-                    <input id="onboardHandle" type="text" placeholder="@никнейм" class="w-full px-4 py-3 rounded-xl bg-cream border border-border focus:border-lavender focus:outline-none">
-                    <div>
-                        <label class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2 block">Аватар</label>
-                        <div class="flex gap-3 mb-3">
-                            <button onclick="app.selectAvatar('bg-gradient-to-br from-lavender to-peach')" class="w-10 h-10 rounded-full bg-gradient-to-br from-lavender to-peach border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
-                            <button onclick="app.selectAvatar('bg-gradient-to-br from-mint to-lavender')" class="w-10 h-10 rounded-full bg-gradient-to-br from-mint to-lavender border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
-                            <label class="w-10 h-10 rounded-full bg-cream border border-border flex items-center justify-center cursor-pointer hover:border-lavender transition-all">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-secondary"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                <input type="file" id="avatarUpload" class="hidden" accept="image/*" onchange="app.handleAvatarUpload(this)">
-                            </label>
-                        </div>
-                    </div>
-                    <button onclick="app.completeOnboarding()" class="w-full bg-lavender text-primary font-bold py-3 rounded-xl hover:bg-lavender/90 transition-colors mt-4">Создать профиль</button>
-                </div>
-            </div>
-        </div>
-
         <!-- Модальное окно: Studio -->
         <div id="studioModal" class="fixed inset-0 z-50 bg-cream hidden flex-col">
             <div class="flex justify-between items-center p-4 border-b border-border bg-white/50 backdrop-blur-md">
@@ -147,28 +123,45 @@
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
-            user: JSON.parse(localStorage.getItem('fotofy_user')) || null,
+            user: null,
             currentTab: 'feed',
-            selectedAvatarClass: 'bg-gradient-to-br from-lavender to-peach',
-            customAvatarUrl: null,
-            galleryFilter: 'public', // 'public' or 'private'
+            galleryFilter: 'public',
+            postsCache: [],
+            savedCache: [],
 
+            // Шаг 1, 2, 3, 4: Инициализация
             init() {
-                // Splash screen logic
+                // Шаг 1: Таймер заставки (независимый)
                 setTimeout(() => {
                     const splash = document.getElementById('splashScreen');
-                    splash.classList.add('fade-out');
-                    setTimeout(() => splash.remove(), 700);
+                    splash.classList.add('splash-hidden');
+                    setTimeout(() => { splash.style.display = 'none'; }, 300);
                 }, 1500);
 
-                if (!this.user) {
-                    document.getElementById('onboardingModal').classList.remove('hidden');
-                    document.getElementById('onboardingModal').classList.add('flex');
+                // Шаг 2: Инициализация профиля из localStorage
+                let storedUser = localStorage.getItem('fotofy_user');
+                if (!storedUser) {
+                    const randomId = Math.floor(1000 + Math.random() * 9000);
+                    this.user = {
+                        name: 'Пользователь',
+                        handle: `@user_${randomId}`,
+                        avatarType: 'pastel',
+                        isCustomAvatar: false
+                    };
+                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
                 } else {
-                    this.updateHeaderAvatar();
-                    this.navigate('feed');
+                    this.user = JSON.parse(storedUser);
                 }
+                this.updateHeaderAvatar();
+
+                // Шаг 3: Мгновенная отрисовка пустого состояния
+                this.navigate('feed');
+
+                // Привязка обработчиков
                 this.setupGlobalEventDelegation();
+
+                // Шаг 4: Фоновая загрузка данных из Supabase
+                this.loadBackgroundData();
             },
 
             showToast(message, type = 'success') {
@@ -184,44 +177,13 @@
                 setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
             },
 
-            selectAvatar(className) {
-                this.selectedAvatarClass = className;
-                this.customAvatarUrl = null;
-                document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('border-primary'));
-                event.target.classList.add('border-primary');
-            },
-
-            handleAvatarUpload(input) {
-                if (input.files && input.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        this.customAvatarUrl = e.target.result;
-                        document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('border-primary'));
-                    };
-                    reader.readAsDataURL(input.files[0]);
-                }
-            },
-
-            completeOnboarding() {
-                const name = document.getElementById('onboardName').value.trim();
-                const handle = document.getElementById('onboardHandle').value.trim().replace('@', '');
-                if (!name || !handle) return this.showToast('Заполните имя и никнейм', 'error');
-                this.user = { name, handle: `@${handle}`, avatar: this.customAvatarUrl || this.selectedAvatarClass, isCustomAvatar: !!this.customAvatarUrl };
-                localStorage.setItem('fotofy_user', JSON.stringify(this.user));
-                document.getElementById('onboardingModal').classList.add('hidden');
-                document.getElementById('onboardingModal').classList.remove('flex');
-                this.updateHeaderAvatar();
-                this.navigate('feed');
-                this.showToast('Профиль создан!');
-            },
-
             updateHeaderAvatar() {
                 const el = document.getElementById('headerAvatar');
                 if (this.user.isCustomAvatar) {
                     el.className = 'w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm';
-                    el.innerHTML = `<img src="${this.user.avatar}" class="w-full h-full object-cover">`;
+                    el.innerHTML = `<img src="${this.user.avatarUrl}" class="w-full h-full object-cover">`;
                 } else {
-                    el.className = `w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm ${this.user.avatar}`;
+                    el.className = 'w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm bg-gradient-to-br from-lavender to-peach';
                     el.innerHTML = '';
                 }
             },
@@ -233,7 +195,6 @@
                     btn.classList.toggle('text-secondary', btn.dataset.tab !== tab);
                 });
                 const main = document.getElementById('mainContent');
-                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
                 
                 if (tab === 'feed') this.renderFeed();
                 else if (tab === 'gallery') this.renderGallery();
@@ -243,7 +204,7 @@
 
             setupGlobalEventDelegation() {
                 document.getElementById('mainContent').addEventListener('click', async (e) => {
-                    // Like
+                    // Лайк
                     const likeBtn = e.target.closest('.like-btn');
                     if (likeBtn) {
                         const postId = likeBtn.dataset.postId;
@@ -255,11 +216,11 @@
                         countEl.textContent = count;
                         likeBtn.dataset.likes = count;
                         setTimeout(() => icon.classList.remove('like-anim'), 300);
-                        await supabase.from('posts').update({ likes_count: count }).eq('id', postId);
+                        try { await supabase.from('posts').update({ likes_count: count }).eq('id', postId); } catch(err) {}
                         return;
                     }
 
-                    // Comment toggle
+                    // Раскрыть комментарии
                     const commentBtn = e.target.closest('.comment-btn');
                     if (commentBtn) {
                         const article = commentBtn.closest('.post-card') || commentBtn.closest('.post-detail-card');
@@ -271,7 +232,7 @@
                         return;
                     }
 
-                    // Send comment
+                    // Отправить комментарий
                     const sendCommentBtn = e.target.closest('.send-comment');
                     if (sendCommentBtn) {
                         const article = sendCommentBtn.closest('.post-card') || sendCommentBtn.closest('.post-detail-card');
@@ -279,55 +240,59 @@
                         const input = article.querySelector('.comment-input');
                         const content = input.value.trim();
                         if (!content) return;
-                        const { error } = await supabase.from('comments').insert({ post_id: postId, author_name: this.user.name, content: content });
-                        if (error) this.showToast('Ошибка отправки', 'error');
-                        else { input.value = ''; this.loadComments(postId, article.querySelector('.comments-list')); }
+                        try {
+                            await supabase.from('comments').insert({ post_id: postId, author_name: this.user.name, content: content });
+                            input.value = '';
+                            this.loadComments(postId, article.querySelector('.comments-list'));
+                        } catch (err) { this.showToast('Ошибка отправки', 'error'); }
                         return;
                     }
 
-                    // Save/Unsave
+                    // Сохранить / Удалить из закладок
                     const saveBtn = e.target.closest('.save-btn');
                     if (saveBtn) {
                         const postId = saveBtn.dataset.postId;
                         const isSaved = saveBtn.dataset.saved === 'true';
                         const icon = saveBtn.querySelector('svg');
-                        if (isSaved) {
-                            await supabase.from('saved_posts').delete().match({ user_handle: this.user.handle, post_id: postId });
-                            saveBtn.dataset.saved = 'false';
-                            icon.setAttribute('fill', 'none');
-                            this.showToast('Удалено из сохраненного');
-                            if (this.currentTab === 'saved') this.renderSaved();
-                        } else {
-                            await supabase.from('saved_posts').insert({ user_handle: this.user.handle, post_id: postId });
-                            saveBtn.dataset.saved = 'true';
-                            icon.setAttribute('fill', '#D8B4FE');
-                            icon.setAttribute('stroke', '#D8B4FE');
-                            this.showToast('Сохранено');
-                        }
+                        try {
+                            if (isSaved) {
+                                await supabase.from('saved_posts').delete().match({ user_handle: this.user.handle, post_id: postId });
+                                saveBtn.dataset.saved = 'false';
+                                icon.setAttribute('fill', 'none');
+                                this.showToast('Удалено из сохраненного');
+                                if (this.currentTab === 'saved') this.renderSaved();
+                            } else {
+                                await supabase.from('saved_posts').insert({ user_handle: this.user.handle, post_id: postId });
+                                saveBtn.dataset.saved = 'true';
+                                icon.setAttribute('fill', '#D8B4FE');
+                                icon.setAttribute('stroke', '#D8B4FE');
+                                this.showToast('Сохранено');
+                            }
+                        } catch (err) { this.showToast('Ошибка', 'error'); }
                         return;
                     }
 
-                    // Open post detail from profile grid
+                    // Открыть пост из сетки профиля
                     const gridPost = e.target.closest('.grid-post-item');
                     if (gridPost && this.currentTab === 'profile') {
                         this.openPostDetail(gridPost.dataset.postId);
                         return;
                     }
 
-                    // Toggle privacy in gallery
+                    // Переключить приватность в галерее
                     const togglePrivacyBtn = e.target.closest('.toggle-privacy-btn');
                     if (togglePrivacyBtn && this.currentTab === 'gallery') {
                         const postId = togglePrivacyBtn.dataset.postId;
                         const isPrivate = togglePrivacyBtn.dataset.private === 'true';
-                        const { error } = await supabase.from('posts').update({ is_private: !isPrivate }).eq('id', postId);
-                        if (!error) {
+                        try {
+                            await supabase.from('posts').update({ is_private: !isPrivate }).eq('id', postId);
                             this.showToast(isPrivate ? 'Опубликовано в ленте!' : 'Скрыто в приватное');
                             this.renderGallery();
-                        }
+                        } catch (err) { this.showToast('Ошибка', 'error'); }
                         return;
                     }
 
-                    // Gallery filter toggle
+                    // Фильтр галереи
                     const galleryFilterBtn = e.target.closest('.gallery-filter-btn');
                     if (galleryFilterBtn) {
                         this.galleryFilter = galleryFilterBtn.dataset.filter;
@@ -343,12 +308,31 @@
                 });
             },
 
-            async renderFeed() {
+            // Шаг 4: Фоновая загрузка
+            async loadBackgroundData() {
+                try {
+                    // Загрузка публичных постов для ленты
+                    const { data: publicPosts } = await supabase.from('posts').select('*').eq('is_private', false).order('created_at', { ascending: false });
+                    if (publicPosts) this.postsCache = publicPosts;
+                    
+                    // Если мы уже на ленте и посты есть, перерисовываем
+                    if (this.currentTab === 'feed' && this.postsCache.length > 0) {
+                        this.renderFeed();
+                    }
+
+                    // Загрузка закладок
+                    const { data: savedData } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
+                    if (savedData) this.savedCache = savedData.map(d => d.post_id);
+                    
+                } catch (err) {
+                    console.error('Supabase background load error:', err);
+                }
+            },
+
+            renderFeed() {
                 const main = document.getElementById('mainContent');
-                const { data, error } = await supabase.from('posts').select('*').eq('is_private', false).order('created_at', { ascending: false });
-                if (error) return this.showToast('Ошибка загрузки', 'error');
-                
-                if (!data || data.length === 0) {
+                if (!this.postsCache || this.postsCache.length === 0) {
+                    // Шаг 3: Аккуратная заглушка
                     main.innerHTML = `
                         <div class="text-center py-20 px-6">
                             <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-border shadow-sm">
@@ -361,8 +345,8 @@
                     return;
                 }
 
-                main.innerHTML = data.map(post => this.createPostHTML(post)).join('');
-                await this.checkSavedStatuses(data.map(p => p.id));
+                main.innerHTML = this.postsCache.map(post => this.createPostHTML(post)).join('');
+                this.updateSavedIcons();
             },
 
             createPostHTML(post, isDetail = false) {
@@ -371,8 +355,8 @@
                 if (post.media_type === 'image') mediaHTML = `<img src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border object-cover max-h-[60vh]" loading="lazy">`;
                 else if (post.media_type === 'video') mediaHTML = `<video src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border max-h-[60vh]" controls playsinline></video>`;
                 
-                const avatarHTML = post.author_avatar?.includes('http') ? `<img src="${post.author_avatar}" class="w-full h-full object-cover">` : '';
-                const avatarClass = post.author_avatar?.includes('http') ? '' : (post.author_avatar || 'bg-gradient-to-br from-lavender to-peach');
+                const avatarHTML = post.author_avatar?.startsWith('http') ? `<img src="${post.author_avatar}" class="w-full h-full object-cover">` : '';
+                const avatarClass = post.author_avatar?.startsWith('http') ? '' : 'bg-gradient-to-br from-lavender to-peach';
 
                 const containerClass = isDetail ? 'post-detail-card bg-cream rounded-3xl p-0 overflow-hidden' : 'post-card bg-white rounded-3xl p-4 border border-border shadow-sm';
                 
@@ -399,8 +383,8 @@
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                 <span class="text-xs font-medium">Комментировать</span>
                             </button>
-                            <button class="save-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors ml-auto" data-post-id="${post.id}" data-saved="false">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                            <button class="save-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors ml-auto" data-post-id="${post.id}" data-saved="${this.savedCache.includes(post.id) ? 'true' : 'false'}">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${this.savedCache.includes(post.id) ? '#D8B4FE' : 'none'}" stroke="${this.savedCache.includes(post.id) ? '#D8B4FE' : 'currentColor'}" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                             </button>
                         </div>
                         <div class="comments-section hidden ${isDetail ? 'p-4 pt-0' : 'mt-3 pt-3 border-t border-border'} space-y-3">
@@ -413,11 +397,9 @@
                     </article>`;
             },
 
-            async checkSavedStatuses(postIds) {
-                const { data } = await supabase.from('saved_posts').select('post_id').in('post_id', postIds).eq('user_handle', this.user.handle);
-                const savedIds = new Set(data ? data.map(d => d.post_id) : []);
+            updateSavedIcons() {
                 document.querySelectorAll('.save-btn').forEach(btn => {
-                    if (savedIds.has(btn.dataset.postId)) {
+                    if (this.savedCache.includes(btn.dataset.postId)) {
                         btn.dataset.saved = 'true';
                         const svg = btn.querySelector('svg');
                         svg.setAttribute('fill', '#D8B4FE');
@@ -428,110 +410,122 @@
 
             async loadComments(postId, container) {
                 container.innerHTML = '<div class="text-xs text-secondary text-center py-2">Загрузка...</div>';
-                const { data, error } = await supabase.from('comments').select('*').eq('post_id', postId).order('created_at', { ascending: true });
-                if (error) { container.innerHTML = '<div class="text-xs text-rose text-center py-2">Ошибка</div>'; return; }
-                container.innerHTML = data.length ? data.map(c => `
-                    <div class="bg-cream rounded-xl p-2.5 border border-border">
-                        <div class="flex justify-between items-baseline mb-1">
-                            <span class="text-xs font-bold text-primary">${c.author_name}</span>
-                            <span class="text-[10px] text-secondary">${new Date(c.created_at).toLocaleDateString()}</span>
-                        </div>
-                        <p class="text-xs text-primary leading-snug">${c.content}</p>
-                    </div>`).join('') : '<div class="text-xs text-secondary text-center py-2">Нет комментариев</div>';
+                try {
+                    const { data, error } = await supabase.from('comments').select('*').eq('post_id', postId).order('created_at', { ascending: true });
+                    if (error) throw error;
+                    container.innerHTML = data.length ? data.map(c => `
+                        <div class="bg-cream rounded-xl p-2.5 border border-border">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <span class="text-xs font-bold text-primary">${c.author_name}</span>
+                                <span class="text-[10px] text-secondary">${new Date(c.created_at).toLocaleDateString()}</span>
+                            </div>
+                            <p class="text-xs text-primary leading-snug">${c.content}</p>
+                        </div>`).join('') : '<div class="text-xs text-secondary text-center py-2">Нет комментариев</div>';
+                } catch (err) {
+                    container.innerHTML = '<div class="text-xs text-rose text-center py-2">Ошибка загрузки</div>';
+                }
             },
 
             async renderGallery() {
                 const main = document.getElementById('mainContent');
                 const isPrivate = this.galleryFilter === 'private';
-                const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', isPrivate).order('created_at', { ascending: false });
-                if (error) return this.showToast('Ошибка', 'error');
-                
                 main.innerHTML = `
                     <div class="flex gap-2 mb-4 p-1 bg-cream rounded-xl border border-border">
                         <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'public' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="public">Публичные</button>
                         <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'private' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="private">Для себя</button>
                     </div>
+                    <div id="galleryGrid" class="grid grid-cols-2 gap-3"><div class="col-span-2 flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div></div>
                 `;
-
-                if (!data || data.length === 0) {
-                    main.innerHTML += `<div class="text-center py-10 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Здесь пока пусто</p></div>`;
-                    return;
+                
+                try {
+                    const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', isPrivate).order('created_at', { ascending: false });
+                    if (error) throw error;
+                    const grid = document.getElementById('galleryGrid');
+                    if (!data || data.length === 0) {
+                        grid.innerHTML = `<div class="col-span-2 text-center py-10 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Здесь пока пусто</p></div>`;
+                        return;
+                    }
+                    grid.innerHTML = data.map(post => {
+                        let thumb = '';
+                        if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
+                        else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><svg class="w-6 h-6 text-white absolute fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
+                        else thumb = `<div class="w-full h-32 bg-cream rounded-xl flex items-center justify-center p-2 border border-border"><p class="text-[10px] text-secondary text-center line-clamp-3">${post.content}</p></div>`;
+                        return `<div class="relative group">
+                            ${thumb}
+                            <button class="toggle-privacy-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm border border-border" data-post-id="${post.id}" data-private="${post.is_private}">
+                                ${post.is_private 
+                                    ? '<svg class="w-4 h-4 text-peach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' 
+                                    : '<svg class="w-4 h-4 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'}
+                            </button>
+                        </div>`;
+                    }).join('');
+                } catch (err) {
+                    document.getElementById('galleryGrid').innerHTML = `<div class="col-span-2 text-center text-rose py-10">Ошибка загрузки</div>`;
                 }
-
-                const grid = document.createElement('div');
-                grid.className = 'grid grid-cols-2 gap-3';
-                grid.innerHTML = data.map(post => {
-                    let thumb = '';
-                    if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
-                    else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><svg class="w-6 h-6 text-white absolute fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
-                    else thumb = `<div class="w-full h-32 bg-cream rounded-xl flex items-center justify-center p-2 border border-border"><p class="text-[10px] text-secondary text-center line-clamp-3">${post.content}</p></div>`;
-                    
-                    return `<div class="relative group">
-                        ${thumb}
-                        <button class="toggle-privacy-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm border border-border" data-post-id="${post.id}" data-private="${post.is_private}">
-                            ${post.is_private 
-                                ? '<svg class="w-4 h-4 text-peach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' 
-                                : '<svg class="w-4 h-4 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'}
-                        </button>
-                    </div>`;
-                }).join('');
-                main.appendChild(grid);
             },
 
             async renderSaved() {
                 const main = document.getElementById('mainContent');
-                const { data: savedData, error: sError } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
-                if (sError || !savedData || savedData.length === 0) {
-                    main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><p>Нет сохраненных постов</p></div>`;
-                    return;
+                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
+                try {
+                    const { data: savedData } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
+                    if (!savedData || savedData.length === 0) {
+                        main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><p>Нет сохраненных постов</p></div>`;
+                        return;
+                    }
+                    const postIds = savedData.map(d => d.post_id);
+                    const { data: posts } = await supabase.from('posts').select('*').in('id', postIds).order('created_at', { ascending: false });
+                    main.innerHTML = posts.map(post => this.createPostHTML(post)).join('');
+                    this.updateSavedIcons();
+                } catch (err) {
+                    main.innerHTML = `<div class="text-center py-20 text-rose">Ошибка загрузки</div>`;
                 }
-                const postIds = savedData.map(d => d.post_id);
-                const { data: posts, error: pError } = await supabase.from('posts').select('*').in('id', postIds).order('created_at', { ascending: false });
-                if (pError) return this.showToast('Ошибка', 'error');
-                
-                main.innerHTML = posts.map(post => this.createPostHTML(post)).join('');
-                await this.checkSavedStatuses(postIds);
             },
 
             async renderProfile() {
                 const main = document.getElementById('mainContent');
-                const { data: posts } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', false);
-                const totalPosts = posts ? posts.length : 0;
-                const totalLikes = posts ? posts.reduce((sum, p) => sum + (p.likes_count || 0), 0) : 0;
-                const totalViews = posts ? posts.reduce((sum, p) => sum + (p.views_count || 0), 0) : 0;
-                
-                const avatarHTML = this.user.isCustomAvatar ? `<img src="${this.user.avatar}" class="w-full h-full object-cover">` : `<div class="w-full h-full ${this.user.avatar}"></div>`;
+                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
+                try {
+                    const { data: posts } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', false);
+                    const totalPosts = posts ? posts.length : 0;
+                    const totalLikes = posts ? posts.reduce((sum, p) => sum + (p.likes_count || 0), 0) : 0;
+                    const totalViews = posts ? posts.reduce((sum, p) => sum + (p.views_count || 0), 0) : 0;
+                    
+                    const avatarHTML = this.user.isCustomAvatar ? `<img src="${this.user.avatarUrl}" class="w-full h-full object-cover">` : `<div class="w-full h-full bg-gradient-to-br from-lavender to-peach"></div>`;
 
-                main.innerHTML = `
-                    <div class="bg-white rounded-3xl p-6 border border-border shadow-sm mb-4">
-                        <div class="flex items-center gap-4 mb-4">
-                            <div class="w-20 h-20 rounded-full border-2 border-border overflow-hidden flex-shrink-0 relative group cursor-pointer" onclick="document.getElementById('profileAvatarUpload').click()">
-                                ${avatarHTML}
-                                <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    main.innerHTML = `
+                        <div class="bg-white rounded-3xl p-6 border border-border shadow-sm mb-4">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-20 h-20 rounded-full border-2 border-border overflow-hidden flex-shrink-0 relative group cursor-pointer" onclick="document.getElementById('profileAvatarUpload').click()">
+                                    ${avatarHTML}
+                                    <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                    </div>
+                                    <input type="file" id="profileAvatarUpload" class="hidden" accept="image/*" onchange="app.updateProfileAvatar(this)">
                                 </div>
-                                <input type="file" id="profileAvatarUpload" class="hidden" accept="image/*" onchange="app.updateProfileAvatar(this)">
+                                <div class="flex-1">
+                                    <h2 class="text-xl font-bold text-primary">${this.user.name}</h2>
+                                    <p class="text-secondary text-sm mb-2">${this.user.handle}</p>
+                                    <button onclick="app.editProfileName()" class="text-xs bg-cream border border-border px-3 py-1.5 rounded-lg font-medium text-secondary hover:border-lavender transition-colors">Изменить профиль</button>
+                                </div>
                             </div>
-                            <div class="flex-1">
-                                <h2 class="text-xl font-bold text-primary">${this.user.name}</h2>
-                                <p class="text-secondary text-sm mb-2">${this.user.handle}</p>
-                                <button onclick="app.editProfileName()" class="text-xs bg-cream border border-border px-3 py-1.5 rounded-lg font-medium text-secondary hover:border-lavender transition-colors">Изменить профиль</button>
+                            <div class="flex justify-around border-t border-border pt-4">
+                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalPosts}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Посты</div></div>
+                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalLikes}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Лайки</div></div>
+                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalViews}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Просмотры</div></div>
                             </div>
                         </div>
-                        <div class="flex justify-around border-t border-border pt-4">
-                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalPosts}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Посты</div></div>
-                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalLikes}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Лайки</div></div>
-                            <div class="text-center"><div class="font-bold text-lg text-primary">${totalViews}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Просмотры</div></div>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-primary mb-3 px-1">Публикации</h3>
-                    <div class="grid grid-cols-3 gap-1 rounded-2xl overflow-hidden border border-border">
-                        ${(posts || []).map(p => {
-                            if (p.media_type === 'image') return `<div class="aspect-square bg-cream grid-post-item cursor-pointer" data-post-id="${p.id}"><img src="${p.media_url}" class="w-full h-full object-cover"></div>`;
-                            if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><svg class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
-                            return `<div class="aspect-square bg-cream grid-post-item cursor-pointer flex items-center justify-center p-2 border border-border" data-post-id="${p.id}"><p class="text-[10px] text-secondary text-center line-clamp-3">${p.content || 'Текст'}</p></div>`;
-                        }).join('')}
-                    </div>`;
+                        <h3 class="font-bold text-primary mb-3 px-1">Публикации</h3>
+                        <div class="grid grid-cols-3 gap-1 rounded-2xl overflow-hidden border border-border">
+                            ${(posts || []).map(p => {
+                                if (p.media_type === 'image') return `<div class="aspect-square bg-cream grid-post-item cursor-pointer" data-post-id="${p.id}"><img src="${p.media_url}" class="w-full h-full object-cover"></div>`;
+                                if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><svg class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
+                                return `<div class="aspect-square bg-cream grid-post-item cursor-pointer flex items-center justify-center p-2 border border-border" data-post-id="${p.id}"><p class="text-[10px] text-secondary text-center line-clamp-3">${p.content || 'Текст'}</p></div>`;
+                            }).join('')}
+                        </div>`;
+                } catch (err) {
+                    main.innerHTML = `<div class="text-center py-20 text-rose">Ошибка загрузки профиля</div>`;
+                }
             },
 
             async updateProfileAvatar(input) {
@@ -539,16 +533,19 @@
                 this.showToast('Загрузка аватара...', 'success');
                 const file = input.files[0];
                 const fileName = `avatar_${this.user.handle.replace('@', '')}_${Date.now()}.jpg`;
-                const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file, { contentType: 'image/jpeg', upsert: true });
-                if (uploadError) return this.showToast('Ошибка загрузки', 'error');
-                
-                const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
-                this.user.avatar = publicUrl;
-                this.user.isCustomAvatar = true;
-                localStorage.setItem('fotofy_user', JSON.stringify(this.user));
-                this.updateHeaderAvatar();
-                this.renderProfile();
-                this.showToast('Аватар обновлен!');
+                try {
+                    const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file, { contentType: 'image/jpeg', upsert: true });
+                    if (uploadError) throw uploadError;
+                    const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
+                    this.user.avatarUrl = publicUrl;
+                    this.user.isCustomAvatar = true;
+                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
+                    this.updateHeaderAvatar();
+                    this.renderProfile();
+                    this.showToast('Аватар обновлен!');
+                } catch (err) {
+                    this.showToast('Ошибка загрузки', 'error');
+                }
             },
 
             editProfileName() {
@@ -562,20 +559,21 @@
             },
 
             async openPostDetail(postId) {
-                const { data: post, error } = await supabase.from('posts').select('*').eq('id', postId).single();
-                if (error || !post) return;
-                
-                await supabase.from('posts').update({ views_count: (post.views_count || 0) + 1 }).eq('id', postId);
-                post.views_count = (post.views_count || 0) + 1;
+                try {
+                    const { data: post } = await supabase.from('posts').select('*').eq('id', postId).single();
+                    if (!post) return;
+                    await supabase.from('posts').update({ views_count: (post.views_count || 0) + 1 }).eq('id', postId);
+                    post.views_count = (post.views_count || 0) + 1;
 
-                const modal = document.getElementById('postDetailModal');
-                const content = document.getElementById('postDetailContent');
-                content.innerHTML = this.createPostHTML(post, true);
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                
-                this.loadComments(postId, content.querySelector('.comments-list'));
-                this.checkSavedStatuses([postId]);
+                    const modal = document.getElementById('postDetailModal');
+                    document.getElementById('postDetailContent').innerHTML = this.createPostHTML(post, true);
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    this.loadComments(postId, modal.querySelector('.comments-list'));
+                    this.updateSavedIcons();
+                } catch (err) {
+                    this.showToast('Ошибка открытия поста', 'error');
+                }
             },
 
             closePostDetail() {
@@ -612,7 +610,7 @@
                     const { error: insertError } = await supabase.from('posts').insert({
                         author_name: this.user.name,
                         author_handle: this.user.handle,
-                        author_avatar: this.user.isCustomAvatar ? this.user.avatar : this.selectedAvatarClass,
+                        author_avatar: this.user.isCustomAvatar ? this.user.avatarUrl : 'pastel',
                         content: content,
                         media_url: publicUrl,
                         media_type: mediaType,
@@ -624,7 +622,17 @@
 
                     this.showToast(isPrivate ? 'Сохранено в Галерею!' : 'Опубликовано в ленте!');
                     this.closeStudio();
-                    this.navigate(isPrivate ? 'gallery' : 'feed');
+                    
+                    // Обновляем кэш и перерисовываем
+                    if (!isPrivate) {
+                        const { data: newPost } = await supabase.from('posts').select('*').eq('media_url', publicUrl).single();
+                        if (newPost) {
+                            this.postsCache.unshift(newPost);
+                            this.renderFeed();
+                        }
+                    } else {
+                        this.navigate('gallery');
+                    }
                 } catch (err) {
                     this.showToast('Ошибка: ' + err.message, 'error');
                 } finally {
@@ -634,7 +642,7 @@
             }
         };
 
-        // --- ВСТРОЕННЫЙ FOTOFY STUDIO ---
+        // Шаг 5: Встроенная студия FotoFy Studio
         class FotoFyStudio {
             constructor() {
                 this.container = document.getElementById('studioContainer');
