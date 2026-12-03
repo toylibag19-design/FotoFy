@@ -6,22 +6,15 @@
     <title>FotoFy</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        cream: '#FAF8F5',
-                        primary: '#2D2A32',
-                        secondary: '#7A7582',
-                        lavender: '#D8B4FE',
-                        pearl: '#E9D5FF',
-                        peach: '#FFD6BA',
-                        mint: '#B8E0D2',
-                        rose: '#F4C2C2',
-                        border: '#EFECE6'
+                        cream: '#FAF8F5', primary: '#2D2A32', secondary: '#7A7582',
+                        lavender: '#D8B4FE', pearl: '#E9D5FF', peach: '#FFD6BA',
+                        mint: '#B8E0D2', rose: '#F4C2C2', border: '#EFECE6'
                     },
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
                 }
@@ -36,7 +29,7 @@
         }
         .pearlescent::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.8) 0%, transparent 40%);
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.9) 0%, transparent 50%);
             pointer-events: none;
         }
         .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #EFECE6; }
@@ -54,12 +47,8 @@
         <!-- Шапка -->
         <header class="sticky top-0 z-30 pearlescent px-4 py-3 flex justify-between items-center border-b border-border shadow-sm">
             <div class="flex items-center gap-2">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-lavender drop-shadow-sm">
-                    <path d="M12 22C12 22 20 18 20 12C20 8 16 4 12 4C8 4 4 8 4 12C4 18 12 22 12 22Z" fill="#E9D5FF" stroke="#D8B4FE" stroke-width="1.5"/>
-                    <path d="M12 14C13.6569 14 15 12.6569 15 11C15 9.34315 13.6569 8 12 8C10.3431 8 9 9.34315 9 11C9 12.6569 10.3431 14 12 14Z" fill="#D8B4FE"/>
-                    <path d="M12 14V20" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M12 17H15" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M12 17H9" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round"/>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-lavender drop-shadow-sm">
+                    <path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5s2-5 5-5 5 2 5 5-2 5-5 5z"/><path d="M12 13c-2 0-3 1-3 3"/><path d="M12 13c2 0 3 1 3 3"/>
                 </svg>
                 <h1 class="text-xl font-bold tracking-tight text-primary">FotoFy</h1>
             </div>
@@ -71,20 +60,24 @@
 
         <!-- Нижняя навигация -->
         <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass rounded-2xl shadow-lg shadow-primary/5 px-4 py-3 flex justify-between items-center z-40 border border-border">
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="feed">
-                <i data-lucide="home" class="w-6 h-6"></i><span class="text-[10px] font-medium">Лента</span>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="feed" onclick="app.navigate('feed')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="text-[10px] font-medium">Лента</span>
             </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="gallery">
-                <i data-lucide="image" class="w-6 h-6"></i><span class="text-[10px] font-medium">Галерея</span>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="gallery" onclick="app.navigate('gallery')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span class="text-[10px] font-medium">Галерея</span>
             </button>
             <button onclick="app.openStudio()" class="w-12 h-12 bg-lavender text-primary rounded-full flex items-center justify-center shadow-md shadow-lavender/40 hover:scale-105 transition-transform -mt-6 border-4 border-cream">
-                <i data-lucide="plus" class="w-6 h-6"></i>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="saved">
-                <i data-lucide="bookmark" class="w-6 h-6"></i><span class="text-[10px] font-medium">Сохраненное</span>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="saved" onclick="app.navigate('saved')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span class="text-[10px] font-medium">Сохраненное</span>
             </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="profile">
-                <i data-lucide="user" class="w-6 h-6"></i><span class="text-[10px] font-medium">Профиль</span>
+            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="profile" onclick="app.navigate('profile')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="text-[10px] font-medium">Профиль</span>
             </button>
         </nav>
 
@@ -102,7 +95,7 @@
                             <button onclick="app.selectAvatar('bg-gradient-to-br from-lavender to-peach')" class="w-10 h-10 rounded-full bg-gradient-to-br from-lavender to-peach border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
                             <button onclick="app.selectAvatar('bg-gradient-to-br from-mint to-lavender')" class="w-10 h-10 rounded-full bg-gradient-to-br from-mint to-lavender border-2 border-transparent hover:border-primary transition-all avatar-opt"></button>
                             <label class="w-10 h-10 rounded-full bg-cream border border-border flex items-center justify-center cursor-pointer hover:border-lavender transition-all">
-                                <i data-lucide="upload" class="w-4 h-4 text-secondary"></i>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-secondary"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                                 <input type="file" id="avatarUpload" class="hidden" accept="image/*" onchange="app.handleAvatarUpload(this)">
                             </label>
                         </div>
@@ -115,7 +108,7 @@
         <!-- Модальное окно: Studio -->
         <div id="studioModal" class="fixed inset-0 z-50 bg-cream hidden flex-col">
             <div class="flex justify-between items-center p-4 border-b border-border bg-white/50 backdrop-blur-md">
-                <button onclick="app.closeStudio()" class="text-secondary hover:text-primary"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <button onclick="app.closeStudio()" class="text-secondary hover:text-primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 <h3 class="font-bold text-primary">FotoFy Studio</h3>
                 <button id="exportBtn" class="bg-lavender text-primary px-4 py-1.5 rounded-full text-sm font-bold hover:bg-lavender/90 transition-colors">Опубликовать</button>
             </div>
@@ -125,7 +118,7 @@
         <!-- Модальное окно: Просмотр поста -->
         <div id="postDetailModal" class="fixed inset-0 z-50 bg-black/90 hidden flex-col overflow-y-auto">
             <div class="sticky top-0 z-10 flex justify-between items-center p-4 bg-black/50 backdrop-blur-md">
-                <button onclick="app.closePostDetail()" class="text-white hover:text-lavender"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <button onclick="app.closePostDetail()" class="text-white hover:text-lavender"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 <span class="text-white font-medium text-sm">Публикация</span>
                 <div class="w-6"></div>
             </div>
@@ -148,7 +141,6 @@
             customAvatarUrl: null,
 
             init() {
-                lucide.createIcons();
                 if (!this.user) {
                     document.getElementById('onboardingModal').classList.remove('hidden');
                     document.getElementById('onboardingModal').classList.add('flex');
@@ -164,9 +156,11 @@
                 const toast = document.createElement('div');
                 const bg = type === 'error' ? 'bg-rose text-primary' : 'bg-mint text-primary';
                 toast.className = `toast pointer-events-auto ${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-white/20`;
-                toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-5 h-5"></i> ${message}`;
+                const icon = type === 'error' 
+                    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+                    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+                toast.innerHTML = `${icon} <span>${message}</span>`;
                 container.appendChild(toast);
-                lucide.createIcons();
                 setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
             },
 
@@ -219,8 +213,7 @@
                     btn.classList.toggle('text-secondary', btn.dataset.tab !== tab);
                 });
                 const main = document.getElementById('mainContent');
-                main.innerHTML = '<div class="flex justify-center py-10"><i data-lucide="loader-2" class="w-8 h-8 text-lavender animate-spin"></i></div>';
-                lucide.createIcons();
+                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
                 
                 if (tab === 'feed') this.renderFeed();
                 else if (tab === 'gallery') this.renderGallery();
@@ -277,13 +270,14 @@
                         if (isSaved) {
                             await supabase.from('saved_posts').delete().match({ user_handle: this.user.handle, post_id: postId });
                             saveBtn.dataset.saved = 'false';
-                            icon.classList.remove('fill-lavender', 'text-lavender');
+                            icon.setAttribute('fill', 'none');
                             this.showToast('Удалено из сохраненного');
                             if (this.currentTab === 'saved') this.renderSaved();
                         } else {
                             await supabase.from('saved_posts').insert({ user_handle: this.user.handle, post_id: postId });
                             saveBtn.dataset.saved = 'true';
-                            icon.classList.add('fill-lavender', 'text-lavender');
+                            icon.setAttribute('fill', '#D8B4FE');
+                            icon.setAttribute('stroke', '#D8B4FE');
                             this.showToast('Сохранено');
                         }
                         return;
@@ -318,18 +312,16 @@
                     main.innerHTML = `
                         <div class="text-center py-20 px-6">
                             <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-border shadow-sm">
-                                <i data-lucide="sparkles" class="w-8 h-8 text-lavender"></i>
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
                             </div>
                             <h3 class="text-lg font-bold text-primary mb-2">Пока нет публикаций</h3>
                             <p class="text-secondary text-sm mb-6">Будьте первым, кто создаст пост в этой ленте!</p>
                             <button onclick="app.openStudio()" class="bg-lavender text-primary px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-lavender/90 transition-colors">Создать первый пост</button>
                         </div>`;
-                    lucide.createIcons();
                     return;
                 }
 
                 main.innerHTML = data.map(post => this.createPostHTML(post)).join('');
-                lucide.createIcons();
                 await this.checkSavedStatuses(data.map(p => p.id));
             },
 
@@ -343,6 +335,7 @@
                 const avatarClass = post.author_avatar?.includes('http') ? '' : (post.author_avatar || 'bg-gradient-to-br from-lavender to-peach');
 
                 const containerClass = isDetail ? 'post-detail-card bg-cream rounded-3xl p-0 overflow-hidden' : 'post-card bg-white rounded-3xl p-4 border border-border shadow-sm';
+                const fillAttr = isDetail ? '' : '';
                 
                 return `
                     <article class="${containerClass}" data-post-id="${post.id}">
@@ -357,25 +350,25 @@
                         ${!isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap">${post.content || ''}</p>` : ''}
                         ${mediaHTML}
                         ${isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap p-4">${post.content || ''}</p>` : ''}
-                        ${isDetail ? `<div class="px-4 pb-2 flex items-center gap-4 text-xs text-secondary"><span><i data-lucide="eye" class="w-3 h-3 inline"></i> ${post.views_count || 0}</span><span><i data-lucide="heart" class="w-3 h-3 inline"></i> ${post.likes_count || 0}</span></div>` : ''}
+                        ${isDetail ? `<div class="px-4 pb-2 flex items-center gap-4 text-xs text-secondary"><span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${post.views_count || 0}</span><span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> ${post.likes_count || 0}</span></div>` : ''}
                         <div class="flex items-center gap-6 ${isDetail ? 'px-4 pb-4' : 'mt-4 pt-3 border-t border-border'}">
                             <button class="like-btn flex items-center gap-1.5 text-secondary hover:text-rose transition-colors group" data-post-id="${post.id}" data-likes="${post.likes_count || 0}">
-                                <i data-lucide="heart" class="w-5 h-5 group-hover:fill-rose transition-all"></i>
+                                <svg class="w-5 h-5 group-hover:fill-rose transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                                 <span class="text-xs font-medium like-count">${post.likes_count || 0}</span>
                             </button>
                             <button class="comment-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
-                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                 <span class="text-xs font-medium">Комментировать</span>
                             </button>
                             <button class="save-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors ml-auto" data-post-id="${post.id}" data-saved="false">
-                                <i data-lucide="bookmark" class="w-5 h-5"></i>
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                             </button>
                         </div>
                         <div class="comments-section hidden ${isDetail ? 'p-4 pt-0' : 'mt-3 pt-3 border-t border-border'} space-y-3">
                             <div class="comments-list space-y-2 max-h-40 overflow-y-auto hide-scrollbar"></div>
                             <div class="flex gap-2">
                                 <input type="text" placeholder="Написать комментарий..." class="comment-input flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
-                                <button class="send-comment bg-lavender text-primary p-2 rounded-xl hover:bg-lavender/90"><i data-lucide="send" class="w-4 h-4"></i></button>
+                                <button class="send-comment bg-lavender text-primary p-2 rounded-xl hover:bg-lavender/90"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
                             </div>
                         </div>
                     </article>`;
@@ -387,7 +380,9 @@
                 document.querySelectorAll('.save-btn').forEach(btn => {
                     if (savedIds.has(btn.dataset.postId)) {
                         btn.dataset.saved = 'true';
-                        btn.querySelector('svg').classList.add('fill-lavender', 'text-lavender');
+                        const svg = btn.querySelector('svg');
+                        svg.setAttribute('fill', '#D8B4FE');
+                        svg.setAttribute('stroke', '#D8B4FE');
                     }
                 });
             },
@@ -412,33 +407,32 @@
                 if (error) return this.showToast('Ошибка', 'error');
                 
                 if (!data || data.length === 0) {
-                    main.innerHTML = `<div class="text-center py-20 text-secondary"><i data-lucide="image-off" class="w-10 h-10 mx-auto mb-2 opacity-50"></i><p>Ваша галерея пуста</p></div>`;
-                    lucide.createIcons();
+                    main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Ваша галерея пуста</p></div>`;
                     return;
                 }
 
                 main.innerHTML = `<div class="grid grid-cols-2 gap-3">${data.map(post => {
                     let thumb = '';
                     if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
-                    else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><i data-lucide="play" class="w-6 h-6 text-white absolute fill-white"></i></div>`;
+                    else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><svg class="w-6 h-6 text-white absolute fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
                     else thumb = `<div class="w-full h-32 bg-cream rounded-xl flex items-center justify-center p-2 border border-border"><p class="text-[10px] text-secondary text-center line-clamp-3">${post.content}</p></div>`;
                     
                     return `<div class="relative group">
                         ${thumb}
                         <button class="toggle-privacy-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm border border-border" data-post-id="${post.id}" data-private="${post.is_private}">
-                            <i data-lucide="${post.is_private ? 'lock' : 'globe'}" class="w-4 h-4 ${post.is_private ? 'text-peach' : 'text-mint'}"></i>
+                            ${post.is_private 
+                                ? '<svg class="w-4 h-4 text-peach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' 
+                                : '<svg class="w-4 h-4 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'}
                         </button>
                     </div>`;
                 }).join('')}</div>`;
-                lucide.createIcons();
             },
 
             async renderSaved() {
                 const main = document.getElementById('mainContent');
                 const { data: savedData, error: sError } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
                 if (sError || !savedData || savedData.length === 0) {
-                    main.innerHTML = `<div class="text-center py-20 text-secondary"><i data-lucide="bookmark" class="w-10 h-10 mx-auto mb-2 opacity-50"></i><p>Нет сохраненных постов</p></div>`;
-                    lucide.createIcons();
+                    main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><p>Нет сохраненных постов</p></div>`;
                     return;
                 }
                 const postIds = savedData.map(d => d.post_id);
@@ -446,7 +440,6 @@
                 if (pError) return this.showToast('Ошибка', 'error');
                 
                 main.innerHTML = posts.map(post => this.createPostHTML(post)).join('');
-                lucide.createIcons();
                 await this.checkSavedStatuses(postIds);
             },
 
@@ -465,7 +458,7 @@
                             <div class="w-20 h-20 rounded-full border-2 border-border overflow-hidden flex-shrink-0 relative group cursor-pointer" onclick="document.getElementById('profileAvatarUpload').click()">
                                 ${avatarHTML}
                                 <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <i data-lucide="camera" class="w-6 h-6 text-white"></i>
+                                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                 </div>
                                 <input type="file" id="profileAvatarUpload" class="hidden" accept="image/*" onchange="app.updateProfileAvatar(this)">
                             </div>
@@ -485,11 +478,10 @@
                     <div class="grid grid-cols-3 gap-1 rounded-2xl overflow-hidden border border-border">
                         ${(posts || []).map(p => {
                             if (p.media_type === 'image') return `<div class="aspect-square bg-cream grid-post-item cursor-pointer" data-post-id="${p.id}"><img src="${p.media_url}" class="w-full h-full object-cover"></div>`;
-                            if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><i data-lucide="play" class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white"></i></div>`;
+                            if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><svg class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
                             return `<div class="aspect-square bg-cream grid-post-item cursor-pointer flex items-center justify-center p-2 border border-border" data-post-id="${p.id}"><p class="text-[10px] text-secondary text-center line-clamp-3">${p.content || 'Текст'}</p></div>`;
                         }).join('')}
                     </div>`;
-                lucide.createIcons();
             },
 
             async updateProfileAvatar(input) {
@@ -531,7 +523,6 @@
                 content.innerHTML = this.createPostHTML(post, true);
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                lucide.createIcons();
                 
                 this.loadComments(postId, content.querySelector('.comments-list'));
                 this.checkSavedStatuses([postId]);
@@ -559,8 +550,7 @@
                 this.showToast('Загрузка медиа...', 'success');
                 const exportBtn = document.getElementById('exportBtn');
                 exportBtn.disabled = true;
-                exportBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline"></i> Загрузка...';
-                lucide.createIcons();
+                exportBtn.innerHTML = '<svg class="w-4 h-4 animate-spin inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Загрузка...';
 
                 try {
                     const ext = mediaType === 'video' ? 'webm' : 'jpg';
@@ -594,7 +584,7 @@
             }
         };
 
-        // --- ВСТРОЕННЫЙ FOTOFFY STUDIO ---
+        // --- ВСТРОЕННЫЙ FOTOFY STUDIO ---
         class FotoFyStudio {
             constructor() {
                 this.container = document.getElementById('studioContainer');
@@ -614,11 +604,6 @@
                 this.dragOffset = { x: 0, y: 0 };
                 this.videoTrimStart = 0;
                 this.videoTrimEnd = 100;
-                this.audioContext = null;
-                this.musicElement = null;
-                this.musicGainNode = null;
-                this.sourceMediaGain = null;
-                this.dest = null;
             }
 
             init() {
@@ -631,8 +616,6 @@
             destroy() {
                 if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
                 if (this.sourceMedia && this.sourceMedia.pause) this.sourceMedia.pause();
-                if (this.musicElement) this.musicElement.pause();
-                if (this.audioContext && this.audioContext.state !== 'closed') this.audioContext.close();
                 this.container.innerHTML = '';
             }
 
@@ -655,12 +638,8 @@
                         </div>
                         <div class="flex gap-2">
                             <label class="flex-1 bg-cream border border-border rounded-xl py-2.5 text-center text-sm font-medium text-secondary cursor-pointer hover:border-lavender transition-colors">
-                                <i data-lucide="image-plus" class="w-4 h-4 inline mr-1"></i> Загрузить
+                                <svg class="w-4 h-4 inline mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Загрузить
                                 <input type="file" id="mediaInput" class="hidden" accept="image/*,video/*">
-                            </label>
-                            <label class="flex-1 bg-cream border border-border rounded-xl py-2.5 text-center text-sm font-medium text-secondary cursor-pointer hover:border-lavender transition-colors hidden" id="musicInputLabel">
-                                <i data-lucide="music" class="w-4 h-4 inline mr-1"></i> Музыка
-                                <input type="file" id="musicInput" class="hidden" accept="audio/*">
                             </label>
                         </div>
                         <div id="filterControls" class="space-y-3">
@@ -678,12 +657,11 @@
                         </div>
                         <div id="videoControls" class="hidden space-y-3">
                             <div class="flex items-center gap-2">
-                                <button id="playPauseBtn" class="w-8 h-8 rounded-full bg-lavender flex items-center justify-center text-primary"><i data-lucide="play" class="w-4 h-4 fill-current"></i></button>
+                                <button id="playPauseBtn" class="w-8 h-8 rounded-full bg-lavender flex items-center justify-center text-primary"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
                                 <span id="timeDisplay" class="text-xs font-mono text-secondary">00:00 / 00:00</span>
                             </div>
                             <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Начало</label><input type="range" id="trimStart" min="0" max="100" value="0" class="w-full accent-peach"></div>
                             <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Конец</label><input type="range" id="trimEnd" min="0" max="100" value="100" class="w-full accent-peach"></div>
-                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Громкость</label><input type="range" id="volRange" min="0" max="100" value="100" class="w-full accent-mint"></div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-border">
                             <input type="text" id="textInput" placeholder="Добавить текст..." class="flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
@@ -698,7 +676,6 @@
                     </div>`;
                 this.canvas = document.getElementById('editorCanvas');
                 this.ctx = this.canvas.getContext('2d');
-                lucide.createIcons();
             }
 
             setupEvents() {
@@ -708,7 +685,6 @@
                         e.target.classList.remove('bg-cream', 'text-secondary'); e.target.classList.add('bg-lavender', 'text-primary');
                         this.mode = e.target.dataset.mode;
                         document.getElementById('videoControls').classList.toggle('hidden', this.mode !== 'video');
-                        document.getElementById('musicInputLabel').classList.toggle('hidden', this.mode !== 'video');
                         document.getElementById('filterControls').classList.toggle('hidden', this.mode === 'text');
                         if (this.mode === 'text' && !this.sourceMedia) { this.resizeCanvas(800, 800); this.render(); }
                     });
@@ -730,14 +706,6 @@
                     }
                 });
 
-                document.getElementById('musicInput').addEventListener('change', (e) => {
-                    const file = e.target.files[0]; if (file) {
-                        if (this.musicElement) this.musicElement.pause();
-                        this.musicElement = new Audio(URL.createObjectURL(file)); this.musicElement.loop = true;
-                        app.showToast('Музыка добавлена');
-                    }
-                });
-
                 this.container.querySelectorAll('.filter-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         this.container.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('bg-lavender', 'text-primary', 'border-lavender'); b.classList.add('bg-cream', 'text-secondary', 'border-border'); });
@@ -753,14 +721,15 @@
                 document.getElementById('playPauseBtn').addEventListener('click', () => {
                     if (!this.sourceMedia || this.mode !== 'video') return;
                     if (this.isPlaying) {
-                        this.sourceMedia.pause(); if (this.musicElement) this.musicElement.pause();
-                        this.isPlaying = false; document.querySelector('#playPauseBtn svg').setAttribute('data-lucide', 'play');
+                        this.sourceMedia.pause();
+                        this.isPlaying = false; 
+                        document.querySelector('#playPauseBtn svg').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
                     } else {
-                        this.initAudioContext(); this.sourceMedia.play(); if (this.musicElement) this.musicElement.play();
-                        this.isPlaying = true; document.querySelector('#playPauseBtn svg').setAttribute('data-lucide', 'pause');
+                        this.sourceMedia.play();
+                        this.isPlaying = true; 
+                        document.querySelector('#playPauseBtn svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
                         this.renderLoop();
                     }
-                    lucide.createIcons();
                 });
 
                 document.getElementById('trimStart').addEventListener('input', (e) => {
@@ -768,7 +737,6 @@
                     if (this.sourceMedia) this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
                 });
                 document.getElementById('trimEnd').addEventListener('input', (e) => { this.videoTrimEnd = parseInt(e.target.value); });
-                document.getElementById('volRange').addEventListener('input', (e) => { if (this.sourceMediaGain) this.sourceMediaGain.gain.value = e.target.value / 100; });
 
                 document.getElementById('addTextBtn').addEventListener('click', () => {
                     const text = document.getElementById('textInput').value.trim(); if (!text) return;
@@ -845,7 +813,6 @@
                     const endSec = (this.videoTrimEnd / 100) * dur;
                     if (this.sourceMedia.currentTime >= endSec) {
                         this.sourceMedia.currentTime = (this.videoTrimStart / 100) * dur;
-                        if (this.musicElement) this.musicElement.currentTime = 0;
                     }
                     const mins = Math.floor(this.sourceMedia.currentTime / 60).toString().padStart(2, '0');
                     const secs = Math.floor(this.sourceMedia.currentTime % 60).toString().padStart(2, '0');
@@ -855,27 +822,6 @@
                 }
                 this.render();
                 this.animationFrame = requestAnimationFrame(this.renderLoop.bind(this));
-            }
-
-            initAudioContext() {
-                if (this.audioContext) return;
-                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                this.dest = this.audioContext.createMediaStreamDestination();
-                
-                if (this.sourceMedia && !this.sourceMediaGain) {
-                    this.sourceMediaGain = this.audioContext.createGain();
-                    const source = this.audioContext.createMediaElementSource(this.sourceMedia);
-                    source.connect(this.sourceMediaGain);
-                    this.sourceMediaGain.connect(this.audioContext.destination);
-                    this.sourceMediaGain.connect(this.dest);
-                }
-                if (this.musicElement && !this.musicGainNode) {
-                    this.musicGainNode = this.audioContext.createGain();
-                    const mSource = this.audioContext.createMediaElementSource(this.musicElement);
-                    mSource.connect(this.musicGainNode);
-                    this.musicGainNode.connect(this.audioContext.destination);
-                    this.musicGainNode.connect(this.dest);
-                }
             }
 
             handlePointerDown(e) {
@@ -934,12 +880,8 @@
                             await app.publishPost(content, blob, 'image', isPrivate);
                         }, 'image/jpeg', 0.9);
                     } else if (this.mode === 'video' && this.sourceMedia) {
-                        this.initAudioContext();
                         const stream = this.canvas.captureStream(30);
-                        const audioStream = this.dest.stream;
-                        const combinedStream = new MediaStream([...stream.getVideoTracks(), ...audioStream.getAudioTracks()]);
-                        
-                        const recorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm; codecs=vp9' });
+                        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
                         const chunks = [];
                         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
                         recorder.onstop = async () => {
@@ -948,18 +890,17 @@
                         };
                         
                         this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
-                        if (this.musicElement) this.musicElement.currentTime = 0;
-                        
                         recorder.start();
                         this.sourceMedia.play();
-                        if (this.musicElement) this.musicElement.play();
+                        this.isPlaying = true;
+                        this.renderLoop();
                         
                         const checkEnd = setInterval(() => {
                             if (this.sourceMedia.currentTime >= (this.videoTrimEnd / 100) * this.sourceMedia.duration || this.sourceMedia.ended) {
                                 clearInterval(checkEnd);
                                 recorder.stop();
                                 this.sourceMedia.pause();
-                                if (this.musicElement) this.musicElement.pause();
+                                this.isPlaying = false;
                             }
                         }, 100);
                     } else {
