@@ -3,119 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FotoFy</title>
+    <title>Secret Taxi Shklov</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cream: '#FAF8F5', primary: '#2D2A32', secondary: '#7A7582',
-                        lavender: '#D8B4FE', pearl: '#E9D5FF', peach: '#FFD6BA',
-                        mint: '#B8E0D2', rose: '#F4C2C2', border: '#EFECE6'
-                    },
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        body { background-color: #FAF8F5; color: #2D2A32; -webkit-tap-highlight-color: transparent; }
-        .pearlescent {
-            background: linear-gradient(135deg, #ffffff 0%, #F3E8FF 40%, #E9D5FF 70%, #D8B4FE 100%);
-            position: relative;
+        :root {
+            --primary: #7C3AED;
+            --accent: #FCE000;
+            --bg: #0F0A1A;
+            --surface: #1A1128;
+            --text: #FFFFFF;
+            --text-secondary: #A78BFA;
         }
-        .pearlescent::before {
-            content: ''; position: absolute; inset: 0;
-            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.9) 0%, transparent 50%);
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            overscroll-behavior-y: none;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .no-emoji { font-family: sans-serif; }
+        
+        /* Pull to Refresh Indicator */
+        #ptr-indicator {
+            position: fixed;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--surface);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            z-index: 9999;
+            transition: top 0.1s;
+        }
+        #ptr-indicator.spinning {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(360deg); } }
+
+        /* Toggle Switch replacing checkboxes */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #373049;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Map Container */
+        #map { height: 100%; width: 100%; z-index: 1; }
+        .leaflet-control-attribution { display: none !important; }
+        
+        /* Custom Markers */
+        .marker-a { background: white; color: black; border-radius: 4px; padding: 2px 6px; font-weight: bold; font-size: 12px; border: 2px solid var(--primary); }
+        .marker-b { background: white; color: black; border-radius: 4px; padding: 2px 6px; font-weight: bold; font-size: 12px; border: 2px solid var(--accent); }
+        .driver-marker { 
+            width: 0; height: 0; 
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 24px solid var(--accent);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        /* Bottom Sheet Drawer */
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .bottom-sheet.open { transform: translateY(0); }
+        .bottom-sheet.full { transform: translateY(0); max-height: 100vh; border-radius: 0; }
+        .drawer-handle {
+            width: 40px;
+            height: 4px;
+            background: #4B5563;
+            border-radius: 2px;
+            margin: 12px auto;
+        }
+
+        /* Slider Accept */
+        .accept-slider {
+            position: relative;
+            height: 48px;
+            background: #373049;
+            border-radius: 24px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        .accept-slider-fill {
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.1s linear;
+        }
+        .accept-slider-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            line-height: 48px;
+            font-weight: 600;
+            z-index: 2;
             pointer-events: none;
         }
-        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #EFECE6; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .like-anim { animation: likePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes likePop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
-        .toast { animation: slideUp 0.3s ease-out forwards; }
-        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .splash-hidden { opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; }
+        .accept-slider-handle {
+            position: absolute;
+            left: 4px; top: 4px;
+            width: 40px; height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: grab;
+            z-index: 3;
+            transition: left 0.1s;
+        }
+
+        /* Tariff Cards */
+        .tariff-card {
+            width: 105px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border: 1px solid #373049;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tariff-card.active {
+            border-color: var(--accent);
+            background: rgba(252, 224, 0, 0.1);
+        }
+
+        /* Hide scrollbar */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .safe-bottom { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
     </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex justify-center">
-    
-    <!-- Шаг 1: Заставка (Splash Screen) -->
-    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-white via-[#F3E8FF] to-[#D8B4FE] flex flex-col items-center justify-center transition-opacity duration-300">
-        <div class="animate-pulse flex flex-col items-center">
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-lg mb-4">
-                <path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5s2-5 5-5 5 2 5 5-2 5-5 5z"/><path d="M12 13c-2 0-3 1-3 3"/><path d="M12 13c2 0 3 1 3 3"/>
+<body class="no-emoji">
+
+    <!-- Pull to Refresh Indicator -->
+    <div id="ptr-indicator"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 z-[100] bg-[#0F0A1A] flex flex-col items-center justify-center p-6 hidden">
+        <div class="w-20 h-20 mb-6 relative">
+            <svg viewBox="0 0 100 100" class="w-full h-full text-[#FCE000]">
+                <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+                <circle cx="50" cy="55" r="8" fill="currentColor"/>
             </svg>
-            <h1 class="text-3xl font-bold text-primary tracking-tight">FotoFy</h1>
         </div>
+        <h1 class="text-3xl font-bold text-white mb-2">Secret Taxi</h1>
+        <p class="text-[#A78BFA] mb-8 text-center">Шклов и район</p>
+        
+        <input type="tel" id="loginPhone" placeholder="+375 (XX) XXX-XX-XX" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-white mb-4 focus:border-[#7C3AED] focus:outline-none">
+        <select id="loginRole" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-white mb-6 focus:border-[#7C3AED] focus:outline-none">
+            <option value="passenger">Пассажир</option>
+            <option value="driver">Водитель</option>
+            <option value="owner">Владелец</option>
+        </select>
+        
+        <button onclick="app.login()" class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold py-3 rounded-xl transition-colors">
+            Войти
+        </button>
     </div>
 
-    <div class="w-full max-w-xl bg-cream min-h-screen relative pb-24 shadow-2xl shadow-primary/5">
+    <!-- Main App Container -->
+    <div id="appContainer" class="hidden flex flex-col h-screen">
         
-        <!-- Шапка -->
-        <header class="sticky top-0 z-30 pearlescent px-4 py-3 flex justify-between items-center border-b border-border shadow-sm">
+        <!-- Header -->
+        <header class="bg-[#1A1128] border-b border-[#373049] px-4 py-3 flex justify-between items-center z-20">
             <div class="flex items-center gap-2">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-lavender drop-shadow-sm">
-                    <path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5s2-5 5-5 5 2 5 5-2 5-5 5z"/><path d="M12 13c-2 0-3 1-3 3"/><path d="M12 13c2 0 3 1 3 3"/>
+                <svg viewBox="0 0 100 100" class="w-8 h-8 text-[#FCE000]">
+                    <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
                 </svg>
-                <h1 class="text-xl font-bold tracking-tight text-primary">FotoFy</h1>
+                <span class="font-bold text-lg">Secret Taxi</span>
             </div>
-            <div id="headerAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-lavender to-peach border border-white/50 overflow-hidden cursor-pointer shadow-sm" onclick="app.navigate('profile')"></div>
+            <div id="headerBalance" class="text-[#FCE000] font-mono font-bold hidden">0.00 BYN</div>
+            <button onclick="app.showProfile()" class="w-8 h-8 rounded-full bg-[#373049] flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
         </header>
 
-        <!-- Основной контент -->
-        <main id="mainContent" class="p-4 space-y-4 min-h-[60vh]"></main>
+        <!-- Content Area -->
+        <main id="mainContent" class="flex-1 overflow-y-auto hide-scroll relative bg-[#0F0A1A]">
+            <!-- Dynamic Content Injected Here -->
+        </main>
 
-        <!-- Нижняя навигация -->
-        <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass rounded-2xl shadow-lg shadow-primary/5 px-4 py-3 flex justify-between items-center z-40 border border-border">
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="feed" onclick="app.navigate('feed')">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                <span class="text-[10px] font-medium">Лента</span>
+        <!-- Bottom Navigation -->
+        <nav id="bottomNav" class="bg-[#1A1128] border-t border-[#373049] px-2 py-2 flex justify-around items-center z-30 pb-safe">
+            <button onclick="app.navigate('home')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA]" data-tab="home">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="text-[10px]">Главная</span>
             </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="gallery" onclick="app.navigate('gallery')">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                <span class="text-[10px] font-medium">Галерея</span>
+            <button onclick="app.navigate('portfolio')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA] hidden" data-tab="portfolio" id="navPortfolio">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                <span class="text-[10px]">Портфель</span>
             </button>
-            <button onclick="app.openStudio()" class="w-12 h-12 bg-lavender text-primary rounded-full flex items-center justify-center shadow-md shadow-lavender/40 hover:scale-105 transition-transform -mt-6 border-4 border-cream">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <button onclick="app.navigate('history')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA]" data-tab="history">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="text-[10px]">История</span>
             </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="saved" onclick="app.navigate('saved')">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                <span class="text-[10px] font-medium">Сохраненное</span>
-            </button>
-            <button class="nav-btn flex flex-col items-center gap-1 text-secondary hover:text-lavender transition-colors" data-tab="profile" onclick="app.navigate('profile')">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span class="text-[10px] font-medium">Профиль</span>
+            <button onclick="app.navigate('owner')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA] hidden" data-tab="owner" id="navOwner">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span class="text-[10px]">Панель</span>
             </button>
         </nav>
-
-        <!-- Модальное окно: Studio -->
-        <div id="studioModal" class="fixed inset-0 z-50 bg-cream hidden flex-col">
-            <div class="flex justify-between items-center p-4 border-b border-border bg-white/50 backdrop-blur-md">
-                <button onclick="app.closeStudio()" class="text-secondary hover:text-primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                <h3 class="font-bold text-primary">FotoFy Studio</h3>
-                <button id="exportBtn" class="bg-lavender text-primary px-4 py-1.5 rounded-full text-sm font-bold hover:bg-lavender/90 transition-colors">Опубликовать</button>
-            </div>
-            <div id="studioContainer" class="flex-1 relative overflow-hidden flex flex-col"></div>
-        </div>
-
-        <!-- Модальное окно: Просмотр поста -->
-        <div id="postDetailModal" class="fixed inset-0 z-50 bg-black/90 hidden flex-col overflow-y-auto">
-            <div class="sticky top-0 z-10 flex justify-between items-center p-4 bg-black/50 backdrop-blur-md">
-                <button onclick="app.closePostDetail()" class="text-white hover:text-lavender"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                <span class="text-white font-medium text-sm">Публикация</span>
-                <div class="w-6"></div>
-            </div>
-            <div id="postDetailContent" class="p-4 max-w-xl mx-auto w-full space-y-4"></div>
-        </div>
-
-        <!-- Toast Container -->
-        <div id="toastContainer" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
     </div>
+
+    <!-- Bottom Sheet Drawer -->
+    <div id="bottomSheet" class="bottom-sheet">
+        <div class="drawer-handle" ontouchstart="app.startDrag(event)" ontouchmove="app.drag(event)" ontouchend="app.endDrag(event)"></div>
+        <div id="sheetContent" class="p-4 pb-32">
+            <!-- Dynamic Sheet Content -->
+        </div>
+    </div>
+
+    <!-- Home Button (Portfolio only) -->
+    <button id="homeBtn" onclick="app.goHome()" class="fixed z-40 w-12 h-12 bg-[#7C3AED] rounded-full flex items-center justify-center shadow-lg hidden" style="bottom: calc(165px + env(safe-area-inset-bottom, 0px)); right: 16px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
 
     <script>
         const SUPABASE_URL = 'https://rchjucmnkpkyzuwabhzz.supabase.co';
@@ -124,857 +269,566 @@
 
         const app = {
             user: null,
-            currentTab: 'feed',
-            galleryFilter: 'public',
-            postsCache: [],
-            savedCache: [],
-
-            // Шаг 1, 2, 3, 4: Инициализация
+            currentTab: 'home',
+            map: null,
+            driverMarker: null,
+            activeOrder: null,
+            orderTimer: null,
+            dragStartY: 0,
+            pullStartY: 0,
+            
             init() {
-                // Шаг 1: Таймер заставки (независимый)
-                setTimeout(() => {
-                    const splash = document.getElementById('splashScreen');
-                    splash.classList.add('splash-hidden');
-                    setTimeout(() => { splash.style.display = 'none'; }, 300);
-                }, 1500);
-
-                // Шаг 2: Инициализация профиля из localStorage
-                let storedUser = localStorage.getItem('fotofy_user');
-                if (!storedUser) {
-                    const randomId = Math.floor(1000 + Math.random() * 9000);
-                    this.user = {
-                        name: 'Пользователь',
-                        handle: `@user_${randomId}`,
-                        avatarType: 'pastel',
-                        isCustomAvatar: false
-                    };
-                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
-                } else {
-                    this.user = JSON.parse(storedUser);
-                }
-                this.updateHeaderAvatar();
-
-                // Шаг 3: Мгновенная отрисовка пустого состояния
-                this.navigate('feed');
-
-                // Привязка обработчиков
-                this.setupGlobalEventDelegation();
-
-                // Шаг 4: Фоновая загрузка данных из Supabase
-                this.loadBackgroundData();
+                this.setupPullToRefresh();
+                this.checkAuth();
             },
 
-            showToast(message, type = 'success') {
-                const container = document.getElementById('toastContainer');
-                const toast = document.createElement('div');
-                const bg = type === 'error' ? 'bg-rose text-primary' : 'bg-mint text-primary';
-                const icon = type === 'error' 
-                    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-                    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-                toast.className = `toast pointer-events-auto ${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-white/20`;
-                toast.innerHTML = `${icon} <span>${message}</span>`;
-                container.appendChild(toast);
-                setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+            setupPullToRefresh() {
+                let ptr = document.getElementById('ptr-indicator');
+                document.addEventListener('touchstart', e => {
+                    if (window.scrollY === 0) this.pullStartY = e.touches[0].clientY;
+                }, {passive: true});
+                
+                document.addEventListener('touchmove', e => {
+                    if (this.pullStartY && window.scrollY === 0) {
+                        let delta = e.touches[0].clientY - this.pullStartY;
+                        if (delta > 0 && delta < 100) {
+                            ptr.style.top = (delta - 60) + 'px';
+                            if (delta > 80) ptr.classList.add('spinning');
+                        }
+                    }
+                }, {passive: true});
+
+                document.addEventListener('touchend', e => {
+                    if (this.pullStartY && window.scrollY === 0) {
+                        let delta = e.changedTouches[0].clientY - this.pullStartY;
+                        if (delta > 80) {
+                            localStorage.removeItem('appCache');
+                            location.reload();
+                        } else {
+                            ptr.style.top = '-60px';
+                            ptr.classList.remove('spinning');
+                        }
+                        this.pullStartY = 0;
+                    }
+                });
             },
 
-            updateHeaderAvatar() {
-                const el = document.getElementById('headerAvatar');
-                if (this.user.isCustomAvatar) {
-                    el.className = 'w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm';
-                    el.innerHTML = `<img src="${this.user.avatarUrl}" class="w-full h-full object-cover">`;
+            checkAuth() {
+                const saved = localStorage.getItem('secretTaxiUser');
+                if (saved) {
+                    this.user = JSON.parse(saved);
+                    this.showApp();
                 } else {
-                    el.className = 'w-8 h-8 rounded-full border border-white/50 overflow-hidden cursor-pointer shadow-sm bg-gradient-to-br from-lavender to-peach';
-                    el.innerHTML = '';
+                    document.getElementById('loginScreen').classList.remove('hidden');
                 }
+            },
+
+            async login() {
+                const phone = document.getElementById('loginPhone').value;
+                const role = document.getElementById('loginRole').value;
+                if (!phone) return alert('Введите номер');
+                
+                this.user = { id: 'user_' + Date.now(), phone, role, name: 'Пользователь', balance: role === 'driver' ? 50.00 : 0 };
+                localStorage.setItem('secretTaxiUser', JSON.stringify(this.user));
+                
+                // Sync with Supabase if needed
+                await supabase.from('users').upsert({ id: this.user.id, phone: this.user.phone, role: this.user.role, balance: this.user.balance }, { onConflict: 'phone' });
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                this.showApp();
+            },
+
+            logout() {
+                localStorage.removeItem('secretTaxiUser');
+                location.reload();
+            },
+
+            showApp() {
+                document.getElementById('appContainer').classList.remove('hidden');
+                if (this.user.role === 'driver' || this.user.role === 'owner') {
+                    document.getElementById('navPortfolio').classList.remove('hidden');
+                    document.getElementById('headerBalance').classList.remove('hidden');
+                    document.getElementById('headerBalance').textContent = this.user.balance.toFixed(2) + ' BYN';
+                }
+                if (this.user.role === 'owner') {
+                    document.getElementById('navOwner').classList.remove('hidden');
+                }
+                this.navigate('home');
             },
 
             navigate(tab) {
                 this.currentTab = tab;
-                document.querySelectorAll('.nav-btn').forEach(btn => {
-                    btn.classList.toggle('text-lavender', btn.dataset.tab === tab);
-                    btn.classList.toggle('text-secondary', btn.dataset.tab !== tab);
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    b.classList.toggle('text-[#FCE000]', b.dataset.tab === tab);
+                    b.classList.toggle('text-[#A78BFA]', b.dataset.tab !== tab);
                 });
-                const main = document.getElementById('mainContent');
                 
-                if (tab === 'feed') this.renderFeed();
-                else if (tab === 'gallery') this.renderGallery();
-                else if (tab === 'saved') this.renderSaved();
-                else if (tab === 'profile') this.renderProfile();
-            },
-
-            setupGlobalEventDelegation() {
-                document.getElementById('mainContent').addEventListener('click', async (e) => {
-                    // Лайк
-                    const likeBtn = e.target.closest('.like-btn');
-                    if (likeBtn) {
-                        const postId = likeBtn.dataset.postId;
-                        const icon = likeBtn.querySelector('svg');
-                        const countEl = likeBtn.querySelector('.like-count');
-                        let count = parseInt(likeBtn.dataset.likes);
-                        icon.classList.add('fill-rose', 'text-rose', 'like-anim');
-                        count++;
-                        countEl.textContent = count;
-                        likeBtn.dataset.likes = count;
-                        setTimeout(() => icon.classList.remove('like-anim'), 300);
-                        try { await supabase.from('posts').update({ likes_count: count }).eq('id', postId); } catch(err) {}
-                        return;
-                    }
-
-                    // Раскрыть комментарии
-                    const commentBtn = e.target.closest('.comment-btn');
-                    if (commentBtn) {
-                        const article = commentBtn.closest('.post-card') || commentBtn.closest('.post-detail-card');
-                        const section = article.querySelector('.comments-section');
-                        section.classList.toggle('hidden');
-                        if (!section.classList.contains('hidden') && section.querySelector('.comments-list').children.length === 0) {
-                            this.loadComments(article.dataset.postId, section.querySelector('.comments-list'));
-                        }
-                        return;
-                    }
-
-                    // Отправить комментарий
-                    const sendCommentBtn = e.target.closest('.send-comment');
-                    if (sendCommentBtn) {
-                        const article = sendCommentBtn.closest('.post-card') || sendCommentBtn.closest('.post-detail-card');
-                        const postId = article.dataset.postId;
-                        const input = article.querySelector('.comment-input');
-                        const content = input.value.trim();
-                        if (!content) return;
-                        try {
-                            await supabase.from('comments').insert({ post_id: postId, author_name: this.user.name, content: content });
-                            input.value = '';
-                            this.loadComments(postId, article.querySelector('.comments-list'));
-                        } catch (err) { this.showToast('Ошибка отправки', 'error'); }
-                        return;
-                    }
-
-                    // Сохранить / Удалить из закладок
-                    const saveBtn = e.target.closest('.save-btn');
-                    if (saveBtn) {
-                        const postId = saveBtn.dataset.postId;
-                        const isSaved = saveBtn.dataset.saved === 'true';
-                        const icon = saveBtn.querySelector('svg');
-                        try {
-                            if (isSaved) {
-                                await supabase.from('saved_posts').delete().match({ user_handle: this.user.handle, post_id: postId });
-                                saveBtn.dataset.saved = 'false';
-                                icon.setAttribute('fill', 'none');
-                                this.showToast('Удалено из сохраненного');
-                                if (this.currentTab === 'saved') this.renderSaved();
-                            } else {
-                                await supabase.from('saved_posts').insert({ user_handle: this.user.handle, post_id: postId });
-                                saveBtn.dataset.saved = 'true';
-                                icon.setAttribute('fill', '#D8B4FE');
-                                icon.setAttribute('stroke', '#D8B4FE');
-                                this.showToast('Сохранено');
-                            }
-                        } catch (err) { this.showToast('Ошибка', 'error'); }
-                        return;
-                    }
-
-                    // Открыть пост из сетки профиля
-                    const gridPost = e.target.closest('.grid-post-item');
-                    if (gridPost && this.currentTab === 'profile') {
-                        this.openPostDetail(gridPost.dataset.postId);
-                        return;
-                    }
-
-                    // Переключить приватность в галерее
-                    const togglePrivacyBtn = e.target.closest('.toggle-privacy-btn');
-                    if (togglePrivacyBtn && this.currentTab === 'gallery') {
-                        const postId = togglePrivacyBtn.dataset.postId;
-                        const isPrivate = togglePrivacyBtn.dataset.private === 'true';
-                        try {
-                            await supabase.from('posts').update({ is_private: !isPrivate }).eq('id', postId);
-                            this.showToast(isPrivate ? 'Опубликовано в ленте!' : 'Скрыто в приватное');
-                            this.renderGallery();
-                        } catch (err) { this.showToast('Ошибка', 'error'); }
-                        return;
-                    }
-
-                    // Фильтр галереи
-                    const galleryFilterBtn = e.target.closest('.gallery-filter-btn');
-                    if (galleryFilterBtn) {
-                        this.galleryFilter = galleryFilterBtn.dataset.filter;
-                        document.querySelectorAll('.gallery-filter-btn').forEach(b => {
-                            b.classList.toggle('bg-lavender', b.dataset.filter === this.galleryFilter);
-                            b.classList.toggle('text-primary', b.dataset.filter === this.galleryFilter);
-                            b.classList.toggle('bg-cream', b.dataset.filter !== this.galleryFilter);
-                            b.classList.toggle('text-secondary', b.dataset.filter !== this.galleryFilter);
-                        });
-                        this.renderGallery();
-                        return;
-                    }
-                });
-            },
-
-            // Шаг 4: Фоновая загрузка
-            async loadBackgroundData() {
-                try {
-                    // Загрузка публичных постов для ленты
-                    const { data: publicPosts } = await supabase.from('posts').select('*').eq('is_private', false).order('created_at', { ascending: false });
-                    if (publicPosts) this.postsCache = publicPosts;
-                    
-                    // Если мы уже на ленте и посты есть, перерисовываем
-                    if (this.currentTab === 'feed' && this.postsCache.length > 0) {
-                        this.renderFeed();
-                    }
-
-                    // Загрузка закладок
-                    const { data: savedData } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
-                    if (savedData) this.savedCache = savedData.map(d => d.post_id);
-                    
-                } catch (err) {
-                    console.error('Supabase background load error:', err);
+                const main = document.getElementById('mainContent');
+                const homeBtn = document.getElementById('homeBtn');
+                
+                if (tab === 'portfolio' && (this.user.role === 'driver' || this.user.role === 'owner')) {
+                    homeBtn.classList.remove('hidden');
+                    this.renderPortfolio(main);
+                } else {
+                    homeBtn.classList.add('hidden');
+                    if (tab === 'home') this.renderHome(main);
+                    else if (tab === 'history') this.renderHistory(main);
+                    else if (tab === 'owner') this.renderOwner(main);
                 }
             },
 
-            renderFeed() {
-                const main = document.getElementById('mainContent');
-                if (!this.postsCache || this.postsCache.length === 0) {
-                    // Шаг 3: Аккуратная заглушка
-                    main.innerHTML = `
-                        <div class="text-center py-20 px-6">
-                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-border shadow-sm">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D8B4FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            renderHome(container) {
+                if (this.user.role === 'passenger') {
+                    container.innerHTML = `
+                        <div class="p-4 space-y-4">
+                            <!-- Service Switcher -->
+                            <div class="flex bg-[#1A1128] rounded-xl p-1 border border-[#373049]">
+                                <button onclick="app.setService('taxi')" id="btn-taxi" class="flex-1 py-2 rounded-lg text-sm font-bold bg-[#7C3AED] text-white transition-all">Такси</button>
+                                <button onclick="app.setService('delivery')" id="btn-delivery" class="flex-1 py-2 rounded-lg text-sm font-bold text-[#A78BFA] transition-all">Доставка</button>
+                                <button onclick="app.setService('roadside')" id="btn-roadside" class="flex-1 py-2 rounded-lg text-sm font-bold text-[#A78BFA] transition-all">Помощь</button>
                             </div>
-                            <h3 class="text-lg font-bold text-primary mb-2">Пока нет публикаций</h3>
-                            <p class="text-secondary text-sm mb-6">Нажмите + внизу, чтобы создать первый пост!</p>
-                            <button onclick="app.openStudio()" class="bg-lavender text-primary px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-lavender/90 transition-colors">Создать пост</button>
-                        </div>`;
+
+                            <!-- Taxi Mode -->
+                            <div id="mode-taxi" class="space-y-3">
+                                <div class="relative">
+                                    <div class="absolute left-3 top-3 w-2 h-2 rounded-full bg-[#7C3AED]"></div>
+                                    <input type="text" id="pickup" placeholder="Откуда (А)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl pl-8 pr-4 py-3 text-sm focus:border-[#7C3AED] focus:outline-none" onchange="app.geocode(this.value, 'pickup')">
+                                </div>
+                                <div class="relative">
+                                    <div class="absolute left-3 top-3 w-2 h-2 rounded-full bg-[#FCE000]"></div>
+                                    <input type="text" id="dropoff" placeholder="Куда (Б)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl pl-8 pr-4 py-3 text-sm focus:border-[#FCE000] focus:outline-none" onchange="app.geocode(this.value, 'dropoff')">
+                                </div>
+                                
+                                <div class="flex gap-2 overflow-x-auto hide-scroll py-2">
+                                    <div class="tariff-card active" onclick="app.selectTariff(this, 'econom')">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                        <div class="text-xs font-bold">Эконом</div>
+                                        <div class="text-[10px] text-[#A78BFA] flex justify-center gap-0.5 mt-1">
+                                            <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                        </div>
+                                        <div class="text-xs font-bold mt-1">5.00 BYN</div>
+                                    </div>
+                                    <div class="tariff-card" onclick="app.selectTariff(this, 'comfort')">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                        <div class="text-xs font-bold">Комфорт</div>
+                                        <div class="text-[10px] text-[#A78BFA] flex justify-center gap-0.5 mt-1">
+                                            <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                            <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                            <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                        </div>
+                                        <div class="text-xs font-bold mt-1">7.50 BYN</div>
+                                    </div>
+                                    <div class="tariff-card" onclick="app.selectTariff(this, 'business')">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                        <div class="text-xs font-bold">Бизнес</div>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#FCE000" class="mx-auto mt-1"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+                                        <div class="text-xs font-bold mt-1">12.00 BYN</div>
+                                    </div>
+                                    <div class="tariff-card" onclick="app.selectTariff(this, 'intercity')">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                        <div class="text-xs font-bold">Межгород</div>
+                                        <div class="text-[10px] text-[#A78BFA] mt-1">Шклов - Могилев</div>
+                                        <div class="text-xs font-bold mt-1">25.00 BYN</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-[#1A1128] rounded-xl p-3 border border-[#373049] space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Детское кресло</span>
+                                        <label class="toggle-switch"><input type="checkbox" id="opt-seat"><span class="slider"></span></label>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Перевозка животных</span>
+                                        <label class="toggle-switch"><input type="checkbox" id="opt-pet"><span class="slider"></span></label>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Заказ другому человеку</span>
+                                        <label class="toggle-switch"><input type="checkbox" id="opt-other" onchange="document.getElementById('other-phone').classList.toggle('hidden', !this.checked)"><span class="slider"></span></label>
+                                    </div>
+                                    <input type="tel" id="other-phone" placeholder="Телефон получателя" class="hidden w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm">
+                                    <input type="text" placeholder="Комментарий водителю" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm">
+                                    <input type="text" placeholder="Промокод" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm">
+                                </div>
+
+                                <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl hover:bg-[#E5CB00] transition-colors">
+                                    Заказать за 5.00 BYN
+                                </button>
+                            </div>
+
+                            <!-- Delivery Mode -->
+                            <div id="mode-delivery" class="hidden space-y-3">
+                                <input type="text" placeholder="Адрес забора" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                <input type="text" placeholder="Адрес вручения" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                <select class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                    <option>Легковая</option>
+                                    <option>Грузовая</option>
+                                </select>
+                                <div class="flex gap-2">
+                                    <input type="text" placeholder="Вес (кг)" class="flex-1 bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                    <select class="flex-1 bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                        <option>Срочно (1 ч)</option>
+                                        <option>Очень срочно (3 ч)</option>
+                                        <option>Ко времени</option>
+                                    </select>
+                                </div>
+                                <div class="flex justify-between items-center bg-[#1A1128] p-3 rounded-xl border border-[#373049]">
+                                    <span class="text-sm">Помощь с погрузкой</span>
+                                    <label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label>
+                                </div>
+                                <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl">Заказать доставку</button>
+                            </div>
+
+                            <!-- Roadside Mode -->
+                            <div id="mode-roadside" class="hidden space-y-3">
+                                <select class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                    <option>Сел аккумулятор (прикурить)</option>
+                                    <option>Машина застряла (вытащить)</option>
+                                    <option>Пробито колесо (подкачать/заменить)</option>
+                                </select>
+                                <textarea placeholder="Описание проблемы" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm h-24"></textarea>
+                                <div class="flex justify-between items-center bg-[#1A1128] p-3 rounded-xl border border-[#373049]">
+                                    <span class="text-sm">Нужно оборудование (провода/трос)</span>
+                                    <label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label>
+                                </div>
+                                <input type="number" placeholder="Предложить свою цену (BYN)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm">
+                                <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl">Вызвать помощь</button>
+                            </div>
+                        </div>
+                    `;
+                    this.currentService = 'taxi';
+                } else {
+                    container.innerHTML = `<div class="p-8 text-center text-[#A78BFA]">Главная страница для водителей и владельцев. Перейдите в Портфель или Панель.</div>`;
+                }
+            },
+
+            setService(mode) {
+                this.currentService = mode;
+                ['taxi', 'delivery', 'roadside'].forEach(m => {
+                    document.getElementById('mode-' + m).classList.toggle('hidden', m !== mode);
+                    const btn = document.getElementById('btn-' + m);
+                    if (m === mode) {
+                        btn.classList.remove('text-[#A78BFA]');
+                        btn.classList.add('bg-[#7C3AED]', 'text-white');
+                    } else {
+                        btn.classList.add('text-[#A78BFA]');
+                        btn.classList.remove('bg-[#7C3AED]', 'text-white');
+                    }
+                });
+            },
+
+            selectTariff(el, type) {
+                document.querySelectorAll('.tariff-card').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+            },
+
+            async geocode(query, type) {
+                if (!query) return;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Shklov')}`);
+                    const data = await res.json();
+                    if (data.length > 0) {
+                        document.getElementById(type).value = data[0].display_name;
+                        document.getElementById(type).dataset.lat = data[0].lat;
+                        document.getElementById(type).dataset.lon = data[0].lon;
+                    }
+                } catch(e) {}
+            },
+
+            async createOrder() {
+                const pickup = document.getElementById('pickup')?.value || 'Шклов, центр';
+                const dropoff = document.getElementById('dropoff')?.value || 'Шклов, вокзал';
+                
+                const order = {
+                    passenger_id: this.user.id,
+                    service_type: this.currentService,
+                    status: 'pending',
+                    pickup_address: pickup,
+                    dropoff_address: dropoff,
+                    price: 5.00,
+                    original_price: 5.00,
+                    created_at: new Date().toISOString()
+                };
+                
+                const { data, error } = await supabase.from('orders').insert(order).select();
+                if (error) {
+                    alert('Ошибка создания заказа');
                     return;
                 }
-
-                main.innerHTML = this.postsCache.map(post => this.createPostHTML(post)).join('');
-                this.updateSavedIcons();
+                
+                this.activeOrder = data[0];
+                this.monitorOrderPrice();
+                this.navigate('portfolio'); // Switch to portfolio to show active order/map
             },
 
-            createPostHTML(post, isDetail = false) {
-                const date = new Date(post.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-                let mediaHTML = '';
-                if (post.media_type === 'image') mediaHTML = `<img src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border object-cover max-h-[60vh]" loading="lazy">`;
-                else if (post.media_type === 'video') mediaHTML = `<video src="${post.media_url}" class="w-full rounded-2xl mt-3 border border-border max-h-[60vh]" controls playsinline></video>`;
-                
-                const avatarHTML = post.author_avatar?.startsWith('http') ? `<img src="${post.author_avatar}" class="w-full h-full object-cover">` : '';
-                const avatarClass = post.author_avatar?.startsWith('http') ? '' : 'bg-gradient-to-br from-lavender to-peach';
-
-                const containerClass = isDetail ? 'post-detail-card bg-cream rounded-3xl p-0 overflow-hidden' : 'post-card bg-white rounded-3xl p-4 border border-border shadow-sm';
-                
-                return `
-                    <article class="${containerClass}" data-post-id="${post.id}">
-                        <div class="flex items-center gap-3 ${isDetail ? 'p-4 border-b border-border' : 'mb-3'}">
-                            <div class="w-10 h-10 rounded-full overflow-hidden border border-border ${avatarClass}">${avatarHTML}</div>
-                            <div class="flex-1">
-                                <h4 class="font-bold text-sm text-primary">${post.author_name}</h4>
-                                <p class="text-xs text-secondary">${post.author_handle} · ${date}</p>
-                            </div>
-                            ${!isDetail && post.author_handle === this.user.handle ? `<button class="toggle-privacy-btn text-xs px-3 py-1 rounded-full border border-border ${post.is_private ? 'bg-peach/30 text-primary' : 'bg-mint/30 text-primary'}" data-post-id="${post.id}" data-private="${post.is_private}">${post.is_private ? '🔒 Приватно' : '🌍 Публично'}</button>` : ''}
-                        </div>
-                        ${!isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap">${post.content || ''}</p>` : ''}
-                        ${mediaHTML}
-                        ${isDetail ? `<p class="text-primary text-sm leading-relaxed whitespace-pre-wrap p-4">${post.content || ''}</p>` : ''}
-                        ${isDetail ? `<div class="px-4 pb-2 flex items-center gap-4 text-xs text-secondary"><span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${post.views_count || 0}</span><span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> ${post.likes_count || 0}</span></div>` : ''}
-                        <div class="flex items-center gap-6 ${isDetail ? 'px-4 pb-4' : 'mt-4 pt-3 border-t border-border'}">
-                            <button class="like-btn flex items-center gap-1.5 text-secondary hover:text-rose transition-colors group" data-post-id="${post.id}" data-likes="${post.likes_count || 0}">
-                                <svg class="w-5 h-5 group-hover:fill-rose transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                                <span class="text-xs font-medium like-count">${post.likes_count || 0}</span>
-                            </button>
-                            <button class="comment-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                                <span class="text-xs font-medium">Комментировать</span>
-                            </button>
-                            <button class="save-btn flex items-center gap-1.5 text-secondary hover:text-lavender transition-colors ml-auto" data-post-id="${post.id}" data-saved="${this.savedCache.includes(post.id) ? 'true' : 'false'}">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${this.savedCache.includes(post.id) ? '#D8B4FE' : 'none'}" stroke="${this.savedCache.includes(post.id) ? '#D8B4FE' : 'currentColor'}" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                            </button>
-                        </div>
-                        <div class="comments-section hidden ${isDetail ? 'p-4 pt-0' : 'mt-3 pt-3 border-t border-border'} space-y-3">
-                            <div class="comments-list space-y-2 max-h-40 overflow-y-auto hide-scrollbar"></div>
+            monitorOrderPrice() {
+                if (this.orderTimer) clearTimeout(this.orderTimer);
+                this.orderTimer = setTimeout(() => {
+                    if (this.activeOrder && this.activeOrder.status === 'pending') {
+                        // Show auto-price increase banner
+                        const banner = document.createElement('div');
+                        banner.className = 'fixed top-20 left-4 right-4 bg-[#7C3AED] text-white p-3 rounded-xl shadow-lg z-50 flex justify-between items-center';
+                        banner.innerHTML = `
+                            <span class="text-sm font-bold">Машин рядом мало. Поднять цену +2 BYN?</span>
                             <div class="flex gap-2">
-                                <input type="text" placeholder="Написать комментарий..." class="comment-input flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
-                                <button class="send-comment bg-lavender text-primary p-2 rounded-xl hover:bg-lavender/90"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                                <button onclick="this.parentElement.parentElement.remove()" class="px-3 py-1 bg-[#373049] rounded-lg text-xs">Нет</button>
+                                <button onclick="app.raisePrice()" class="px-3 py-1 bg-[#FCE000] text-black rounded-lg text-xs font-bold">Да</button>
                             </div>
-                        </div>
-                    </article>`;
-            },
-
-            updateSavedIcons() {
-                document.querySelectorAll('.save-btn').forEach(btn => {
-                    if (this.savedCache.includes(btn.dataset.postId)) {
-                        btn.dataset.saved = 'true';
-                        const svg = btn.querySelector('svg');
-                        svg.setAttribute('fill', '#D8B4FE');
-                        svg.setAttribute('stroke', '#D8B4FE');
+                        `;
+                        document.body.appendChild(banner);
                     }
-                });
+                }, 120000); // 2 minutes
             },
 
-            async loadComments(postId, container) {
-                container.innerHTML = '<div class="text-xs text-secondary text-center py-2">Загрузка...</div>';
-                try {
-                    const { data, error } = await supabase.from('comments').select('*').eq('post_id', postId).order('created_at', { ascending: true });
-                    if (error) throw error;
-                    container.innerHTML = data.length ? data.map(c => `
-                        <div class="bg-cream rounded-xl p-2.5 border border-border">
-                            <div class="flex justify-between items-baseline mb-1">
-                                <span class="text-xs font-bold text-primary">${c.author_name}</span>
-                                <span class="text-[10px] text-secondary">${new Date(c.created_at).toLocaleDateString()}</span>
-                            </div>
-                            <p class="text-xs text-primary leading-snug">${c.content}</p>
-                        </div>`).join('') : '<div class="text-xs text-secondary text-center py-2">Нет комментариев</div>';
-                } catch (err) {
-                    container.innerHTML = '<div class="text-xs text-rose text-center py-2">Ошибка загрузки</div>';
+            raisePrice() {
+                if (this.activeOrder) {
+                    this.activeOrder.price += 2.00;
+                    supabase.from('orders').update({ price: this.activeOrder.price }).eq('id', this.activeOrder.id);
+                    alert('Цена повышена до ' + this.activeOrder.price.toFixed(2) + ' BYN');
                 }
             },
 
-            async renderGallery() {
-                const main = document.getElementById('mainContent');
-                const isPrivate = this.galleryFilter === 'private';
-                main.innerHTML = `
-                    <div class="flex gap-2 mb-4 p-1 bg-cream rounded-xl border border-border">
-                        <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'public' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="public">Публичные</button>
-                        <button class="gallery-filter-btn flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${this.galleryFilter === 'private' ? 'bg-lavender text-primary' : 'bg-cream text-secondary'}" data-filter="private">Для себя</button>
+            renderPortfolio(container) {
+                container.innerHTML = `
+                    <div id="map" class="w-full h-full bg-[#1A1128]"></div>
+                    
+                    <!-- Active Order Overlay -->
+                    ${this.activeOrder ? `
+                    <div class="absolute bottom-4 left-4 right-4 bg-[#1A1128] border border-[#373049] rounded-2xl p-4 z-10 shadow-2xl">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="text-xs text-[#A78BFA] mb-1">Текущий заказ</div>
+                                <div class="font-bold text-lg">${this.activeOrder.pickup_address}</div>
+                                <div class="text-sm text-[#A78BFA]">${this.activeOrder.dropoff_address}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-[#FCE000]">${this.activeOrder.price.toFixed(2)} BYN</div>
+                                <div class="text-xs text-[#A78BFA]" id="orderTimer">00:00</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat -->
+                        <div class="bg-[#0F0A1A] rounded-lg p-2 mb-3 h-24 overflow-y-auto text-xs space-y-2" id="chatBox">
+                            <div class="text-[#A78BFA] text-center">Чат с водителем/пассажиром</div>
+                        </div>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="chatInput" placeholder="Сообщение..." class="flex-1 bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm">
+                            <button onclick="app.sendChat()" class="bg-[#7C3AED] px-3 rounded-lg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                        </div>
+
+                        <button onclick="app.completeOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg>
+                            Завершить
+                        </button>
                     </div>
-                    <div id="galleryGrid" class="grid grid-cols-2 gap-3"><div class="col-span-2 flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div></div>
+                    ` : '<div class="absolute bottom-20 left-4 right-4 bg-[#1A1128] border border-[#373049] rounded-2xl p-4 z-10 text-center text-[#A78BFA]">Нет активных заказов</div>'}
                 `;
                 
-                try {
-                    const { data, error } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', isPrivate).order('created_at', { ascending: false });
-                    if (error) throw error;
-                    const grid = document.getElementById('galleryGrid');
-                    if (!data || data.length === 0) {
-                        grid.innerHTML = `<div class="col-span-2 text-center py-10 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p>Здесь пока пусто</p></div>`;
-                        return;
-                    }
-                    grid.innerHTML = data.map(post => {
-                        let thumb = '';
-                        if (post.media_type === 'image') thumb = `<img src="${post.media_url}" class="w-full h-32 object-cover rounded-xl">`;
-                        else if (post.media_type === 'video') thumb = `<div class="w-full h-32 bg-black rounded-xl flex items-center justify-center relative"><video src="${post.media_url}" class="w-full h-full object-cover opacity-70"></video><svg class="w-6 h-6 text-white absolute fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
-                        else thumb = `<div class="w-full h-32 bg-cream rounded-xl flex items-center justify-center p-2 border border-border"><p class="text-[10px] text-secondary text-center line-clamp-3">${post.content}</p></div>`;
-                        return `<div class="relative group">
-                            ${thumb}
-                            <button class="toggle-privacy-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm border border-border" data-post-id="${post.id}" data-private="${post.is_private}">
-                                ${post.is_private 
-                                    ? '<svg class="w-4 h-4 text-peach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' 
-                                    : '<svg class="w-4 h-4 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'}
-                            </button>
-                        </div>`;
-                    }).join('');
-                } catch (err) {
-                    document.getElementById('galleryGrid').innerHTML = `<div class="col-span-2 text-center text-rose py-10">Ошибка загрузки</div>`;
+                setTimeout(() => this.initMap(), 100);
+            },
+
+            initMap() {
+                if (this.map) { this.map.remove(); }
+                this.map = L.map('map', { zoomControl: false }).setView([54.2131, 30.2878], 13);
+                
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19
+                }).addTo(this.map);
+
+                // Driver marker (Yellow Triangle)
+                const driverIcon = L.divIcon({
+                    className: 'driver-marker',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                this.driverMarker = L.marker([54.2131, 30.2878], { icon: driverIcon }).addTo(this.map);
+
+                // A and B markers if order exists
+                if (this.activeOrder) {
+                    const iconA = L.divIcon({ className: 'marker-a', html: 'A', iconSize: [24, 24] });
+                    const iconB = L.divIcon({ className: 'marker-b', html: 'B', iconSize: [24, 24] });
+                    L.marker([54.2150, 30.2900], { icon: iconA }).addTo(this.map);
+                    L.marker([54.2100, 30.2850], { icon: iconB }).addTo(this.map);
                 }
             },
 
-            async renderSaved() {
-                const main = document.getElementById('mainContent');
-                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
-                try {
-                    const { data: savedData } = await supabase.from('saved_posts').select('post_id').eq('user_handle', this.user.handle);
-                    if (!savedData || savedData.length === 0) {
-                        main.innerHTML = `<div class="text-center py-20 text-secondary"><svg class="w-10 h-10 mx-auto mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><p>Нет сохраненных постов</p></div>`;
-                        return;
-                    }
-                    const postIds = savedData.map(d => d.post_id);
-                    const { data: posts } = await supabase.from('posts').select('*').in('id', postIds).order('created_at', { ascending: false });
-                    main.innerHTML = posts.map(post => this.createPostHTML(post)).join('');
-                    this.updateSavedIcons();
-                } catch (err) {
-                    main.innerHTML = `<div class="text-center py-20 text-rose">Ошибка загрузки</div>`;
+            goHome() {
+                this.map.setView([54.2131, 30.2878], 13);
+            },
+
+            completeOrder() {
+                if (this.activeOrder) {
+                    this.activeOrder.status = 'completed';
+                    supabase.from('orders').update({ status: 'completed' }).eq('id', this.activeOrder.id);
+                    this.user.balance += (this.activeOrder.price * 0.85); // 15% commission
+                    localStorage.setItem('secretTaxiUser', JSON.stringify(this.user));
+                    document.getElementById('headerBalance').textContent = this.user.balance.toFixed(2) + ' BYN';
+                    this.activeOrder = null;
+                    this.navigate('home');
+                    alert('Заказ завершен. Доход: ' + (this.activeOrder?.price * 0.85).toFixed(2) + ' BYN');
                 }
             },
 
-            async renderProfile() {
-                const main = document.getElementById('mainContent');
-                main.innerHTML = '<div class="flex justify-center py-10"><svg class="w-8 h-8 text-lavender animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>';
-                try {
-                    const { data: posts } = await supabase.from('posts').select('*').eq('author_handle', this.user.handle).eq('is_private', false);
-                    const totalPosts = posts ? posts.length : 0;
-                    const totalLikes = posts ? posts.reduce((sum, p) => sum + (p.likes_count || 0), 0) : 0;
-                    const totalViews = posts ? posts.reduce((sum, p) => sum + (p.views_count || 0), 0) : 0;
-                    
-                    const avatarHTML = this.user.isCustomAvatar ? `<img src="${this.user.avatarUrl}" class="w-full h-full object-cover">` : `<div class="w-full h-full bg-gradient-to-br from-lavender to-peach"></div>`;
+            sendChat() {
+                const input = document.getElementById('chatInput');
+                if (!input.value) return;
+                const box = document.getElementById('chatBox');
+                box.innerHTML += `<div class="bg-[#7C3AED] text-white p-2 rounded-lg self-end max-w-[80%] ml-auto">${input.value}</div>`;
+                input.value = '';
+                box.scrollTop = box.scrollHeight;
+            },
 
-                    main.innerHTML = `
-                        <div class="bg-white rounded-3xl p-6 border border-border shadow-sm mb-4">
-                            <div class="flex items-center gap-4 mb-4">
-                                <div class="w-20 h-20 rounded-full border-2 border-border overflow-hidden flex-shrink-0 relative group cursor-pointer" onclick="document.getElementById('profileAvatarUpload').click()">
-                                    ${avatarHTML}
-                                    <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                                    </div>
-                                    <input type="file" id="profileAvatarUpload" class="hidden" accept="image/*" onchange="app.updateProfileAvatar(this)">
-                                </div>
-                                <div class="flex-1">
-                                    <h2 class="text-xl font-bold text-primary">${this.user.name}</h2>
-                                    <p class="text-secondary text-sm mb-2">${this.user.handle}</p>
-                                    <button onclick="app.editProfileName()" class="text-xs bg-cream border border-border px-3 py-1.5 rounded-lg font-medium text-secondary hover:border-lavender transition-colors">Изменить профиль</button>
-                                </div>
+            renderHistory(container) {
+                container.innerHTML = `
+                    <div class="p-4 space-y-3">
+                        <h2 class="text-xl font-bold mb-4">История заказов</h2>
+                        <div class="bg-[#1A1128] border border-[#373049] rounded-xl p-4" onclick="app.openDrawer('order1')">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-[#FCE000] font-bold">5.00 BYN</span>
+                                <span class="text-xs text-[#A78BFA]">Сегодня, 14:30</span>
                             </div>
-                            <div class="flex justify-around border-t border-border pt-4">
-                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalPosts}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Посты</div></div>
-                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalLikes}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Лайки</div></div>
-                                <div class="text-center"><div class="font-bold text-lg text-primary">${totalViews}</div><div class="text-[10px] text-secondary uppercase tracking-wide">Просмотры</div></div>
+                            <div class="text-sm mb-1">Шклов, ул. Ленина, 10</div>
+                            <div class="text-sm text-[#A78BFA]">Шклов, ул. Первомайская, 5</div>
+                            <div class="mt-3 pt-3 border-t border-[#373049] flex justify-between items-center">
+                                <span class="text-xs bg-[#373049] px-2 py-1 rounded">Завершен</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                             </div>
                         </div>
-                        <h3 class="font-bold text-primary mb-3 px-1">Публикации</h3>
-                        <div class="grid grid-cols-3 gap-1 rounded-2xl overflow-hidden border border-border">
-                            ${(posts || []).map(p => {
-                                if (p.media_type === 'image') return `<div class="aspect-square bg-cream grid-post-item cursor-pointer" data-post-id="${p.id}"><img src="${p.media_url}" class="w-full h-full object-cover"></div>`;
-                                if (p.media_type === 'video') return `<div class="aspect-square bg-black grid-post-item cursor-pointer relative" data-post-id="${p.id}"><video src="${p.media_url}" class="w-full h-full object-cover opacity-80"></video><svg class="w-5 h-5 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 fill-white" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
-                                return `<div class="aspect-square bg-cream grid-post-item cursor-pointer flex items-center justify-center p-2 border border-border" data-post-id="${p.id}"><p class="text-[10px] text-secondary text-center line-clamp-3">${p.content || 'Текст'}</p></div>`;
-                            }).join('')}
-                        </div>`;
-                } catch (err) {
-                    main.innerHTML = `<div class="text-center py-20 text-rose">Ошибка загрузки профиля</div>`;
+                    </div>
+                `;
+            },
+
+            openDrawer(orderId) {
+                const sheet = document.getElementById('bottomSheet');
+                const content = document.getElementById('sheetContent');
+                content.innerHTML = `
+                    <h3 class="text-xl font-bold mb-4">Детали поездки</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-[#A78BFA]">Стоимость</span>
+                            <span class="font-bold text-[#FCE000]">5.00 BYN</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-[#A78BFA]">Расстояние</span>
+                            <span>3.2 км</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-[#A78BFA]">Время в пути</span>
+                            <span>8 мин</span>
+                        </div>
+                        <div class="pt-4 border-t border-[#373049]">
+                            <div class="text-sm text-[#A78BFA] mb-2">Маршрут</div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-2 h-2 rounded-full bg-[#7C3AED]"></div>
+                                <div class="text-sm">Шклов, ул. Ленина, 10</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-[#FCE000]"></div>
+                                <div class="text-sm">Шклов, ул. Первомайская, 5</div>
+                            </div>
+                        </div>
+                        <button onclick="app.closeDrawer()" class="w-full bg-[#373049] text-white py-3 rounded-xl mt-6">Закрыть</button>
+                    </div>
+                `;
+                sheet.classList.add('open');
+            },
+
+            startDrag(e) { this.dragStartY = e.touches[0].clientY; },
+            drag(e) {
+                const delta = this.dragStartY - e.touches[0].clientY;
+                if (delta > 50) {
+                    document.getElementById('bottomSheet').classList.add('full');
                 }
             },
-
-            async updateProfileAvatar(input) {
-                if (!input.files || !input.files[0]) return;
-                this.showToast('Загрузка аватара...', 'success');
-                const file = input.files[0];
-                const fileName = `avatar_${this.user.handle.replace('@', '')}_${Date.now()}.jpg`;
-                try {
-                    const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file, { contentType: 'image/jpeg', upsert: true });
-                    if (uploadError) throw uploadError;
-                    const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
-                    this.user.avatarUrl = publicUrl;
-                    this.user.isCustomAvatar = true;
-                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
-                    this.updateHeaderAvatar();
-                    this.renderProfile();
-                    this.showToast('Аватар обновлен!');
-                } catch (err) {
-                    this.showToast('Ошибка загрузки', 'error');
-                }
+            endDrag() {
+                // Simplified drag logic
+            },
+            closeDrawer() {
+                document.getElementById('bottomSheet').classList.remove('open', 'full');
             },
 
-            editProfileName() {
-                const newName = prompt('Введите новое имя:', this.user.name);
-                if (newName && newName.trim()) {
-                    this.user.name = newName.trim();
-                    localStorage.setItem('fotofy_user', JSON.stringify(this.user));
-                    this.renderProfile();
-                    this.showToast('Имя обновлено');
-                }
+            renderOwner(container) {
+                container.innerHTML = `
+                    <div class="p-4">
+                        <h2 class="text-xl font-bold mb-4">Панель владельца</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div onclick="alert('Модуль тарифов')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                <span class="text-sm font-bold">Тарифы</span>
+                            </div>
+                            <div onclick="alert('Модуль водителей')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span class="text-sm font-bold">Водители</span>
+                            </div>
+                            <div onclick="alert('Модуль документов')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                <span class="text-sm font-bold">Документы</span>
+                            </div>
+                            <div onclick="alert('Модуль реквизитов')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                                <span class="text-sm font-bold">Реквизиты</span>
+                            </div>
+                            <div onclick="alert('Модуль гаража')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                <span class="text-sm font-bold">Гараж</span>
+                            </div>
+                            <div onclick="alert('Модуль промокодов')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                                <span class="text-sm font-bold">Промокоды</span>
+                            </div>
+                            <div onclick="alert('Модуль финансов')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                <span class="text-sm font-bold">Финансы</span>
+                            </div>
+                            <div onclick="alert('Модуль настроек')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                <span class="text-sm font-bold">Настройки</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
             },
 
-            async openPostDetail(postId) {
-                try {
-                    const { data: post } = await supabase.from('posts').select('*').eq('id', postId).single();
-                    if (!post) return;
-                    await supabase.from('posts').update({ views_count: (post.views_count || 0) + 1 }).eq('id', postId);
-                    post.views_count = (post.views_count || 0) + 1;
+            showProfile() {
+                const container = document.getElementById('mainContent');
+                container.innerHTML = `
+                    <div class="p-4 safe-bottom space-y-4">
+                        <div class="bg-gradient-to-br from-[#7C3AED] to-[#4C1D95] rounded-2xl p-6 text-center relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-[#FCE000] opacity-10 rounded-full -mr-10 -mt-10"></div>
+                            <div class="w-20 h-20 bg-[#1A1128] rounded-full mx-auto mb-3 flex items-center justify-center border-2 border-[#FCE000]">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <h2 class="text-xl font-bold">${this.user.name}</h2>
+                            <p class="text-[#A78BFA] text-sm">${this.user.phone}</p>
+                            <div class="mt-4 inline-block bg-[#FCE000] text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                ${this.user.role === 'passenger' ? 'Пассажир' : this.user.role === 'driver' ? 'Водитель' : 'Владелец'}
+                            </div>
+                        </div>
 
-                    const modal = document.getElementById('postDetailModal');
-                    document.getElementById('postDetailContent').innerHTML = this.createPostHTML(post, true);
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                    this.loadComments(postId, modal.querySelector('.comments-list'));
-                    this.updateSavedIcons();
-                } catch (err) {
-                    this.showToast('Ошибка открытия поста', 'error');
-                }
-            },
+                        <div class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 space-y-4">
+                            <h3 class="font-bold mb-2">Документы и авто</h3>
+                            <button class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-4 py-3 text-sm text-left flex justify-between items-center">
+                                <span>Загрузить фото авто</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </button>
+                            <button class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-4 py-3 text-sm text-left flex justify-between items-center">
+                                <span>Загрузить права</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </button>
+                        </div>
 
-            closePostDetail() {
-                document.getElementById('postDetailModal').classList.add('hidden');
-                document.getElementById('postDetailModal').classList.remove('flex');
-                if (this.currentTab === 'profile') this.renderProfile();
-            },
-
-            openStudio() {
-                document.getElementById('studioModal').classList.remove('hidden');
-                document.getElementById('studioModal').classList.add('flex');
-                if (window.fotofyStudio) window.fotofyStudio.init();
-            },
-
-            closeStudio() {
-                document.getElementById('studioModal').classList.add('hidden');
-                document.getElementById('studioModal').classList.remove('flex');
-                if (window.fotofyStudio) window.fotofyStudio.destroy();
-            },
-
-            async publishPost(content, blob, mediaType, isPrivate) {
-                this.showToast('Загрузка медиа...', 'success');
-                const exportBtn = document.getElementById('exportBtn');
-                exportBtn.disabled = true;
-                exportBtn.innerHTML = '<svg class="w-4 h-4 animate-spin inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Загрузка...';
-
-                try {
-                    const ext = mediaType === 'video' ? 'webm' : 'jpg';
-                    const fileName = `${this.user.handle.replace('@', '')}_${Date.now()}.${ext}`;
-                    const { error: uploadError } = await supabase.storage.from('media').upload(fileName, blob, { contentType: mediaType === 'video' ? 'video/webm' : 'image/jpeg' });
-                    if (uploadError) throw uploadError;
-
-                    const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
-                    const { error: insertError } = await supabase.from('posts').insert({
-                        author_name: this.user.name,
-                        author_handle: this.user.handle,
-                        author_avatar: this.user.isCustomAvatar ? this.user.avatarUrl : 'pastel',
-                        content: content,
-                        media_url: publicUrl,
-                        media_type: mediaType,
-                        likes_count: 0,
-                        views_count: 0,
-                        is_private: isPrivate
-                    });
-                    if (insertError) throw insertError;
-
-                    this.showToast(isPrivate ? 'Сохранено в Галерею!' : 'Опубликовано в ленте!');
-                    this.closeStudio();
-                    
-                    // Обновляем кэш и перерисовываем
-                    if (!isPrivate) {
-                        const { data: newPost } = await supabase.from('posts').select('*').eq('media_url', publicUrl).single();
-                        if (newPost) {
-                            this.postsCache.unshift(newPost);
-                            this.renderFeed();
-                        }
-                    } else {
-                        this.navigate('gallery');
-                    }
-                } catch (err) {
-                    this.showToast('Ошибка: ' + err.message, 'error');
-                } finally {
-                    exportBtn.disabled = false;
-                    exportBtn.textContent = 'Опубликовать';
-                }
+                        <div class="space-y-3">
+                            <button onclick="localStorage.removeItem('appCache'); alert('История очищена');" class="w-full bg-[#1A1128] border border-[#373049] text-[#A78BFA] py-3 rounded-xl text-sm font-medium">
+                                Очистить историю заказов
+                            </button>
+                            <button onclick="app.logout()" class="w-full bg-[#373049] text-white py-3 rounded-xl text-sm font-medium">
+                                Выйти из аккаунта
+                            </button>
+                        </div>
+                    </div>
+                `;
             }
         };
 
-        // Шаг 5: Встроенная студия FotoFy Studio
-        class FotoFyStudio {
-            constructor() {
-                this.container = document.getElementById('studioContainer');
-                this.canvas = null;
-                this.ctx = null;
-                this.mode = 'photo';
-                this.sourceMedia = null;
-                this.isPlaying = false;
-                this.animationFrame = null;
-                this.filterPreset = 'none';
-                this.brightness = 100;
-                this.contrast = 100;
-                this.saturation = 100;
-                this.warmth = 0;
-                this.texts = [];
-                this.draggingTextId = null;
-                this.dragOffset = { x: 0, y: 0 };
-                this.videoTrimStart = 0;
-                this.videoTrimEnd = 100;
-            }
-
-            init() {
-                this.setupUI();
-                this.setupEvents();
-                this.resizeCanvas(800, 800);
-                this.render();
-            }
-
-            destroy() {
-                if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
-                if (this.sourceMedia && this.sourceMedia.pause) this.sourceMedia.pause();
-                this.container.innerHTML = '';
-            }
-
-            setupUI() {
-                this.container.innerHTML = `
-                    <div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden p-4" id="canvasWrapper">
-                        <canvas id="editorCanvas" class="max-w-full max-h-full object-contain shadow-2xl"></canvas>
-                    </div>
-                    <div class="bg-white border-t border-border p-4 space-y-4 max-h-[45vh] overflow-y-auto hide-scrollbar">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex gap-2">
-                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-lavender text-primary" data-mode="photo">Фото</button>
-                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-secondary" data-mode="video">Видео</button>
-                                <button class="mode-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-secondary" data-mode="text">Текст</button>
-                            </div>
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" id="privacyToggle" class="accent-lavender w-4 h-4">
-                                <span class="text-xs font-medium text-secondary">Только для себя</span>
-                            </label>
-                        </div>
-                        <div class="flex gap-2">
-                            <label class="flex-1 bg-cream border border-border rounded-xl py-2.5 text-center text-sm font-medium text-secondary cursor-pointer hover:border-lavender transition-colors">
-                                <svg class="w-4 h-4 inline mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Загрузить
-                                <input type="file" id="mediaInput" class="hidden" accept="image/*,video/*">
-                            </label>
-                        </div>
-                        <div id="filterControls" class="space-y-3">
-                            <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-                                ${[{id:'none',n:'Оригинал'},{id:'lavender',n:'Лаванда'},{id:'peach',n:'Персик'},{id:'mint',n:'Мята'},{id:'vintage',n:'Плёнка'},{id:'mono',n:'Ч/Б'}].map(f => `
-                                    <button class="filter-btn flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream text-secondary" data-filter="${f.id}">${f.n}</button>
-                                `).join('')}
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div><label class="text-[10px] text-secondary uppercase">Яркость</label><input type="range" id="brightRange" min="50" max="150" value="100" class="w-full accent-lavender"></div>
-                                <div><label class="text-[10px] text-secondary uppercase">Контраст</label><input type="range" id="contrastRange" min="50" max="150" value="100" class="w-full accent-lavender"></div>
-                                <div><label class="text-[10px] text-secondary uppercase">Насыщенность</label><input type="range" id="satRange" min="0" max="200" value="100" class="w-full accent-lavender"></div>
-                                <div><label class="text-[10px] text-secondary uppercase">Теплота</label><input type="range" id="warmRange" min="-50" max="50" value="0" class="w-full accent-lavender"></div>
-                            </div>
-                        </div>
-                        <div id="videoControls" class="hidden space-y-3">
-                            <div class="flex items-center gap-2">
-                                <button id="playPauseBtn" class="w-8 h-8 rounded-full bg-lavender flex items-center justify-center text-primary"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-                                <span id="timeDisplay" class="text-xs font-mono text-secondary">00:00 / 00:00</span>
-                            </div>
-                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Начало</label><input type="range" id="trimStart" min="0" max="100" value="0" class="w-full accent-peach"></div>
-                            <div class="space-y-1"><label class="text-[10px] text-secondary uppercase">Конец</label><input type="range" id="trimEnd" min="0" max="100" value="100" class="w-full accent-peach"></div>
-                        </div>
-                        <div class="flex gap-2 pt-2 border-t border-border">
-                            <input type="text" id="textInput" placeholder="Добавить текст..." class="flex-1 bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
-                            <select id="textColor" class="bg-cream border border-border rounded-xl px-2 text-sm">
-                                <option value="#2D2A32">Темный</option><option value="#FFFFFF">Белый</option><option value="#D8B4FE">Лаванда</option><option value="#FFD6BA">Персик</option>
-                            </select>
-                            <button id="addTextBtn" class="bg-lavender text-primary px-4 rounded-xl font-bold text-sm">+</button>
-                        </div>
-                        <div class="pt-2">
-                            <input type="text" id="postCaption" placeholder="Подпись к публикации..." class="w-full bg-cream border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-lavender">
-                        </div>
-                    </div>`;
-                this.canvas = document.getElementById('editorCanvas');
-                this.ctx = this.canvas.getContext('2d');
-            }
-
-            setupEvents() {
-                this.container.querySelectorAll('.mode-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        this.container.querySelectorAll('.mode-btn').forEach(b => { b.classList.remove('bg-lavender', 'text-primary'); b.classList.add('bg-cream', 'text-secondary'); });
-                        e.target.classList.remove('bg-cream', 'text-secondary'); e.target.classList.add('bg-lavender', 'text-primary');
-                        this.mode = e.target.dataset.mode;
-                        document.getElementById('videoControls').classList.toggle('hidden', this.mode !== 'video');
-                        document.getElementById('filterControls').classList.toggle('hidden', this.mode === 'text');
-                        if (this.mode === 'text' && !this.sourceMedia) { this.resizeCanvas(800, 800); this.render(); }
-                    });
-                });
-
-                document.getElementById('mediaInput').addEventListener('change', (e) => {
-                    const file = e.target.files[0]; if (!file) return;
-                    const url = URL.createObjectURL(file);
-                    if (file.type.startsWith('image/')) {
-                        this.mode = 'photo'; this.container.querySelector('[data-mode="photo"]').click();
-                        this.sourceMedia = new Image();
-                        this.sourceMedia.onload = () => { this.resizeCanvas(this.sourceMedia.naturalWidth, this.sourceMedia.naturalHeight); this.render(); };
-                        this.sourceMedia.src = url;
-                    } else if (file.type.startsWith('video/')) {
-                        this.mode = 'video'; this.container.querySelector('[data-mode="video"]').click();
-                        this.sourceMedia = document.createElement('video');
-                        this.sourceMedia.src = url; this.sourceMedia.muted = true; this.sourceMedia.crossOrigin = 'anonymous';
-                        this.sourceMedia.onloadedmetadata = () => { this.resizeCanvas(this.sourceMedia.videoWidth, this.sourceMedia.videoHeight); this.sourceMedia.currentTime = 0; this.render(); };
-                    }
-                });
-
-                this.container.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        this.container.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('bg-lavender', 'text-primary', 'border-lavender'); b.classList.add('bg-cream', 'text-secondary', 'border-border'); });
-                        e.target.classList.remove('bg-cream', 'text-secondary', 'border-border'); e.target.classList.add('bg-lavender', 'text-primary', 'border-lavender');
-                        this.filterPreset = e.target.dataset.filter; this.render();
-                    });
-                });
-
-                ['brightRange', 'contrastRange', 'satRange', 'warmRange'].forEach(id => {
-                    document.getElementById(id).addEventListener('input', () => this.render());
-                });
-
-                document.getElementById('playPauseBtn').addEventListener('click', () => {
-                    if (!this.sourceMedia || this.mode !== 'video') return;
-                    if (this.isPlaying) {
-                        this.sourceMedia.pause();
-                        this.isPlaying = false; 
-                        document.querySelector('#playPauseBtn svg').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-                    } else {
-                        this.sourceMedia.play();
-                        this.isPlaying = true; 
-                        document.querySelector('#playPauseBtn svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-                        this.renderLoop();
-                    }
-                });
-
-                document.getElementById('trimStart').addEventListener('input', (e) => {
-                    this.videoTrimStart = parseInt(e.target.value);
-                    if (this.sourceMedia) this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
-                });
-                document.getElementById('trimEnd').addEventListener('input', (e) => { this.videoTrimEnd = parseInt(e.target.value); });
-
-                document.getElementById('addTextBtn').addEventListener('click', () => {
-                    const text = document.getElementById('textInput').value.trim(); if (!text) return;
-                    const color = document.getElementById('textColor').value;
-                    this.texts.push({ id: Date.now(), text, x: this.canvas.width / 2, y: this.canvas.height / 2, size: 40, color, bg: color === '#FFFFFF' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)' });
-                    document.getElementById('textInput').value = ''; this.render();
-                });
-
-                this.canvas.addEventListener('mousedown', this.handlePointerDown.bind(this));
-                this.canvas.addEventListener('mousemove', this.handlePointerMove.bind(this));
-                this.canvas.addEventListener('mouseup', this.handlePointerUp.bind(this));
-                this.canvas.addEventListener('touchstart', this.handlePointerDown.bind(this), {passive: false});
-                this.canvas.addEventListener('touchmove', this.handlePointerMove.bind(this), {passive: false});
-                this.canvas.addEventListener('touchend', this.handlePointerUp.bind(this));
-
-                document.getElementById('exportBtn').addEventListener('click', () => this.exportMedia());
-            }
-
-            resizeCanvas(w, h) {
-                const maxDim = 800;
-                const ratio = Math.min(maxDim / w, maxDim / h, 1);
-                this.canvas.width = w * ratio;
-                this.canvas.height = h * ratio;
-            }
-
-            getFilterString() {
-                let f = `brightness(${this.brightness}%) contrast(${this.contrast}%) saturate(${this.saturation}%)`;
-                if (this.filterPreset === 'lavender') f += ' sepia(20%) hue-rotate(220deg)';
-                if (this.filterPreset === 'peach') f += ' sepia(30%) hue-rotate(340deg)';
-                if (this.filterPreset === 'mint') f += ' sepia(20%) hue-rotate(100deg)';
-                if (this.filterPreset === 'vintage') f += ' sepia(40%) contrast(120%)';
-                if (this.filterPreset === 'mono') f += ' grayscale(100%)';
-                if (this.warmth > 0) f += ` sepia(${this.warmth}%)`;
-                return f;
-            }
-
-            render() {
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                this.ctx.filter = this.getFilterString();
-                if (this.sourceMedia) {
-                    if (this.mode === 'video' && this.sourceMedia.readyState >= 2) {
-                        this.ctx.drawImage(this.sourceMedia, 0, 0, this.canvas.width, this.canvas.height);
-                    } else if (this.mode === 'photo' && this.sourceMedia.complete) {
-                        this.ctx.drawImage(this.sourceMedia, 0, 0, this.canvas.width, this.canvas.height);
-                    }
-                } else if (this.mode === 'text') {
-                    this.ctx.fillStyle = '#FAF8F5';
-                    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-                }
-                this.ctx.filter = 'none';
-                this.drawTexts();
-            }
-
-            drawTexts() {
-                this.texts.forEach(t => {
-                    this.ctx.font = `bold ${t.size}px "Plus Jakarta Sans", sans-serif`;
-                    this.ctx.textAlign = 'center';
-                    this.ctx.textBaseline = 'middle';
-                    const metrics = this.ctx.measureText(t.text);
-                    const pad = 10;
-                    if (t.bg) {
-                        this.ctx.fillStyle = t.bg;
-                        this.ctx.fillRect(t.x - metrics.width/2 - pad, t.y - t.size/2 - pad, metrics.width + pad*2, t.size + pad*2);
-                    }
-                    this.ctx.fillStyle = t.color;
-                    this.ctx.fillText(t.text, t.x, t.y);
-                });
-            }
-
-            renderLoop() {
-                if (!this.isPlaying) return;
-                if (this.sourceMedia && this.mode === 'video') {
-                    const dur = this.sourceMedia.duration;
-                    const endSec = (this.videoTrimEnd / 100) * dur;
-                    if (this.sourceMedia.currentTime >= endSec) {
-                        this.sourceMedia.currentTime = (this.videoTrimStart / 100) * dur;
-                    }
-                    const mins = Math.floor(this.sourceMedia.currentTime / 60).toString().padStart(2, '0');
-                    const secs = Math.floor(this.sourceMedia.currentTime % 60).toString().padStart(2, '0');
-                    const totalMins = Math.floor(dur / 60).toString().padStart(2, '0');
-                    const totalSecs = Math.floor(dur % 60).toString().padStart(2, '0');
-                    document.getElementById('timeDisplay').textContent = `${mins}:${secs} / ${totalMins}:${totalSecs}`;
-                }
-                this.render();
-                this.animationFrame = requestAnimationFrame(this.renderLoop.bind(this));
-            }
-
-            handlePointerDown(e) {
-                e.preventDefault();
-                const rect = this.canvas.getBoundingClientRect();
-                const scaleX = this.canvas.width / rect.width;
-                const scaleY = this.canvas.height / rect.height;
-                const x = (e.clientX || e.touches[0].clientX - rect.left) * scaleX;
-                const y = (e.clientY || e.touches[0].clientY - rect.top) * scaleY;
-                
-                for (let i = this.texts.length - 1; i >= 0; i--) {
-                    const t = this.texts[i];
-                    this.ctx.font = `bold ${t.size}px "Plus Jakarta Sans", sans-serif`;
-                    const metrics = this.ctx.measureText(t.text);
-                    const pad = 10;
-                    if (x >= t.x - metrics.width/2 - pad && x <= t.x + metrics.width/2 + pad &&
-                        y >= t.y - t.size/2 - pad && y <= t.y + t.size/2 + pad) {
-                        this.draggingTextId = t.id;
-                        this.dragOffset = { x: x - t.x, y: y - t.y };
-                        return;
-                    }
-                }
-            }
-
-            handlePointerMove(e) {
-                if (!this.draggingTextId) return;
-                e.preventDefault();
-                const rect = this.canvas.getBoundingClientRect();
-                const scaleX = this.canvas.width / rect.width;
-                const scaleY = this.canvas.height / rect.height;
-                const x = (e.clientX || e.touches[0].clientX - rect.left) * scaleX;
-                const y = (e.clientY || e.touches[0].clientY - rect.top) * scaleY;
-                
-                const text = this.texts.find(t => t.id === this.draggingTextId);
-                if (text) {
-                    text.x = x - this.dragOffset.x;
-                    text.y = y - this.dragOffset.y;
-                    this.render();
-                }
-            }
-
-            handlePointerUp() {
-                this.draggingTextId = null;
-            }
-
-            async exportMedia() {
-                const content = document.getElementById('postCaption').value.trim();
-                const isPrivate = document.getElementById('privacyToggle').checked;
-                const exportBtn = document.getElementById('exportBtn');
-                exportBtn.textContent = 'Рендеринг...';
-                exportBtn.disabled = true;
-
-                try {
-                    if (this.mode === 'photo' || this.mode === 'text') {
-                        this.canvas.toBlob(async (blob) => {
-                            await app.publishPost(content, blob, 'image', isPrivate);
-                        }, 'image/jpeg', 0.9);
-                    } else if (this.mode === 'video' && this.sourceMedia) {
-                        const stream = this.canvas.captureStream(30);
-                        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
-                        const chunks = [];
-                        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-                        recorder.onstop = async () => {
-                            const blob = new Blob(chunks, { type: 'video/webm' });
-                            await app.publishPost(content, blob, 'video', isPrivate);
-                        };
-                        
-                        this.sourceMedia.currentTime = (this.videoTrimStart / 100) * this.sourceMedia.duration;
-                        recorder.start();
-                        this.sourceMedia.play();
-                        this.isPlaying = true;
-                        this.renderLoop();
-                        
-                        const checkEnd = setInterval(() => {
-                            if (this.sourceMedia.currentTime >= (this.videoTrimEnd / 100) * this.sourceMedia.duration || this.sourceMedia.ended) {
-                                clearInterval(checkEnd);
-                                recorder.stop();
-                                this.sourceMedia.pause();
-                                this.isPlaying = false;
-                            }
-                        }, 100);
-                    } else {
-                        this.canvas.toBlob(async (blob) => {
-                            await app.publishPost(content, blob, 'image', isPrivate);
-                        }, 'image/jpeg', 0.9);
-                    }
-                } catch (err) {
-                    app.showToast('Ошибка экспорта: ' + err.message, 'error');
-                    exportBtn.textContent = 'Опубликовать';
-                    exportBtn.disabled = false;
-                }
-            }
-        }
-
-        window.fotofyStudio = new FotoFyStudio();
         document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
