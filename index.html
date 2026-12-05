@@ -43,15 +43,94 @@
             overflow-x: hidden;
         }
         
-        /* Индикатор обновления */
+        /* Индикатор Pull-to-Refresh — полностью скрыт в покое */
         #ptr-indicator {
-            position: fixed; top: -60px; left: 50%; transform: translateX(-50%);
-            width: 40px; height: 40px; border: 3px solid var(--surface);
-            border-top: 3px solid var(--accent); border-radius: 50%;
-            z-index: 9999; transition: top 0.1s;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 0;
+            opacity: 0;
+            overflow: hidden;
+            border: 3px solid var(--surface);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            z-index: 9999;
+            transition: height 0.2s ease, opacity 0.2s ease, top 0.1s;
+            pointer-events: none;
         }
-        #ptr-indicator.spinning { animation: spin 1s linear infinite; }
+        #ptr-indicator.active {
+            height: 40px;
+            opacity: 1;
+        }
+        #ptr-indicator.spinning {
+            animation: spin 1s linear infinite;
+        }
         @keyframes spin { 0% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(360deg); } }
+
+        /* Экран входа — глубокий чёрный фон с фиолетово-жёлтым свечением */
+        #loginScreen {
+            background: #0A0A0A;
+            position: relative;
+            overflow: hidden;
+        }
+        #loginScreen::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, rgba(252, 224, 0, 0.12) 35%, transparent 70%);
+            filter: blur(40px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        #loginScreen > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Карточка формы входа — ограничена по ширине */
+        .login-card {
+            max-width: 400px;
+            width: 92%;
+            margin: auto;
+            padding: 28px 24px;
+            border-radius: 24px;
+            background: #161618;
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(252, 224, 0, 0.05) inset;
+        }
+
+        /* Переключатель вкладок Вход / Регистрация */
+        .auth-tabs {
+            display: flex;
+            background: #0F0A1A;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #A78BFA;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .auth-tab.active {
+            background: linear-gradient(135deg, #7C3AED, #6D28D9);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+        }
 
         /* Переключатель вместо чекбокса */
         .toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; }
@@ -88,16 +167,6 @@
         .bottom-sheet.full { transform: translateY(0); max-height: 100vh; border-radius: 0; }
         .drawer-handle { width: 40px; height: 4px; background: #4B5563; border-radius: 2px; margin: 12px auto; }
 
-        /* Ползунок принятия заказа */
-        .accept-slider { position: relative; height: 48px; background: #373049; border-radius: 24px; overflow: hidden; margin-top: 12px; }
-        .accept-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--primary); transition: width 0.1s linear; }
-        .accept-slider-text { position: absolute; width: 100%; text-align: center; line-height: 48px; font-weight: 600; z-index: 2; pointer-events: none; font-size: 14px; }
-        .accept-slider-handle {
-            position: absolute; left: 4px; top: 4px; width: 40px; height: 40px;
-            background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            cursor: grab; z-index: 3; transition: left 0.1s;
-        }
-
         /* Карточки тарифов */
         .tariff-card {
             width: 105px; flex-shrink: 0; background: var(--surface); border: 1px solid #373049;
@@ -118,30 +187,49 @@
 </head>
 <body>
 
-    <!-- Индикатор Pull-to-Refresh -->
+    <!-- Индикатор Pull-to-Refresh (скрыт в покое) -->
     <div id="ptr-indicator"></div>
 
     <!-- Экран входа -->
-    <div id="loginScreen" class="fixed inset-0 z-[100] bg-[#0F0A1A] flex flex-col items-center justify-center p-6 hidden">
-        <div class="w-20 h-20 mb-6 relative">
-            <svg viewBox="0 0 100 100" class="w-full h-full text-[#FCE000]">
-                <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
-                <circle cx="50" cy="55" r="8" fill="currentColor"/>
-            </svg>
+    <div id="loginScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 hidden">
+        <div class="login-card">
+            <!-- Логотип и заголовок -->
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 mx-auto mb-4 relative">
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-[#FCE000]">
+                        <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+                        <circle cx="50" cy="55" r="8" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-1">Secret Taxi</h1>
+                <p class="text-[#A78BFA] text-sm">Шклов и район</p>
+            </div>
+
+            <!-- Переключатель вкладок Вход / Регистрация -->
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-mode="login" onclick="app.switchAuthMode('login')">Вход</div>
+                <div class="auth-tab" data-mode="register" onclick="app.switchAuthMode('register')">Регистрация</div>
+            </div>
+
+            <!-- Поля формы -->
+            <div class="space-y-3">
+                <input type="text" id="loginName" placeholder="Ваше имя" class="hidden w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
+                <input type="tel" id="loginPhone" placeholder="+375 (XX) XXX-XX-XX" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
+                <select id="loginRole" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
+                    <option value="passenger">Пассажир</option>
+                    <option value="driver">Водитель</option>
+                    <option value="owner">Владелец</option>
+                </select>
+                
+                <button onclick="app.login()" class="w-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-[#7C3AED]/30 mt-2">
+                    Войти
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-[#A78BFA]/60 mt-5">
+                Продолжая, вы соглашаетесь с условиями сервиса
+            </p>
         </div>
-        <h1 class="text-3xl font-bold text-white mb-2">Secret Taxi</h1>
-        <p class="text-[#A78BFA] mb-8 text-center">Шклов и район</p>
-        
-        <input type="tel" id="loginPhone" placeholder="+375 (XX) XXX-XX-XX" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-white mb-4 focus:border-[#7C3AED] focus:outline-none">
-        <select id="loginRole" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-white mb-6 focus:border-[#7C3AED] focus:outline-none">
-            <option value="passenger">Пассажир</option>
-            <option value="driver">Водитель</option>
-            <option value="owner">Владелец</option>
-        </select>
-        
-        <button onclick="app.login()" class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold py-3 rounded-xl transition-colors">
-            Войти
-        </button>
     </div>
 
     <!-- Основной контейнер приложения -->
@@ -193,7 +281,7 @@
     </button>
 
     <script>
-        // ГЛОБАЛЬНЫЙ ПЕРЕХВАТ ОШИБОК (чтобы не было чёрного экрана)
+        // ГЛОБАЛЬНЫЙ ПЕРЕХВАТ ОШИБОК
         window.onerror = function(msg, url, line, col, error) {
             const banner = document.createElement('div');
             banner.className = 'error-banner';
@@ -224,6 +312,7 @@
                 dragStartY: 0,
                 pullStartY: 0,
                 currentService: 'taxi',
+                authMode: 'login',
                 
                 init() {
                     this.setupPullToRefresh();
@@ -239,9 +328,10 @@
                     document.addEventListener('touchmove', (e) => {
                         if (this.pullStartY && window.scrollY === 0) {
                             let delta = e.touches[0].clientY - this.pullStartY;
-                            if (delta > 0 && delta < 100) {
-                                ptr.style.top = (delta - 60) + 'px';
+                            if (delta > 0 && delta < 150) {
+                                ptr.classList.add('active');
                                 if (delta > 80) ptr.classList.add('spinning');
+                                else ptr.classList.remove('spinning');
                             }
                         }
                     }, {passive: true});
@@ -253,12 +343,26 @@
                                 localStorage.removeItem('secretTaxiCache');
                                 location.reload();
                             } else {
-                                ptr.style.top = '-60px';
-                                ptr.classList.remove('spinning');
+                                ptr.classList.remove('active', 'spinning');
                             }
                             this.pullStartY = 0;
                         }
                     });
+                },
+
+                switchAuthMode(mode) {
+                    this.authMode = mode;
+                    document.querySelectorAll('.auth-tab').forEach(t => {
+                        t.classList.toggle('active', t.dataset.mode === mode);
+                    });
+                    const nameField = document.getElementById('loginName');
+                    if (nameField) {
+                        if (mode === 'register') {
+                            nameField.classList.remove('hidden');
+                        } else {
+                            nameField.classList.add('hidden');
+                        }
+                    }
                 },
 
                 checkAuth() {
@@ -274,10 +378,17 @@
                 },
 
                 login() {
-                    const phone = document.getElementById('loginPhone').value;
+                    const phone = document.getElementById('loginPhone').value.trim();
                     const role = document.getElementById('loginRole').value;
+                    const nameInput = document.getElementById('loginName');
+                    let name = nameInput && !nameInput.classList.contains('hidden') ? nameInput.value.trim() : '';
+                    
                     if (!phone || phone.length < 5) {
                         alert('Введите корректный номер');
+                        return;
+                    }
+                    if (this.authMode === 'register' && !name) {
+                        alert('Введите имя');
                         return;
                     }
                     
@@ -285,14 +396,14 @@
                         id: 'user_' + Date.now(), 
                         phone, 
                         role, 
-                        name: 'Пользователь', 
+                        name: name || 'Пользователь', 
                         balance: role === 'driver' ? 50.00 : 0 
                     };
                     localStorage.setItem('secretTaxiUser', JSON.stringify(this.user));
                     
-                    // Асинхронная синхронизация, не блокирующая UI
                     supabase.from('users').upsert({ 
-                        id: this.user.id, phone: this.user.phone, role: this.user.role, balance: this.user.balance 
+                        id: this.user.id, phone: this.user.phone, role: this.user.role, 
+                        balance: this.user.balance, name: this.user.name 
                     }, { onConflict: 'phone' }).catch(console.error);
                     
                     document.getElementById('loginScreen').classList.add('hidden');
@@ -327,7 +438,6 @@
                     const main = document.getElementById('mainContent');
                     const homeBtn = document.getElementById('homeBtn');
                     
-                    // Очистка карты при уходе с вкладки Портфель
                     if (tab !== 'portfolio' && this.map) {
                         this.map.remove();
                         this.map = null;
@@ -731,9 +841,7 @@
                         document.getElementById('bottomSheet').classList.add('full');
                     }
                 },
-                endDrag() {
-                    // Упрощенная логика для стабильности
-                },
+                endDrag() {},
                 closeDrawer() {
                     document.getElementById('bottomSheet').classList.remove('open', 'full');
                 },
@@ -821,7 +929,6 @@
                 }
             };
 
-            // Гарантированный запуск
             document.addEventListener('DOMContentLoaded', () => {
                 app.init();
             });
