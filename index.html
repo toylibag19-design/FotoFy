@@ -1,942 +1,1357 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Secret Taxi Shklov</title>
-    
-    <!-- ПРИНУДИТЕЛЬНЫЙ СБРОС КЭША ДЛЯ ТЕЛЕФОНА -->
-    <script>
-        if ('caches' in window) {
-            caches.keys().then(function(names) {
-                for (let name of names) caches.delete(name);
-            });
-        }
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                for (let registration of registrations) { registration.unregister(); }
-            });
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeonForge App Builder</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
-    <style>
-        :root {
-            --primary: #7C3AED;
-            --accent: #FCE000;
-            --bg: #0F0A1A;
-            --surface: #1A1128;
-            --text: #FFFFFF;
-            --text-secondary: #A78BFA;
-        }
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            overscroll-behavior-y: none;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-        
-        /* Индикатор Pull-to-Refresh — полностью скрыт в покое */
-        #ptr-indicator {
-            position: fixed;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 40px;
-            height: 0;
-            opacity: 0;
-            overflow: hidden;
-            border: 3px solid var(--surface);
-            border-top: 3px solid var(--accent);
-            border-radius: 50%;
-            z-index: 9999;
-            transition: height 0.2s ease, opacity 0.2s ease, top 0.1s;
-            pointer-events: none;
-        }
-        #ptr-indicator.active {
-            height: 40px;
-            opacity: 1;
-        }
-        #ptr-indicator.spinning {
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin { 0% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(360deg); } }
+<style>
+:root{
+  --bg:#070707;
+  --panel:#101010;
+  --panel2:#161616;
+  --line:#292929;
+  --text:#f7f7f7;
+  --muted:#929292;
+  --purple:#a855f7;
+  --purple2:#7c3aed;
+  --purple3:#d8b4fe;
+  --danger:#ef4444;
+  --green:#22c55e;
+  --radius:14px;
+}
 
-        /* Экран входа — глубокий чёрный фон с фиолетово-жёлтым свечением */
-        #loginScreen {
-            background: #0A0A0A;
-            position: relative;
-            overflow: hidden;
-        }
-        #loginScreen::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, rgba(252, 224, 0, 0.12) 35%, transparent 70%);
-            filter: blur(40px);
-            pointer-events: none;
-            z-index: 0;
-        }
-        #loginScreen > * {
-            position: relative;
-            z-index: 1;
-        }
-        
-        /* Карточка формы входа — ограничена по ширине */
-        .login-card {
-            max-width: 400px;
-            width: 92%;
-            margin: auto;
-            padding: 28px 24px;
-            border-radius: 24px;
-            background: #161618;
-            border: 1px solid rgba(124, 58, 237, 0.35);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(252, 224, 0, 0.05) inset;
-        }
+*{box-sizing:border-box}
 
-        /* Переключатель вкладок Вход / Регистрация */
-        .auth-tabs {
-            display: flex;
-            background: #0F0A1A;
-            border: 1px solid rgba(124, 58, 237, 0.2);
-            border-radius: 12px;
-            padding: 4px;
-            margin-bottom: 24px;
-        }
-        .auth-tab {
-            flex: 1;
-            padding: 10px 0;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 600;
-            color: #A78BFA;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-        }
-        .auth-tab.active {
-            background: linear-gradient(135deg, #7C3AED, #6D28D9);
-            color: #FFFFFF;
-            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
-        }
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  overflow:hidden;
+}
 
-        /* Переключатель вместо чекбокса */
-        .toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; }
-        .toggle-switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #373049; transition: .3s; border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
-            background-color: white; transition: .3s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--primary); }
-        input:checked + .slider:before { transform: translateX(22px); }
+button,input,textarea,select{
+  font:inherit;
+}
 
-        /* Карта */
-        #map { height: 100%; width: 100%; z-index: 1; background: #1A1128; }
-        .leaflet-control-attribution { display: none !important; }
-        .marker-a { background: white; color: black; border-radius: 4px; padding: 2px 6px; font-weight: bold; font-size: 12px; border: 2px solid var(--primary); }
-        .marker-b { background: white; color: black; border-radius: 4px; padding: 2px 6px; font-weight: bold; font-size: 12px; border: 2px solid var(--accent); }
-        .driver-marker { 
-            width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
-            border-bottom: 24px solid var(--accent); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-        }
+button{
+  border:0;
+  cursor:pointer;
+}
 
-        /* Нижняя шторка */
-        .bottom-sheet {
-            position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
-            border-top-left-radius: 24px; border-top-right-radius: 24px;
-            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 50; max-height: 90vh; overflow-y: auto;
-        }
-        .bottom-sheet.open { transform: translateY(0); }
-        .bottom-sheet.full { transform: translateY(0); max-height: 100vh; border-radius: 0; }
-        .drawer-handle { width: 40px; height: 4px; background: #4B5563; border-radius: 2px; margin: 12px auto; }
+.hidden{display:none!important}
 
-        /* Карточки тарифов */
-        .tariff-card {
-            width: 105px; flex-shrink: 0; background: var(--surface); border: 1px solid #373049;
-            border-radius: 12px; padding: 8px; text-align: center; cursor: pointer; transition: all 0.2s;
-        }
-        .tariff-card.active { border-color: var(--accent); background: rgba(252, 224, 0, 0.1); }
+#login{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 50% 20%,rgba(168,85,247,.28),transparent 35%),
+    #070707;
+  z-index:20;
+}
 
-        .hide-scroll::-webkit-scrollbar { display: none; }
-        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        .safe-bottom { padding-bottom: 130px; }
-        
-        /* Баннер ошибки */
-        .error-banner {
-            position: fixed; top: 0; left: 0; right: 0; background: #EF4444; color: white;
-            padding: 12px; z-index: 10000; font-size: 14px; font-weight: bold; text-align: center;
-        }
-    </style>
+.login-card{
+  width:min(440px,92vw);
+  padding:34px;
+  background:rgba(17,17,17,.92);
+  border:1px solid #333;
+  border-radius:24px;
+  box-shadow:0 0 80px rgba(168,85,247,.18);
+  text-align:center;
+}
+
+.logo{
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.logo span{color:var(--purple)}
+
+.subtitle{
+  color:var(--muted);
+  line-height:1.5;
+  margin:12px 0 24px;
+}
+
+input,textarea,select{
+  width:100%;
+  color:var(--text);
+  background:#0b0b0b;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 12px;
+  outline:none;
+}
+
+input:focus,textarea:focus,select:focus{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(168,85,247,.14);
+}
+
+.primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--purple),var(--purple2));
+  border-radius:10px;
+  padding:11px 16px;
+  font-weight:700;
+}
+
+.secondary{
+  color:#fff;
+  background:#1b1b1b;
+  border:1px solid #303030;
+  border-radius:9px;
+  padding:9px 13px;
+}
+
+.secondary:hover,.tool:hover{border-color:var(--purple)}
+
+.danger{
+  color:#fff;
+  background:#35151a;
+  border:1px solid #66202a;
+  border-radius:9px;
+  padding:9px 13px;
+}
+
+.app{
+  height:100vh;
+  display:grid;
+  grid-template-rows:58px 1fr;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 16px;
+  border-bottom:1px solid var(--line);
+  background:#0d0d0d;
+}
+
+.topbar .logo{
+  font-size:19px;
+  min-width:170px;
+}
+
+.project-name{
+  min-width:180px;
+  max-width:260px;
+  padding:8px 10px;
+}
+
+.spacer{flex:1}
+
+.device-tabs{
+  display:flex;
+  gap:5px;
+  background:#171717;
+  padding:4px;
+  border-radius:10px;
+}
+
+.device-tabs button{
+  color:var(--muted);
+  background:transparent;
+  padding:8px 11px;
+  border-radius:7px;
+}
+
+.device-tabs button.active{
+  color:#fff;
+  background:var(--purple2);
+}
+
+.top-action{
+  padding:8px 11px;
+  border-radius:8px;
+  color:#fff;
+  background:#1b1b1b;
+  border:1px solid #303030;
+}
+
+.workspace{
+  min-height:0;
+  display:grid;
+  grid-template-columns:235px 1fr 285px;
+}
+
+.sidebar,.inspector{
+  min-height:0;
+  overflow:auto;
+  background:#0d0d0d;
+  border-right:1px solid var(--line);
+}
+
+.inspector{
+  border-right:0;
+  border-left:1px solid var(--line);
+}
+
+.panel-section{
+  padding:15px;
+  border-bottom:1px solid var(--line);
+}
+
+.panel-title{
+  color:#fff;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  margin-bottom:11px;
+  font-weight:800;
+}
+
+.page-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.page-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 10px;
+  border:1px solid transparent;
+  border-radius:9px;
+  color:#ccc;
+  cursor:pointer;
+}
+
+.page-item:hover,.page-item.active{
+  background:#1b1225;
+  border-color:#6d28d9;
+  color:#fff;
+}
+
+.page-delete{
+  color:#777;
+  background:transparent;
+  padding:2px 5px;
+}
+
+.add-page{
+  width:100%;
+  margin-top:9px;
+}
+
+.component-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+
+.tool{
+  min-height:58px;
+  padding:8px;
+  color:#ddd;
+  background:#161616;
+  border:1px solid #292929;
+  border-radius:10px;
+}
+
+.tool-icon{
+  display:block;
+  font-size:20px;
+  margin-bottom:4px;
+}
+
+.tool small{color:#999}
+
+.center{
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  background:
+    linear-gradient(#101010 1px,transparent 1px),
+    linear-gradient(90deg,#101010 1px,transparent 1px),
+    #080808;
+  background-size:24px 24px;
+  padding:30px;
+}
+
+.canvas-info{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:var(--muted);
+  margin-bottom:18px;
+  font-size:13px;
+}
+
+.canvas{
+  margin:0 auto;
+  min-height:650px;
+  background:#fff;
+  color:#111;
+  border-radius:18px;
+  box-shadow:0 0 0 1px #333,0 25px 90px rgba(0,0,0,.7);
+  overflow:hidden;
+  transition:.25s;
+}
+
+.canvas.phone{width:390px}
+.canvas.tablet{width:700px}
+.canvas.desktop{width:100%;max-width:1100px}
+
+.canvas-inner{
+  min-height:650px;
+  padding:24px;
+}
+
+.preview-node{
+  position:relative;
+  margin-bottom:14px;
+  border:2px solid transparent;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.preview-node:hover{
+  border-color:rgba(168,85,247,.45);
+}
+
+.preview-node.selected{
+  border-color:var(--purple);
+}
+
+.node-tag{
+  position:absolute;
+  right:4px;
+  top:-23px;
+  padding:3px 6px;
+  color:white;
+  background:var(--purple2);
+  border-radius:5px;
+  font-size:10px;
+  display:none;
+}
+
+.preview-node.selected .node-tag{display:block}
+
+.node-text{
+  padding:6px;
+  font-size:20px;
+  font-weight:700;
+}
+
+.node-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:43px;
+  padding:0 19px;
+  border-radius:10px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--purple),var(--purple2));
+  font-weight:700;
+}
+
+.node-card{
+  padding:20px;
+  border-radius:15px;
+  background:#f2f2f2;
+  color:#151515;
+  box-shadow:0 10px 24px rgba(0,0,0,.12);
+}
+
+.node-input{
+  padding:13px;
+  background:#fafafa;
+  border:1px solid #d5d5d5;
+  border-radius:9px;
+  color:#777;
+}
+
+.node-divider{
+  height:2px;
+  background:#ddd;
+}
+
+.form-row{
+  margin-bottom:13px;
+}
+
+.form-row label{
+  display:block;
+  color:#aaa;
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.color-row{
+  display:flex;
+  gap:8px;
+}
+
+.color-row input[type=color]{
+  width:48px;
+  padding:3px;
+  height:40px;
+}
+
+.inspector .empty{
+  color:#777;
+  line-height:1.5;
+  font-size:13px;
+}
+
+.save-status{
+  color:var(--green);
+  font-size:12px;
+}
+
+.export-box{
+  width:100%;
+  min-height:150px;
+  margin-top:10px;
+  resize:vertical;
+  font-family:monospace;
+  font-size:11px;
+}
+
+@media(max-width:950px){
+  .workspace{grid-template-columns:200px 1fr}
+  .inspector{display:none}
+}
+
+@media(max-width:650px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .topbar{flex-wrap:wrap;height:auto;padding:10px}
+  .topbar .logo{min-width:auto}
+  .spacer{display:none}
+  .workspace{display:block}
+  .sidebar{display:none}
+  .center{padding:18px 8px;min-height:calc(100vh - 120px)}
+  .canvas.phone{width:100%}
+}
+</style>
 </head>
+
 <body>
 
-    <!-- Индикатор Pull-to-Refresh (скрыт в покое) -->
-    <div id="ptr-indicator"></div>
-
-    <!-- Экран входа -->
-    <div id="loginScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 hidden">
-        <div class="login-card">
-            <!-- Логотип и заголовок -->
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 mx-auto mb-4 relative">
-                    <svg viewBox="0 0 100 100" class="w-full h-full text-[#FCE000]">
-                        <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
-                        <circle cx="50" cy="55" r="8" fill="currentColor"/>
-                    </svg>
-                </div>
-                <h1 class="text-3xl font-bold text-white mb-1">Secret Taxi</h1>
-                <p class="text-[#A78BFA] text-sm">Шклов и район</p>
-            </div>
-
-            <!-- Переключатель вкладок Вход / Регистрация -->
-            <div class="auth-tabs">
-                <div class="auth-tab active" data-mode="login" onclick="app.switchAuthMode('login')">Вход</div>
-                <div class="auth-tab" data-mode="register" onclick="app.switchAuthMode('register')">Регистрация</div>
-            </div>
-
-            <!-- Поля формы -->
-            <div class="space-y-3">
-                <input type="text" id="loginName" placeholder="Ваше имя" class="hidden w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
-                <input type="tel" id="loginPhone" placeholder="+375 (XX) XXX-XX-XX" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
-                <select id="loginRole" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-xl px-4 py-3 text-white focus:border-[#7C3AED] focus:outline-none transition-colors">
-                    <option value="passenger">Пассажир</option>
-                    <option value="driver">Водитель</option>
-                    <option value="owner">Владелец</option>
-                </select>
-                
-                <button onclick="app.login()" class="w-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-[#7C3AED]/30 mt-2">
-                    Войти
-                </button>
-            </div>
-
-            <p class="text-center text-xs text-[#A78BFA]/60 mt-5">
-                Продолжая, вы соглашаетесь с условиями сервиса
-            </p>
-        </div>
+<div id="login">
+  <div class="login-card">
+    <div class="logo">Neon<span>Forge</span></div>
+    <div class="subtitle">
+      Приватный визуальный конструктор приложений.<br>
+      Введи имя, чтобы начать работу.
     </div>
-
-    <!-- Основной контейнер приложения -->
-    <div id="appContainer" class="hidden flex flex-col h-screen">
-        <header class="bg-[#1A1128] border-b border-[#373049] px-4 py-3 flex justify-between items-center z-20">
-            <div class="flex items-center gap-2">
-                <svg viewBox="0 0 100 100" class="w-8 h-8 text-[#FCE000]">
-                    <path d="M20 60 L50 20 L80 60 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
-                </svg>
-                <span class="font-bold text-lg">Secret Taxi</span>
-            </div>
-            <div id="headerBalance" class="text-[#FCE000] font-mono font-bold hidden">0.00 BYN</div>
-            <button onclick="app.showProfile()" class="w-8 h-8 rounded-full bg-[#373049] flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </button>
-        </header>
-
-        <main id="mainContent" class="flex-1 overflow-y-auto hide-scroll relative bg-[#0F0A1A]"></main>
-
-        <nav id="bottomNav" class="bg-[#1A1128] border-t border-[#373049] px-2 py-2 flex justify-around items-center z-30">
-            <button onclick="app.navigate('home')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA]" data-tab="home">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                <span class="text-[10px]">Главная</span>
-            </button>
-            <button onclick="app.navigate('portfolio')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA] hidden" data-tab="portfolio" id="navPortfolio">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                <span class="text-[10px]">Портфель</span>
-            </button>
-            <button onclick="app.navigate('history')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA]" data-tab="history">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="text-[10px]">История</span>
-            </button>
-            <button onclick="app.navigate('owner')" class="nav-btn flex flex-col items-center gap-1 p-2 text-[#A78BFA] hidden" data-tab="owner" id="navOwner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span class="text-[10px]">Панель</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- Выдвижная шторка -->
-    <div id="bottomSheet" class="bottom-sheet">
-        <div class="drawer-handle" ontouchstart="app.startDrag(event)" ontouchmove="app.drag(event)" ontouchend="app.endDrag(event)"></div>
-        <div id="sheetContent" class="p-4 safe-bottom"></div>
-    </div>
-
-    <!-- Кнопка Домой (только в Портфеле) -->
-    <button id="homeBtn" onclick="app.goHome()" class="fixed z-40 w-12 h-12 bg-[#7C3AED] rounded-full flex items-center justify-center shadow-lg hidden" style="bottom: calc(165px + env(safe-area-inset-bottom, 0px)); right: 16px;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <input id="username" placeholder="Твоё имя" maxlength="40">
+    <br><br>
+    <button class="primary" style="width:100%" onclick="enterBuilder()">
+      Войти в конструктор
     </button>
+  </div>
+</div>
 
-    <script>
-        // ГЛОБАЛЬНЫЙ ПЕРЕХВАТ ОШИБОК
-        window.onerror = function(msg, url, line, col, error) {
-            const banner = document.createElement('div');
-            banner.className = 'error-banner';
-            banner.textContent = 'Ошибка JS: ' + msg + ' (строка ' + line + ')';
-            document.body.prepend(banner);
-            console.error(error);
-            return true;
-        };
-        window.onunhandledrejection = function(event) {
-            const banner = document.createElement('div');
-            banner.className = 'error-banner';
-            banner.textContent = 'Ошибка Promise: ' + event.reason;
-            document.body.prepend(banner);
-        };
+<div id="builder" class="app hidden">
 
-        try {
-            const SUPABASE_URL = 'https://rchjucmnkpkyzuwabhzz.supabase.co';
-            const SUPABASE_KEY = 'sb_publishable_SrMN7cZ5XtNgZicwFe8xuQ_I2oRcZNw';
-            const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <header class="topbar">
+    <div class="logo">Neon<span>Forge</span></div>
 
-            const app = {
-                user: null,
-                currentTab: 'home',
-                map: null,
-                driverMarker: null,
-                activeOrder: null,
-                orderTimer: null,
-                dragStartY: 0,
-                pullStartY: 0,
-                currentService: 'taxi',
-                authMode: 'login',
-                
-                init() {
-                    this.setupPullToRefresh();
-                    this.checkAuth();
-                },
+    <input id="projectName" class="project-name" value="Моё приложение"
+           onchange="saveProject()">
 
-                setupPullToRefresh() {
-                    const ptr = document.getElementById('ptr-indicator');
-                    document.addEventListener('touchstart', (e) => {
-                        if (window.scrollY === 0) this.pullStartY = e.touches[0].clientY;
-                    }, {passive: true});
-                    
-                    document.addEventListener('touchmove', (e) => {
-                        if (this.pullStartY && window.scrollY === 0) {
-                            let delta = e.touches[0].clientY - this.pullStartY;
-                            if (delta > 0 && delta < 150) {
-                                ptr.classList.add('active');
-                                if (delta > 80) ptr.classList.add('spinning');
-                                else ptr.classList.remove('spinning');
-                            }
-                        }
-                    }, {passive: true});
+    <div class="device-tabs">
+      <button onclick="setDevice('phone')" id="device-phone" class="active">Телефон</button>
+      <button onclick="setDevice('tablet')" id="device-tablet">Планшет</button>
+      <button onclick="setDevice('desktop')" id="device-desktop">ПК</button>
+    </div>
 
-                    document.addEventListener('touchend', (e) => {
-                        if (this.pullStartY && window.scrollY === 0) {
-                            let delta = e.changedTouches[0].clientY - this.pullStartY;
-                            if (delta > 80) {
-                                localStorage.removeItem('secretTaxiCache');
-                                location.reload();
-                            } else {
-                                ptr.classList.remove('active', 'spinning');
-                            }
-                            this.pullStartY = 0;
-                        }
-                    });
-                },
+    <div class="spacer"></div>
 
-                switchAuthMode(mode) {
-                    this.authMode = mode;
-                    document.querySelectorAll('.auth-tab').forEach(t => {
-                        t.classList.toggle('active', t.dataset.mode === mode);
-                    });
-                    const nameField = document.getElementById('loginName');
-                    if (nameField) {
-                        if (mode === 'register') {
-                            nameField.classList.remove('hidden');
-                        } else {
-                            nameField.classList.add('hidden');
-                        }
-                    }
-                },
+    <span id="saveStatus" class="save-status">Сохранено</span>
+    <button class="top-action" onclick="generateStarter()">AI-старт</button>
+    <button class="top-action" onclick="openPublished()">Предпросмотр</button>
+    <button class="primary" onclick="exportProject()">Экспорт</button>
+  </header>
 
-                checkAuth() {
-                    const saved = localStorage.getItem('secretTaxiUser');
-                    if (saved) {
-                        try { this.user = JSON.parse(saved); } catch(e) { this.user = null; }
-                    }
-                    if (this.user) {
-                        this.showApp();
-                    } else {
-                        document.getElementById('loginScreen').classList.remove('hidden');
-                    }
-                },
+  <main class="workspace">
 
-                login() {
-                    const phone = document.getElementById('loginPhone').value.trim();
-                    const role = document.getElementById('loginRole').value;
-                    const nameInput = document.getElementById('loginName');
-                    let name = nameInput && !nameInput.classList.contains('hidden') ? nameInput.value.trim() : '';
-                    
-                    if (!phone || phone.length < 5) {
-                        alert('Введите корректный номер');
-                        return;
-                    }
-                    if (this.authMode === 'register' && !name) {
-                        alert('Введите имя');
-                        return;
-                    }
-                    
-                    this.user = { 
-                        id: 'user_' + Date.now(), 
-                        phone, 
-                        role, 
-                        name: name || 'Пользователь', 
-                        balance: role === 'driver' ? 50.00 : 0 
-                    };
-                    localStorage.setItem('secretTaxiUser', JSON.stringify(this.user));
-                    
-                    supabase.from('users').upsert({ 
-                        id: this.user.id, phone: this.user.phone, role: this.user.role, 
-                        balance: this.user.balance, name: this.user.name 
-                    }, { onConflict: 'phone' }).catch(console.error);
-                    
-                    document.getElementById('loginScreen').classList.add('hidden');
-                    this.showApp();
-                },
+    <aside class="sidebar">
 
-                logout() {
-                    localStorage.removeItem('secretTaxiUser');
-                    location.reload();
-                },
+      <section class="panel-section">
+        <div class="panel-title">Страницы</div>
+        <div id="pageList" class="page-list"></div>
+        <button class="secondary add-page" onclick="addPage()">＋ Новая страница</button>
+      </section>
 
-                showApp() {
-                    document.getElementById('appContainer').classList.remove('hidden');
-                    if (this.user.role === 'driver' || this.user.role === 'owner') {
-                        document.getElementById('navPortfolio').classList.remove('hidden');
-                        document.getElementById('headerBalance').classList.remove('hidden');
-                        document.getElementById('headerBalance').textContent = this.user.balance.toFixed(2) + ' BYN';
-                    }
-                    if (this.user.role === 'owner') {
-                        document.getElementById('navOwner').classList.remove('hidden');
-                    }
-                    this.navigate('home');
-                },
+      <section class="panel-section">
+        <div class="panel-title">Компоненты</div>
 
-                navigate(tab) {
-                    this.currentTab = tab;
-                    document.querySelectorAll('.nav-btn').forEach(b => {
-                        b.classList.toggle('text-[#FCE000]', b.dataset.tab === tab);
-                        b.classList.toggle('text-[#A78BFA]', b.dataset.tab !== tab);
-                    });
-                    
-                    const main = document.getElementById('mainContent');
-                    const homeBtn = document.getElementById('homeBtn');
-                    
-                    if (tab !== 'portfolio' && this.map) {
-                        this.map.remove();
-                        this.map = null;
-                    }
+        <div class="component-grid">
+          <button class="tool" onclick="addNode('text')">
+            <span class="tool-icon">T</span>
+            <small>Текст</small>
+          </button>
 
-                    if (tab === 'portfolio' && (this.user.role === 'driver' || this.user.role === 'owner')) {
-                        homeBtn.classList.remove('hidden');
-                        this.renderPortfolio(main);
-                    } else {
-                        homeBtn.classList.add('hidden');
-                        if (tab === 'home') this.renderHome(main);
-                        else if (tab === 'history') this.renderHistory(main);
-                        else if (tab === 'owner') this.renderOwner(main);
-                    }
-                    window.scrollTo(0, 0);
-                },
+          <button class="tool" onclick="addNode('button')">
+            <span class="tool-icon">▣</span>
+            <small>Кнопка</small>
+          </button>
 
-                renderHome(container) {
-                    if (this.user.role === 'passenger') {
-                        container.innerHTML = `
-                            <div class="p-4 space-y-4">
-                                <div class="flex bg-[#1A1128] rounded-xl p-1 border border-[#373049]">
-                                    <button onclick="app.setService('taxi')" id="btn-taxi" class="flex-1 py-2 rounded-lg text-sm font-bold bg-[#7C3AED] text-white transition-all">Такси</button>
-                                    <button onclick="app.setService('delivery')" id="btn-delivery" class="flex-1 py-2 rounded-lg text-sm font-bold text-[#A78BFA] transition-all">Доставка</button>
-                                    <button onclick="app.setService('roadside')" id="btn-roadside" class="flex-1 py-2 rounded-lg text-sm font-bold text-[#A78BFA] transition-all">Помощь</button>
-                                </div>
+          <button class="tool" onclick="addNode('card')">
+            <span class="tool-icon">▤</span>
+            <small>Карточка</small>
+          </button>
 
-                                <div id="mode-taxi" class="space-y-3">
-                                    <div class="relative">
-                                        <div class="absolute left-3 top-3.5 w-2 h-2 rounded-full bg-[#7C3AED]"></div>
-                                        <input type="text" id="pickup" placeholder="Откуда (А)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl pl-8 pr-4 py-3 text-sm focus:border-[#7C3AED] focus:outline-none" onchange="app.geocode(this.value, 'pickup')">
-                                    </div>
-                                    <div class="relative">
-                                        <div class="absolute left-3 top-3.5 w-2 h-2 rounded-full bg-[#FCE000]"></div>
-                                        <input type="text" id="dropoff" placeholder="Куда (Б)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl pl-8 pr-4 py-3 text-sm focus:border-[#FCE000] focus:outline-none" onchange="app.geocode(this.value, 'dropoff')">
-                                    </div>
-                                    
-                                    <div class="flex gap-2 overflow-x-auto hide-scroll py-2">
-                                        <div class="tariff-card active" onclick="app.selectTariff(this, 'econom')">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                                            <div class="text-xs font-bold">Эконом</div>
-                                            <div class="text-[10px] text-[#A78BFA] flex justify-center gap-0.5 mt-1">
-                                                <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                            </div>
-                                            <div class="text-xs font-bold mt-1">5.00 BYN</div>
-                                        </div>
-                                        <div class="tariff-card" onclick="app.selectTariff(this, 'comfort')">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                                            <div class="text-xs font-bold">Комфорт</div>
-                                            <div class="text-[10px] text-[#A78BFA] flex justify-center gap-0.5 mt-1">
-                                                <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                                <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                                <svg width="8" height="8" viewBox="0 0 24 24" fill="#FCE000"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                            </div>
-                                            <div class="text-xs font-bold mt-1">7.50 BYN</div>
-                                        </div>
-                                        <div class="tariff-card" onclick="app.selectTariff(this, 'business')">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a1 1 0 0 0-.8.4L1.84 11.85A1 1 0 0 0 1 12.84V16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                                            <div class="text-xs font-bold">Бизнес</div>
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="#FCE000" class="mx-auto mt-1"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-                                            <div class="text-xs font-bold mt-1">12.00 BYN</div>
-                                        </div>
-                                        <div class="tariff-card" onclick="app.selectTariff(this, 'intercity')">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2" class="mx-auto mb-1"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                                            <div class="text-xs font-bold">Межгород</div>
-                                            <div class="text-[10px] text-[#A78BFA] mt-1">Шклов - Могилев</div>
-                                            <div class="text-xs font-bold mt-1">25.00 BYN</div>
-                                        </div>
-                                    </div>
+          <button class="tool" onclick="addNode('input')">
+            <span class="tool-icon">⌨</span>
+            <small>Поле</small>
+          </button>
 
-                                    <div class="bg-[#1A1128] rounded-xl p-3 border border-[#373049] space-y-3">
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-sm">Детское кресло</span>
-                                            <label class="toggle-switch"><input type="checkbox" id="opt-seat"><span class="slider"></span></label>
-                                        </div>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-sm">Перевозка животных</span>
-                                            <label class="toggle-switch"><input type="checkbox" id="opt-pet"><span class="slider"></span></label>
-                                        </div>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-sm">Заказ другому человеку</span>
-                                            <label class="toggle-switch"><input type="checkbox" id="opt-other" onchange="document.getElementById('other-phone').classList.toggle('hidden', !this.checked)"><span class="slider"></span></label>
-                                        </div>
-                                        <input type="tel" id="other-phone" placeholder="Телефон получателя" class="hidden w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm focus:outline-none">
-                                        <input type="text" placeholder="Комментарий водителю" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm focus:outline-none">
-                                        <input type="text" placeholder="Промокод" class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm focus:outline-none">
-                                    </div>
+          <button class="tool" onclick="addNode('divider')">
+            <span class="tool-icon">━</span>
+            <small>Разделитель</small>
+          </button>
 
-                                    <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl hover:bg-[#E5CB00] transition-colors">
-                                        Заказать за 5.00 BYN
-                                    </button>
-                                </div>
+          <button class="tool" onclick="addNode('spacer')">
+            <span class="tool-icon">↕</span>
+            <small>Отступ</small>
+          </button>
+        </div>
+      </section>
 
-                                <div id="mode-delivery" class="hidden space-y-3">
-                                    <input type="text" placeholder="Адрес забора" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                    <input type="text" placeholder="Адрес вручения" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                    <select class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                        <option>Легковая</option>
-                                        <option>Грузовая</option>
-                                    </select>
-                                    <div class="flex gap-2">
-                                        <input type="text" placeholder="Вес (кг)" class="flex-1 bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                        <select class="flex-1 bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                            <option>Срочно (1 ч)</option>
-                                            <option>Очень срочно (3 ч)</option>
-                                            <option>Ко времени</option>
-                                        </select>
-                                    </div>
-                                    <div class="flex justify-between items-center bg-[#1A1128] p-3 rounded-xl border border-[#373049]">
-                                        <span class="text-sm">Помощь с погрузкой</span>
-                                        <label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label>
-                                    </div>
-                                    <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl hover:bg-[#E5CB00] transition-colors">Заказать доставку</button>
-                                </div>
+      <section class="panel-section">
+        <div class="panel-title">Фон страницы</div>
 
-                                <div id="mode-roadside" class="hidden space-y-3">
-                                    <select class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                        <option>Сел аккумулятор (прикурить)</option>
-                                        <option>Машина застряла (вытащить)</option>
-                                        <option>Пробито колесо (подкачать/заменить)</option>
-                                    </select>
-                                    <textarea placeholder="Описание проблемы" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm h-24 focus:outline-none"></textarea>
-                                    <div class="flex justify-between items-center bg-[#1A1128] p-3 rounded-xl border border-[#373049]">
-                                        <span class="text-sm">Нужно оборудование (провода/трос)</span>
-                                        <label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label>
-                                    </div>
-                                    <input type="number" placeholder="Предложить свою цену (BYN)" class="w-full bg-[#1A1128] border border-[#373049] rounded-xl px-4 py-3 text-sm focus:outline-none">
-                                    <button onclick="app.createOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl hover:bg-[#E5CB00] transition-colors">Вызвать помощь</button>
-                                </div>
-                            </div>
-                        `;
-                        this.currentService = 'taxi';
-                    } else {
-                        container.innerHTML = `<div class="p-8 text-center text-[#A78BFA]">Главная страница. Перейдите в Портфель или Панель.</div>`;
-                    }
-                },
+        <div class="color-row">
+          <input type="color" id="bgColor" value="#ffffff"
+                 onchange="changeBackground(this.value)">
+          <input id="bgColorText" value="#ffffff"
+                 onchange="changeBackground(this.value)">
+        </div>
 
-                setService(mode) {
-                    this.currentService = mode;
-                    ['taxi', 'delivery', 'roadside'].forEach(m => {
-                        const el = document.getElementById('mode-' + m);
-                        const btn = document.getElementById('btn-' + m);
-                        if (el && btn) {
-                            el.classList.toggle('hidden', m !== mode);
-                            if (m === mode) {
-                                btn.classList.remove('text-[#A78BFA]');
-                                btn.classList.add('bg-[#7C3AED]', 'text-white');
-                            } else {
-                                btn.classList.add('text-[#A78BFA]');
-                                btn.classList.remove('bg-[#7C3AED]', 'text-white');
-                            }
-                        }
-                    });
-                },
+        <br>
 
-                selectTariff(el, type) {
-                    document.querySelectorAll('.tariff-card').forEach(c => c.classList.remove('active'));
-                    el.classList.add('active');
-                },
+        <button class="secondary" style="width:100%" onclick="resetBackground()">
+          Сбросить фон
+        </button>
+      </section>
 
-                async geocode(query, type) {
-                    if (!query || query.length < 3) return;
-                    try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Shklov')}`);
-                        const data = await res.json();
-                        if (data.length > 0) {
-                            const input = document.getElementById(type);
-                            if(input) {
-                                input.value = data[0].display_name;
-                                input.dataset.lat = data[0].lat;
-                                input.dataset.lon = data[0].lon;
-                            }
-                        }
-                    } catch(e) { console.error('Geocode error', e); }
-                },
+      <section class="panel-section">
+        <div class="panel-title">Система</div>
+        <button class="secondary" style="width:100%;margin-bottom:8px"
+                onclick="clearAllData()">
+          Очистить проект
+        </button>
+        <button class="danger" style="width:100%" onclick="logout()">
+          Выйти
+        </button>
+      </section>
 
-                async createOrder() {
-                    const pickupEl = document.getElementById('pickup');
-                    const dropoffEl = document.getElementById('dropoff');
-                    const pickup = pickupEl ? pickupEl.value : 'Шклов, центр';
-                    const dropoff = dropoffEl ? dropoffEl.value : 'Шклов, вокзал';
-                    
-                    const order = {
-                        passenger_id: this.user.id,
-                        service_type: this.currentService,
-                        status: 'pending',
-                        pickup_address: pickup,
-                        dropoff_address: dropoff,
-                        price: 5.00,
-                        original_price: 5.00,
-                        created_at: new Date().toISOString()
-                    };
-                    
-                    const { data, error } = await supabase.from('orders').insert(order).select();
-                    if (error) {
-                        alert('Ошибка создания заказа: ' + error.message);
-                        return;
-                    }
-                    
-                    this.activeOrder = data[0];
-                    this.monitorOrderPrice();
-                    this.navigate('portfolio');
-                },
+    </aside>
 
-                monitorOrderPrice() {
-                    if (this.orderTimer) clearTimeout(this.orderTimer);
-                    this.orderTimer = setTimeout(() => {
-                        if (this.activeOrder && this.activeOrder.status === 'pending') {
-                            const existing = document.getElementById('price-raise-banner');
-                            if (!existing) {
-                                const banner = document.createElement('div');
-                                banner.id = 'price-raise-banner';
-                                banner.className = 'fixed top-20 left-4 right-4 bg-[#7C3AED] text-white p-3 rounded-xl shadow-lg z-50 flex justify-between items-center';
-                                banner.innerHTML = `
-                                    <span class="text-sm font-bold">Машин рядом мало. Поднять цену +2 BYN?</span>
-                                    <div class="flex gap-2">
-                                        <button onclick="document.getElementById('price-raise-banner').remove()" class="px-3 py-1 bg-[#373049] rounded-lg text-xs">Нет</button>
-                                        <button onclick="app.raisePrice()" class="px-3 py-1 bg-[#FCE000] text-black rounded-lg text-xs font-bold">Да</button>
-                                    </div>
-                                `;
-                                document.body.appendChild(banner);
-                            }
-                        }
-                    }, 120000);
-                },
+    <section class="center">
+      <div class="canvas-info">
+        <span>Рабочее полотно:</span>
+        <b id="deviceLabel">Телефон</b>
+        <span>•</span>
+        <span id="currentPageLabel">Главная</span>
+      </div>
 
-                raisePrice() {
-                    if (this.activeOrder) {
-                        this.activeOrder.price += 2.00;
-                        supabase.from('orders').update({ price: this.activeOrder.price }).eq('id', this.activeOrder.id).catch(console.error);
-                        const banner = document.getElementById('price-raise-banner');
-                        if(banner) banner.remove();
-                        alert('Цена повышена до ' + this.activeOrder.price.toFixed(2) + ' BYN');
-                    }
-                },
+      <div id="canvas" class="canvas phone">
+        <div id="canvasInner" class="canvas-inner"></div>
+      </div>
+    </section>
 
-                renderPortfolio(container) {
-                    container.innerHTML = `
-                        <div id="map" class="w-full h-full bg-[#1A1128]"></div>
-                        ${this.activeOrder ? `
-                        <div class="absolute bottom-4 left-4 right-4 bg-[#1A1128] border border-[#373049] rounded-2xl p-4 z-10 shadow-2xl">
-                            <div class="flex justify-between items-start mb-3">
-                                <div>
-                                    <div class="text-xs text-[#A78BFA] mb-1">Текущий заказ</div>
-                                    <div class="font-bold text-sm">${this.activeOrder.pickup_address}</div>
-                                    <div class="text-xs text-[#A78BFA]">${this.activeOrder.dropoff_address}</div>
-                                </div>
-                                <div class="text-right">
-                                    <div class="text-xl font-bold text-[#FCE000]">${this.activeOrder.price.toFixed(2)} BYN</div>
-                                    <div class="text-xs text-[#A78BFA]" id="orderTimer">00:00</div>
-                                </div>
-                            </div>
-                            
-                            <div class="bg-[#0F0A1A] rounded-lg p-2 mb-3 h-24 overflow-y-auto text-xs space-y-2" id="chatBox">
-                                <div class="text-[#A78BFA] text-center">Чат с водителем/пассажиром</div>
-                            </div>
-                            <div class="flex gap-2 mb-3">
-                                <input type="text" id="chatInput" placeholder="Сообщение..." class="flex-1 bg-[#0F0A1A] border border-[#373049] rounded-lg px-3 py-2 text-sm focus:outline-none">
-                                <button onclick="app.sendChat()" class="bg-[#7C3AED] px-3 rounded-lg flex items-center justify-center">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                                </button>
-                            </div>
+    <aside class="inspector">
+      <section class="panel-section">
+        <div class="panel-title">Свойства элемента</div>
+        <div id="inspectorContent" class="empty">
+          Выбери элемент на рабочем полотне, чтобы изменить его свойства.
+        </div>
+      </section>
 
-                            <button onclick="app.completeOrder()" class="w-full bg-[#FCE000] text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-[#E5CB00] transition-colors">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg>
-                                Завершить
-                            </button>
-                        </div>
-                        ` : '<div class="absolute bottom-4 left-4 right-4 bg-[#1A1128] border border-[#373049] rounded-2xl p-4 z-10 text-center text-[#A78BFA] shadow-2xl">Нет активных заказов</div>'}
-                    `;
-                    
-                    setTimeout(() => this.initMap(), 150);
-                },
+      <section class="panel-section">
+        <div class="panel-title">Информация</div>
+        <div style="font-size:12px;color:#777;line-height:1.5">
+          Все изменения автоматически сохраняются в браузере.
+          Для публикации нажми «Предпросмотр».
+        </div>
+      </section>
+    </aside>
 
-                initMap() {
-                    const mapEl = document.getElementById('map');
-                    if (!mapEl) return;
-                    
-                    if (this.map) { 
-                        this.map.remove(); 
-                        this.map = null;
-                    }
-                    
-                    try {
-                        this.map = L.map('map', { zoomControl: false }).setView([54.2131, 30.2878], 13);
-                        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(this.map);
+  </main>
+</div>
 
-                        const driverIcon = L.divIcon({ className: 'driver-marker', iconSize: [24, 24], iconAnchor: [12, 12] });
-                        this.driverMarker = L.marker([54.2131, 30.2878], { icon: driverIcon }).addTo(this.map);
+<script>
+const STORAGE_KEY = "neonforge_project_v1";
+const USER_KEY = "neonforge_user_v1";
 
-                        if (this.activeOrder) {
-                            const iconA = L.divIcon({ className: 'marker-a', html: 'A', iconSize: [24, 24] });
-                            const iconB = L.divIcon({ className: 'marker-b', html: 'B', iconSize: [24, 24] });
-                            L.marker([54.2150, 30.2900], { icon: iconA }).addTo(this.map);
-                            L.marker([54.2100, 30.2850], { icon: iconB }).addTo(this.map);
-                        }
-                    } catch(e) {
-                        console.error('Map init error:', e);
-                    }
-                },
+let device = "phone";
+let selectedNodeId = null;
+let currentPageId = "home";
 
-                goHome() {
-                    if (this.map) this.map.setView([54.2131, 30.2878], 13);
-                },
-
-                completeOrder() {
-                    if (this.activeOrder) {
-                        this.activeOrder.status = 'completed';
-                        supabase.from('orders').update({ status: 'completed' }).eq('id', this.activeOrder.id).catch(console.error);
-                        
-                        const income = (this.activeOrder.price * 0.85);
-                        this.user.balance += income;
-                        localStorage.setItem('secretTaxiUser', JSON.stringify(this.user));
-                        
-                        const balEl = document.getElementById('headerBalance');
-                        if(balEl) balEl.textContent = this.user.balance.toFixed(2) + ' BYN';
-                        
-                        const completedOrder = {...this.activeOrder};
-                        this.activeOrder = null;
-                        
-                        this.navigate('home');
-                        
-                        setTimeout(() => {
-                            alert(`Заказ завершен.\nОплачено: ${completedOrder.price.toFixed(2)} BYN\nВаш доход: ${income.toFixed(2)} BYN`);
-                        }, 300);
-                    }
-                },
-
-                sendChat() {
-                    const input = document.getElementById('chatInput');
-                    if (!input || !input.value.trim()) return;
-                    const box = document.getElementById('chatBox');
-                    if(box) {
-                        box.innerHTML += `<div class="bg-[#7C3AED] text-white p-2 rounded-lg self-end max-w-[80%] ml-auto">${input.value.trim()}</div>`;
-                        input.value = '';
-                        box.scrollTop = box.scrollHeight;
-                    }
-                },
-
-                renderHistory(container) {
-                    container.innerHTML = `
-                        <div class="p-4 space-y-3">
-                            <h2 class="text-xl font-bold mb-4">История заказов</h2>
-                            <div class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 cursor-pointer active:scale-[0.98] transition-transform" onclick="app.openDrawer('order1')">
-                                <div class="flex justify-between mb-2">
-                                    <span class="text-[#FCE000] font-bold">5.00 BYN</span>
-                                    <span class="text-xs text-[#A78BFA]">Сегодня, 14:30</span>
-                                </div>
-                                <div class="text-sm mb-1">Шклов, ул. Ленина, 10</div>
-                                <div class="text-sm text-[#A78BFA]">Шклов, ул. Первомайская, 5</div>
-                                <div class="mt-3 pt-3 border-t border-[#373049] flex justify-between items-center">
-                                    <span class="text-xs bg-[#373049] px-2 py-1 rounded">Завершен</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                },
-
-                openDrawer(orderId) {
-                    const sheet = document.getElementById('bottomSheet');
-                    const content = document.getElementById('sheetContent');
-                    if(content) {
-                        content.innerHTML = `
-                            <h3 class="text-xl font-bold mb-4">Детали поездки</h3>
-                            <div class="space-y-4">
-                                <div class="flex justify-between">
-                                    <span class="text-[#A78BFA]">Стоимость</span>
-                                    <span class="font-bold text-[#FCE000]">5.00 BYN</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="text-[#A78BFA]">Расстояние</span>
-                                    <span>3.2 км</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="text-[#A78BFA]">Время в пути</span>
-                                    <span>8 мин</span>
-                                </div>
-                                <div class="pt-4 border-t border-[#373049]">
-                                    <div class="text-sm text-[#A78BFA] mb-2">Маршрут</div>
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div class="w-2 h-2 rounded-full bg-[#7C3AED]"></div>
-                                        <div class="text-sm">Шклов, ул. Ленина, 10</div>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-2 h-2 rounded-full bg-[#FCE000]"></div>
-                                        <div class="text-sm">Шклов, ул. Первомайская, 5</div>
-                                    </div>
-                                </div>
-                                <button onclick="app.closeDrawer()" class="w-full bg-[#373049] text-white py-3 rounded-xl mt-6 font-bold">Закрыть</button>
-                            </div>
-                        `;
-                    }
-                    sheet.classList.add('open');
-                },
-
-                startDrag(e) { this.dragStartY = e.touches[0].clientY; },
-                drag(e) {
-                    const delta = this.dragStartY - e.touches[0].clientY;
-                    if (delta > 50) {
-                        document.getElementById('bottomSheet').classList.add('full');
-                    }
-                },
-                endDrag() {},
-                closeDrawer() {
-                    document.getElementById('bottomSheet').classList.remove('open', 'full');
-                },
-
-                renderOwner(container) {
-                    container.innerHTML = `
-                        <div class="p-4">
-                            <h2 class="text-xl font-bold mb-4">Панель владельца</h2>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div onclick="alert('Модуль: Тарифы и маршруты')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                    <span class="text-sm font-bold">Тарифы</span>
-                                </div>
-                                <div onclick="alert('Модуль: Водители на карте')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                    <span class="text-sm font-bold">Водители</span>
-                                </div>
-                                <div onclick="alert('Модуль: Заявки и чеки')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                                    <span class="text-sm font-bold">Документы</span>
-                                </div>
-                                <div onclick="alert('Модуль: Реквизиты карты')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                                    <span class="text-sm font-bold">Реквизиты</span>
-                                </div>
-                                <div onclick="alert('Модуль: Гараж и топливо')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                                    <span class="text-sm font-bold">Гараж</span>
-                                </div>
-                                <div onclick="alert('Модуль: Промокоды')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-                                    <span class="text-sm font-bold">Промокоды</span>
-                                </div>
-                                <div onclick="alert('Модуль: Финансы и касса')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                    <span class="text-sm font-bold">Финансы</span>
-                                </div>
-                                <div onclick="alert('Модуль: Настройки сервиса')" class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 aspect-square flex flex-col items-center justify-center text-center gap-2 active:scale-95 transition-transform">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                    <span class="text-sm font-bold">Настройки</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                },
-
-                showProfile() {
-                    const container = document.getElementById('mainContent');
-                    container.innerHTML = `
-                        <div class="p-4 safe-bottom space-y-4">
-                            <div class="bg-gradient-to-br from-[#7C3AED] to-[#4C1D95] rounded-2xl p-6 text-center relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-32 h-32 bg-[#FCE000] opacity-10 rounded-full -mr-10 -mt-10"></div>
-                                <div class="w-20 h-20 bg-[#1A1128] rounded-full mx-auto mb-3 flex items-center justify-center border-2 border-[#FCE000]">
-                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FCE000" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                </div>
-                                <h2 class="text-xl font-bold">${this.user.name}</h2>
-                                <p class="text-[#A78BFA] text-sm">${this.user.phone}</p>
-                                <div class="mt-4 inline-block bg-[#FCE000] text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                                    ${this.user.role === 'passenger' ? 'Пассажир' : this.user.role === 'driver' ? 'Водитель' : 'Владелец'}
-                                </div>
-                            </div>
-
-                            <div class="bg-[#1A1128] border border-[#373049] rounded-xl p-4 space-y-4">
-                                <h3 class="font-bold mb-2">Документы и авто</h3>
-                                <button class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-4 py-3 text-sm text-left flex justify-between items-center active:bg-[#1A1128] transition-colors">
-                                    <span>Загрузить фото авто</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                </button>
-                                <button class="w-full bg-[#0F0A1A] border border-[#373049] rounded-lg px-4 py-3 text-sm text-left flex justify-between items-center active:bg-[#1A1128] transition-colors">
-                                    <span>Загрузить права</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                </button>
-                            </div>
-
-                            <div class="space-y-3">
-                                <button onclick="localStorage.removeItem('secretTaxiCache'); alert('История очищена');" class="w-full bg-[#1A1128] border border-[#373049] text-[#A78BFA] py-3 rounded-xl text-sm font-medium active:bg-[#251a38] transition-colors">
-                                    Очистить историю заказов
-                                </button>
-                                <button onclick="app.logout()" class="w-full bg-[#373049] text-white py-3 rounded-xl text-sm font-medium active:bg-[#4B5563] transition-colors">
-                                    Выйти из аккаунта
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }
-            };
-
-            document.addEventListener('DOMContentLoaded', () => {
-                app.init();
-            });
-
-        } catch (fatalError) {
-            console.error('CRITICAL INIT ERROR:', fatalError);
-            document.body.innerHTML = `<div class="error-banner">Критическая ошибка инициализации: ${fatalError.message}. Проверьте консоль.</div>`;
+let project = {
+  name: "Моё приложение",
+  theme: {
+    background: "#ffffff"
+  },
+  pages: [
+    {
+      id: "home",
+      name: "Главная",
+      nodes: [
+        {
+          id: "welcome",
+          type: "text",
+          text: "Добро пожаловать",
+          color: "#111111",
+          fontSize: 28,
+          align: "left"
+        },
+        {
+          id: "description",
+          type: "text",
+          text: "Создай своё приложение без программирования.",
+          color: "#555555",
+          fontSize: 16,
+          align: "left"
+        },
+        {
+          id: "start",
+          type: "button",
+          text: "Начать",
+          color: "#ffffff",
+          background: "#8b5cf6",
+          radius: 10,
+          target: "home"
         }
-    </script>
+      ]
+    }
+  ]
+};
+
+function $(id){
+  return document.getElementById(id);
+}
+
+function uid(prefix="node"){
+  return prefix + "_" + Math.random().toString(36).slice(2,10);
+}
+
+function enterBuilder(){
+  const name = $("username").value.trim();
+
+  if(!name){
+    alert("Введи имя");
+    return;
+  }
+
+  localStorage.setItem(USER_KEY,name);
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    try{ project = JSON.parse(saved); }catch(e){}
+  }
+
+  $("login").classList.add("hidden");
+  $("builder").classList.remove("hidden");
+  $("projectName").value = project.name || "Моё приложение";
+
+  render();
+}
+
+function logout(){
+  $("builder").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+function saveProject(){
+  project.name = $("projectName").value || "Моё приложение";
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(project));
+  $("saveStatus").textContent = "Сохранено";
+
+  setTimeout(()=>{
+    $("saveStatus").textContent = "Готово";
+  },1000);
+}
+
+function currentPage(){
+  return project.pages.find(p=>p.id === currentPageId) || project.pages[0];
+}
+
+function setDevice(value){
+  device = value;
+
+  ["phone","tablet","desktop"].forEach(x=>{
+    $("device-"+x).classList.toggle("active",x===value);
+  });
+
+  $("canvas").className = "canvas " + value;
+
+  const names = {
+    phone:"Телефон",
+    tablet:"Планшет",
+    desktop:"ПК"
+  };
+
+  $("deviceLabel").textContent = names[value];
+  renderCanvas();
+}
+
+function addPage(){
+  const name = prompt("Название страницы:");
+
+  if(!name) return;
+
+  const page = {
+    id:uid("page"),
+    name:name,
+    nodes:[]
+  };
+
+  project.pages.push(page);
+  currentPageId = page.id;
+  selectedNodeId = null;
+  saveProject();
+  render();
+}
+
+function selectPage(id){
+  currentPageId = id;
+  selectedNodeId = null;
+  render();
+}
+
+function deletePage(id,event){
+  event.stopPropagation();
+
+  if(project.pages.length === 1){
+    alert("Нельзя удалить последнюю страницу");
+    return;
+  }
+
+  if(!confirm("Удалить страницу?")) return;
+
+  project.pages = project.pages.filter(p=>p.id!==id);
+
+  if(currentPageId===id){
+    currentPageId = project.pages[0].id;
+  }
+
+  selectedNodeId = null;
+  saveProject();
+  render();
+}
+
+function renderPages(){
+  $("pageList").innerHTML = "";
+
+  project.pages.forEach(page=>{
+    const row = document.createElement("div");
+    row.className = "page-item " + (page.id===currentPageId ? "active":"");
+    row.onclick = ()=>selectPage(page.id);
+
+    row.innerHTML = `
+      <span>▤ ${escapeHtml(page.name)}</span>
+      <button class="page-delete" onclick="deletePage('${page.id}',event)">×</button>
+    `;
+
+    $("pageList").appendChild(row);
+  });
+
+  $("currentPageLabel").textContent = currentPage().name;
+}
+
+function addNode(type){
+  const defaults = {
+    text:{
+      type:"text",
+      text:"Новый текст",
+      color:"#111111",
+      fontSize:20,
+      align:"left"
+    },
+    button:{
+      type:"button",
+      text:"Новая кнопка",
+      color:"#ffffff",
+      background:"#8b5cf6",
+      radius:10,
+      target:currentPageId
+    },
+    card:{
+      type:"card",
+      title:"Заголовок карточки",
+      text:"Описание карточки",
+      color:"#111111",
+      background:"#f1f1f1",
+      radius:14
+    },
+    input:{
+      type:"input",
+      placeholder:"Введите текст...",
+      color:"#555555",
+      background:"#fafafa"
+    },
+    divider:{
+      type:"divider",
+      color:"#dddddd"
+    },
+    spacer:{
+      type:"spacer",
+      height:40
+    }
+  };
+
+  const node = {
+    id:uid(),
+    ...defaults[type]
+  };
+
+  currentPage().nodes.push(node);
+  selectedNodeId = node.id;
+  saveProject();
+  render();
+}
+
+function findSelected(){
+  return currentPage().nodes.find(n=>n.id===selectedNodeId);
+}
+
+function deleteSelected(){
+  if(!selectedNodeId) return;
+
+  currentPage().nodes =
+    currentPage().nodes.filter(n=>n.id!==selectedNodeId);
+
+  selectedNodeId = null;
+  saveProject();
+  render();
+}
+
+function duplicateSelected(){
+  const node = findSelected();
+  if(!node) return;
+
+  const copy = JSON.parse(JSON.stringify(node));
+  copy.id = uid();
+  currentPage().nodes.push(copy);
+  selectedNodeId = copy.id;
+  saveProject();
+  render();
+}
+
+function selectNode(id){
+  selectedNodeId = id;
+  renderCanvas();
+  renderInspector();
+}
+
+function render(){
+  renderPages();
+  renderCanvas();
+  renderInspector();
+  updateBackgroundInputs();
+}
+
+function renderCanvas(){
+  const page = currentPage();
+  const inner = $("canvasInner");
+
+  inner.style.background = page.background || project.theme.background || "#ffffff";
+  inner.innerHTML = "";
+
+  page.nodes.forEach(node=>{
+    const wrapper = document.createElement("div");
+    wrapper.className =
+      "preview-node " + (node.id===selectedNodeId ? "selected":"");
+
+    wrapper.onclick = e=>{
+      e.stopPropagation();
+      selectNode(node.id);
+    };
+
+    const tag = document.createElement("div");
+    tag.className = "node-tag";
+    tag.textContent = node.type;
+    wrapper.appendChild(tag);
+
+    if(node.type==="text"){
+      const el = document.createElement("div");
+      el.className = "node-text";
+      el.textContent = node.text || "Текст";
+      el.style.color = node.color || "#111";
+      el.style.fontSize = (node.fontSize || 20) + "px";
+      el.style.textAlign = node.align || "left";
+      wrapper.appendChild(el);
+    }
+
+    if(node.type==="button"){
+      const el = document.createElement("button");
+      el.className = "node-button";
+      el.textContent = node.text || "Кнопка";
+      el.style.color = node.color || "#fff";
+      el.style.background = node.background || "#8b5cf6";
+      el.style.borderRadius = (node.radius || 10) + "px";
+
+      el.onclick = e=>{
+        e.stopPropagation();
+
+        if(node.target && node.target!==currentPageId){
+          currentPageId = node.target;
+          selectedNodeId = null;
+          render();
+        }
+      };
+
+      wrapper.appendChild(el);
+    }
+
+    if(node.type==="card"){
+      const el = document.createElement("div");
+      el.className = "node-card";
+      el.style.color = node.color || "#111";
+      el.style.background = node.background || "#f1f1f1";
+      el.style.borderRadius = (node.radius || 14) + "px";
+      el.innerHTML =
+        `<strong>${escapeHtml(node.title || "Заголовок")}</strong>
+         <br><span>${escapeHtml(node.text || "Описание")}</span>`;
+      wrapper.appendChild(el);
+    }
+
+    if(node.type==="input"){
+      const el = document.createElement("div");
+      el.className = "node-input";
+      el.style.color = node.color || "#555";
+      el.style.background = node.background || "#fafafa";
+      el.textContent = node.placeholder || "Введите текст...";
+      wrapper.appendChild(el);
+    }
+
+    if(node.type==="divider"){
+      const el = document.createElement("div");
+      el.className = "node-divider";
+      el.style.background = node.color || "#ddd";
+      wrapper.appendChild(el);
+    }
+
+    if(node.type==="spacer"){
+      wrapper.style.height = (node.height || 40) + "px";
+      wrapper.style.marginBottom = "0";
+      wrapper.style.pointerEvents = "none";
+      wrapper.style.border = "1px dashed #bbb";
+      wrapper.style.opacity = ".5";
+    }
+
+    inner.appendChild(wrapper);
+  });
+
+  inner.onclick = ()=>{
+    selectedNodeId = null;
+    render();
+  };
+}
+
+function field(label,html){
+  return `<div class="form-row"><label>${label}</label>${html}</div>`;
+}
+
+function renderInspector(){
+  const box = $("inspectorContent");
+  const node = findSelected();
+
+  if(!node){
+    box.className = "empty";
+    box.innerHTML =
+      "Выбери элемент на рабочем полотне, чтобы изменить его свойства.";
+    return;
+  }
+
+  box.className = "";
+  let html = "";
+
+  if(node.type==="text"){
+    html += field("Текст",
+      `<textarea id="propText" rows="3">${escapeHtml(node.text||"")}</textarea>`);
+
+    html += field("Размер текста",
+      `<input id="propFontSize" type="number" value="${node.fontSize||20}">`);
+
+    html += field("Цвет",
+      colorInput("propColor",node.color||"#111111"));
+  }
+
+  if(node.type==="button"){
+    html += field("Название кнопки",
+      `<input id="propText" value="${escapeHtml(node.text||"")}">`);
+
+    html += field("Действие",
+      `<select id="propTarget">
+        ${project.pages.map(p =>
+          `<option value="${p.id}" ${p.id===node.target?"selected":""}>
+            Перейти: ${escapeHtml(p.name)}
+          </option>`
+        ).join("")}
+      </select>`);
+
+    html += field("Цвет текста",
+      colorInput("propColor",node.color||"#ffffff"));
+
+    html += field("Цвет кнопки",
+      colorInput("propBackground",node.background||"#8b5cf6"));
+
+    html += field("Скругление",
+      `<input id="propRadius" type="number" value="${node.radius||10}">`);
+  }
+
+  if(node.type==="card"){
+    html += field("Заголовок",
+      `<input id="propTitle" value="${escapeHtml(node.title||"")}">`);
+
+    html += field("Описание",
+      `<textarea id="propText" rows="3">${escapeHtml(node.text||"")}</textarea>`);
+
+    html += field("Цвет текста",
+      colorInput("propColor",node.color||"#111111"));
+
+    html += field("Фон карточки",
+      colorInput("propBackground",node.background||"#f1f1f1"));
+
+    html += field("Скругление",
+      `<input id="propRadius" type="number" value="${node.radius||14}">`);
+  }
+
+  if(node.type==="input"){
+    html += field("Подсказка",
+      `<input id="propPlaceholder" value="${escapeHtml(node.placeholder||"")}">`);
+
+    html += field("Цвет текста",
+      colorInput("propColor",node.color||"#555555"));
+
+    html += field("Фон",
+      colorInput("propBackground",node.background||"#fafafa"));
+  }
+
+  if(node.type==="divider"){
+    html += field("Цвет линии",
+      colorInput("propColor",node.color||"#dddddd"));
+  }
+
+  if(node.type==="spacer"){
+    html += field("Высота",
+      `<input id="propHeight" type="number" value="${node.height||40}">`);
+  }
+
+  html += `
+    <button class="primary" style="width:100%;margin-top:5px"
+      onclick="applyProperties()">Применить изменения</button>
+
+    <button class="secondary" style="width:100%;margin-top:8px"
+      onclick="duplicateSelected()">Дублировать элемент</button>
+
+    <button class="danger" style="width:100%;margin-top:8px"
+      onclick="deleteSelected()">Удалить элемент</button>
+  `;
+
+  box.innerHTML = html;
+}
+
+function colorInput(id,value){
+  return `
+    <div class="color-row">
+      <input id="${id}" type="color" value="${value}">
+      <input id="${id}Text" value="${value}">
+    </div>
+  `;
+}
+
+function getValue(id,fallback=""){
+  const el = $(id);
+  return el ? el.value : fallback;
+}
+
+function applyProperties(){
+  const node = findSelected();
+  if(!node) return;
+
+  if(node.type==="text"){
+    node.text = getValue("propText",node.text);
+    node.fontSize = Number(getValue("propFontSize",node.fontSize));
+    node.color = getValue("propColor",node.color);
+  }
+
+  if(node.type==="button"){
+    node.text = getValue("propText",node.text);
+    node.target = getValue("propTarget",node.target);
+    node.color = getValue("propColor",node.color);
+    node.background = getValue("propBackground",node.background);
+    node.radius = Number(getValue("propRadius",node.radius));
+  }
+
+  if(node.type==="card"){
+    node.title = getValue("propTitle",node.title);
+    node.text = getValue("propText",node.text);
+    node.color = getValue("propColor",node.color);
+    node.background = getValue("propBackground",node.background);
+    node.radius = Number(getValue("propRadius",node.radius));
+  }
+
+  if(node.type==="input"){
+    node.placeholder = getValue("propPlaceholder",node.placeholder);
+    node.color = getValue("propColor",node.color);
+    node.background = getValue("propBackground",node.background);
+  }
+
+  if(node.type==="divider"){
+    node.color = getValue("propColor",node.color);
+  }
+
+  if(node.type==="spacer"){
+    node.height = Number(getValue("propHeight",node.height));
+  }
+
+  saveProject();
+  render();
+}
+
+function changeBackground(value){
+  if(!/^#[0-9a-f]{6}$/i.test(value)) return;
+
+  currentPage().background = value;
+  project.theme.background = value;
+
+  $("bgColor").value = value;
+  $("bgColorText").value = value;
+
+  saveProject();
+  renderCanvas();
+}
+
+function resetBackground(){
+  changeBackground("#ffffff");
+}
+
+function updateBackgroundInputs(){
+  const bg = currentPage().background || "#ffffff";
+  $("bgColor").value = bg;
+  $("bgColorText").value = bg;
+}
+
+function generateStarter(){
+  if(!confirm("Создать стартовый интерфейс на текущей странице?")) return;
+
+  const page = currentPage();
+
+  page.nodes = [
+    {
+      id:uid(),
+      type:"text",
+      text:"Neon App",
+      color:"#111111",
+      fontSize:34,
+      align:"center"
+    },
+    {
+      id:uid(),
+      type:"text",
+      text:"Современное приложение, созданное визуально.",
+      color:"#555555",
+      fontSize:16,
+      align:"center"
+    },
+    {
+      id:uid(),
+      type:"spacer",
+      height:18
+    },
+    {
+      id:uid(),
+      type:"card",
+      title:"Быстрый старт",
+      text:"Добавляй страницы, кнопки, карточки и настраивай дизайн.",
+      color:"#111111",
+      background:"#eeeeee",
+      radius:16
+    },
+    {
+      id:uid(),
+      type:"button",
+      text:"Продолжить",
+      color:"#ffffff",
+      background:"#8b5cf6",
+      radius:12,
+      target:currentPageId
+    }
+  ];
+
+  selectedNodeId = null;
+  saveProject();
+  render();
+}
+
+function openPublished(){
+  const data = JSON.stringify(project);
+
+  const html = `
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(project.name)}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;font-family:Arial,sans-serif;color:#111}
+.app{width:min(100%,760px);min-height:100vh;margin:auto;padding:25px;background:#fff}
+.item{margin-bottom:14px}
+.text{padding:6px}
+button{border:0;cursor:pointer}
+.card{padding:20px;border-radius:15px}
+.input{padding:13px;border:1px solid #ddd;border-radius:9px}
+.divider{height:2px}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<script>
+const project=${data};
+let pageId=project.pages[0].id;
+
+function esc(s){
+ return String(s||"").replace(/[&<>"']/g,m=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#039;"
+ }[m]));
+}
+
+function render(){
+ const page=project.pages.find(p=>p.id===pageId)||project.pages[0];
+ const app=document.getElementById("app");
+ app.style.background=page.background||"#fff";
+ app.innerHTML="";
+
+ page.nodes.forEach(n=>{
+   const wrap=document.createElement("div");
+   wrap.className="item";
+
+   if(n.type==="text"){
+     wrap.className+=" text";
+     wrap.textContent=n.text||"";
+     wrap.style.color=n.color||"#111";
+     wrap.style.fontSize=(n.fontSize||20)+"px";
+     wrap.style.textAlign=n.align||"left";
+   }
+
+   if(n.type==="button"){
+     const b=document.createElement("button");
+     b.textContent=n.text||"Кнопка";
+     b.style.padding="13px 20px";
+     b.style.color=n.color||"#fff";
+     b.style.background=n.background||"#8b5cf6";
+     b.style.borderRadius=(n.radius||10)+"px";
+     b.onclick=()=>{
+       if(n.target){
+         pageId=n.target;
+         render();
+       }
+     };
+     wrap.appendChild(b);
+   }
+
+   if(n.type==="card"){
+     wrap.className+=" card";
+     wrap.style.color=n.color||"#111";
+     wrap.style.background=n.background||"#eee";
+     wrap.style.borderRadius=(n.radius||14)+"px";
+     wrap.innerHTML="<b>"+esc(n.title)+"</b><br>"+esc(n.text);
+   }
+
+   if(n.type==="input"){
+     wrap.className+=" input";
+     wrap.textContent=n.placeholder||"Введите текст...";
+     wrap.style.color=n.color||"#555";
+     wrap.style.background=n.background||"#fafafa";
+   }
+
+   if(n.type==="divider"){
+     wrap.className+=" divider";
+     wrap.style.background=n.color||"#ddd";
+   }
+
+   if(n.type==="spacer"){
+     wrap.style.height=(n.height||40)+"px";
+   }
+
+   app.appendChild(wrap);
+ });
+}
+
+render();
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html],{type:"text/html"});
+  const url = URL.createObjectURL(blob);
+  window.open(url,"_blank");
+}
+
+function exportProject(){
+  const json = JSON.stringify(project,null,2);
+  const blob = new Blob([json],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (project.name||"project")+".json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData(){
+  if(!confirm("Полностью очистить проект?")) return;
+
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function escapeHtml(str){
+  return String(str||"").replace(/[&<>"']/g,m=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[m]));
+}
+
+$("bgColorText").addEventListener("change",e=>{
+  changeBackground(e.target.value);
+});
+
+$("username").addEventListener("keydown",e=>{
+  if(e.key==="Enter") enterBuilder();
+});
+
+window.addEventListener("load",()=>{
+  const user = localStorage.getItem(USER_KEY);
+
+  if(user){
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if(saved){
+      try{ project=JSON.parse(saved); }catch(e){}
+    }
+
+    $("login").classList.add("hidden");
+    $("builder").classList.remove("hidden");
+    $("projectName").value=project.name||"Моё приложение";
+    render();
+  }
+});
+</script>
+
 </body>
 </html>
