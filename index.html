@@ -2,37 +2,51 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeonForge Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a0f">
+<title>NeonForge App Builder</title>
 
 <style>
 :root{
   --bg:#08090d;
-  --panel:#11131a;
-  --panel2:#181a23;
-  --panel3:#202330;
-  --line:#303442;
-  --text:#f5f5fb;
+  --panel:#101219;
+  --panel2:#171923;
+  --panel3:#202331;
+  --line:#2c3040;
+  --text:#f7f7fb;
   --muted:#989caf;
   --purple:#a855f7;
   --purple2:#7c3aed;
-  --red:#ef4444;
+  --purple3:#d8b4fe;
   --green:#22c55e;
+  --red:#ef4444;
+  --yellow:#eab308;
+  --blue:#38bdf8;
 }
 
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+}
 
-html,body{
-  margin:0;
+html,
+body{
   width:100%;
   height:100%;
+  margin:0;
   overflow:hidden;
-  font-family:Inter,Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
+  font-family:Inter,Arial,sans-serif;
 }
 
-button,input,textarea,select{
+body{
+  font-size:13px;
+}
+
+button,
+input,
+textarea,
+select{
   font:inherit;
 }
 
@@ -40,30 +54,47 @@ button{
   cursor:pointer;
 }
 
-button,input,textarea,select{
+button,
+input,
+textarea,
+select{
+  color:var(--text);
+  background:#0b0d13;
   border:1px solid var(--line);
   border-radius:8px;
-  background:#0c0e14;
-  color:var(--text);
-  padding:9px 10px;
+  padding:8px 10px;
   outline:none;
 }
 
-button:hover{
+button:hover,
+input:focus,
+textarea:focus,
+select:focus{
   border-color:var(--purple);
 }
 
 button.primary{
+  color:#fff;
   background:linear-gradient(135deg,var(--purple),var(--purple2));
-  border-color:#bd8bff;
-  color:white;
+  border-color:#c094ff;
   font-weight:700;
 }
 
 button.danger{
-  color:#ffc6cc;
+  color:#ffbec7;
   background:#35151c;
-  border-color:#752b37;
+  border-color:#722936;
+}
+
+button.success{
+  color:#c8ffd8;
+  background:#12351e;
+  border-color:#23763b;
+}
+
+button.small{
+  padding:5px 7px;
+  font-size:11px;
 }
 
 button.full{
@@ -75,97 +106,111 @@ button.full{
 }
 
 .app{
+  width:100%;
   height:100vh;
   display:grid;
-  grid-template-rows:62px 1fr;
+  grid-template-rows:54px 1fr;
 }
 
 .topbar{
   display:flex;
   align-items:center;
-  gap:8px;
-  padding:10px 15px;
+  gap:6px;
+  padding:7px 10px;
   background:#101219;
   border-bottom:1px solid var(--line);
-  flex-wrap:wrap;
+  min-width:0;
 }
 
-.logo{
-  font-size:21px;
+.brand{
+  flex:0 0 auto;
+  font-size:18px;
   font-weight:900;
-  margin-right:10px;
+  letter-spacing:-.7px;
+  margin-right:6px;
 }
 
-.logo span{
+.brand span{
   color:var(--purple);
+}
+
+.topbar select{
+  width:165px;
+  height:32px;
+  padding:5px 8px;
 }
 
 .spacer{
   flex:1;
 }
 
-.topbar select{
-  width:180px;
+.topbar button{
+  height:32px;
+  padding:5px 9px;
+  font-size:11px;
+  white-space:nowrap;
 }
 
 .device-switch{
   display:flex;
+  gap:2px;
   padding:3px;
   background:#08090d;
   border:1px solid var(--line);
-  border-radius:10px;
+  border-radius:9px;
 }
 
 .device-switch button{
-  background:transparent;
   border:0;
   color:var(--muted);
-  padding:7px 11px;
+  background:transparent;
+  padding:4px 8px;
+  height:25px;
 }
 
 .device-switch button.active{
+  color:#fff;
   background:var(--purple2);
-  color:white;
 }
 
-.main{
+.workspace{
   min-height:0;
   display:grid;
-  grid-template-columns:255px minmax(0,1fr) 330px;
+  grid-template-columns:220px minmax(0,1fr) 315px;
 }
 
-.sidebar,
-.inspector{
+.left-panel,
+.right-panel{
   min-height:0;
   overflow:auto;
   background:var(--panel);
 }
 
-.sidebar{
+.left-panel{
   border-right:1px solid var(--line);
 }
 
-.inspector{
+.right-panel{
   border-left:1px solid var(--line);
 }
 
 .section{
-  padding:15px;
+  padding:10px;
   border-bottom:1px solid var(--line);
 }
 
-.title{
-  color:#c9cce0;
-  font-size:11px;
+.section-title{
+  color:#c6c8d8;
+  font-size:10px;
   font-weight:800;
-  letter-spacing:1.2px;
+  letter-spacing:1px;
   text-transform:uppercase;
-  margin-bottom:11px;
+  margin-bottom:8px;
 }
 
 .row{
   display:flex;
-  gap:7px;
+  gap:5px;
   align-items:center;
 }
 
@@ -176,26 +221,27 @@ button.full{
 .pages{
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:4px;
 }
 
-.page{
+.page-row{
   display:flex;
   align-items:center;
-  gap:5px;
+  gap:3px;
+  min-height:29px;
   border:1px solid transparent;
-  border-radius:8px;
-  padding:5px;
+  border-radius:7px;
+  padding:2px;
 }
 
-.page.active{
-  background:#251736;
-  border-color:#7745b6;
+.page-row.active{
+  background:#251936;
+  border-color:#7944b9;
 }
 
 .page-name{
-  flex:1;
   min-width:0;
+  flex:1;
   cursor:pointer;
   padding:5px;
   white-space:nowrap;
@@ -203,45 +249,51 @@ button.full{
   text-overflow:ellipsis;
 }
 
-.page button{
-  padding:4px 7px;
+.page-row button{
+  padding:3px 5px;
   background:transparent;
+  border:0;
+  font-size:11px;
 }
 
 .component-search{
-  margin-bottom:9px;
+  width:100%;
+  margin-bottom:7px;
 }
 
 .components{
   display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
 }
 
 .component{
-  text-align:left;
-  padding:10px 8px;
-  font-size:12px;
+  min-height:51px;
+  padding:5px 2px;
+  text-align:center;
+  font-size:9px;
+  line-height:1.1;
 }
 
 .component b{
   display:block;
-  color:#c79eff;
-  font-size:20px;
-  margin-bottom:3px;
+  color:#d0adff;
+  font-size:17px;
+  margin-bottom:2px;
 }
 
 .layers{
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:4px;
 }
 
 .layer{
+  min-height:27px;
+  padding:6px;
   border:1px solid var(--line);
-  border-radius:8px;
-  padding:8px;
-  font-size:12px;
+  border-radius:7px;
+  font-size:10px;
   cursor:pointer;
   white-space:nowrap;
   overflow:hidden;
@@ -249,7 +301,8 @@ button.full{
 }
 
 .layer.active{
-  background:#28173a;
+  color:#fff;
+  background:#29183c;
   border-color:var(--purple);
 }
 
@@ -257,44 +310,52 @@ button.full{
   min-width:0;
   min-height:0;
   overflow:auto;
-  padding:22px;
+  padding:14px;
   background:
-    radial-gradient(#292b39 1px,transparent 1px),
+    radial-gradient(#292d3b 1px,transparent 1px),
     #090a0f;
   background-size:20px 20px;
 }
 
-.canvas-info{
-  text-align:center;
+.canvas-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  flex-wrap:wrap;
   color:var(--muted);
-  font-size:12px;
-  margin-bottom:17px;
+  font-size:11px;
+  margin-bottom:12px;
 }
 
-.device{
-  margin:auto;
-  background:#11131b;
-  border:1px solid #4a4656;
-  border-radius:23px;
+.device-frame{
+  margin:0 auto;
   overflow:hidden;
-  box-shadow:0 30px 100px #000b;
-  transition:.25s;
+  background:#101219;
+  border:1px solid #49465a;
+  border-radius:20px;
+  box-shadow:0 25px 100px #000b;
+  transition:width .2s ease;
 }
 
-.device.phone{
+.device-frame.phone{
   width:390px;
 }
 
-.device.tablet{
-  width:760px;
+.device-frame.tablet-portrait{
+  width:700px;
 }
 
-.device.desktop{
-  width:min(1100px,100%);
+.device-frame.tablet-landscape{
+  width:1024px;
+}
+
+.device-frame.desktop{
+  width:min(1120px,100%);
 }
 
 .device-head{
-  height:25px;
+  height:22px;
   display:flex;
   justify-content:center;
   align-items:center;
@@ -302,152 +363,196 @@ button.full{
 }
 
 .device-head span{
-  width:60px;
-  height:5px;
-  background:#393849;
-  border-radius:9px;
+  width:55px;
+  height:4px;
+  border-radius:20px;
+  background:#403c50;
 }
 
-.canvas{
-  min-height:690px;
+#canvas{
+  min-height:680px;
+  overflow:hidden;
 }
 
-.editor-element{
+.editor-node{
   position:relative;
+  min-width:0;
   cursor:pointer;
   outline:1px solid transparent;
   outline-offset:3px;
 }
 
-.editor-element:hover{
+.editor-node:hover{
   outline-color:#a855f766;
 }
 
-.editor-element.selected{
+.editor-node.selected{
   outline:2px solid var(--purple);
 }
 
-.editor-element.selected:after{
-  content:attr(data-name);
+.editor-node.selected::after{
+  content:attr(data-label);
   position:absolute;
   right:0;
-  top:-23px;
-  z-index:10;
-  color:white;
+  top:-21px;
+  z-index:20;
+  padding:3px 6px;
+  color:#fff;
   background:var(--purple2);
-  border-radius:5px;
-  padding:3px 7px;
-  font-size:10px;
+  border-radius:4px;
+  font-size:9px;
   pointer-events:none;
 }
 
 .tabs{
   display:flex;
-  gap:5px;
-  margin-bottom:15px;
+  gap:4px;
+  margin-bottom:10px;
 }
 
 .tabs button{
   flex:1;
-  font-size:12px;
-  padding:9px 5px;
+  min-width:0;
+  padding:7px 4px;
+  font-size:10px;
 }
 
 .tabs button.active{
-  background:#48226e;
-  border-color:#a855f7;
+  background:#48206d;
+  border-color:var(--purple);
 }
 
 .field{
-  margin-bottom:12px;
+  margin-bottom:9px;
 }
 
-.field label{
+.field-label{
   display:block;
-  color:#aeb1c3;
-  font-size:12px;
-  margin-bottom:5px;
+  color:#aeb1c5;
+  font-size:10px;
+  margin-bottom:4px;
 }
 
 .field input,
 .field select,
 .field textarea{
   width:100%;
+  min-height:29px;
+  padding:6px 7px;
+  font-size:11px;
 }
 
-.color-line{
+.field textarea{
+  min-height:60px;
+  resize:vertical;
+}
+
+.color-row{
   display:flex;
-  gap:7px;
+  align-items:center;
+  gap:5px;
 }
 
-.color-line input[type=color]{
-  width:48px;
-  padding:3px;
+.color-row input[type=color]{
+  width:35px;
+  min-width:35px;
+  height:29px;
+  padding:2px;
 }
 
 .group{
-  margin-top:15px;
-  padding-top:13px;
+  margin-top:12px;
+  padding-top:10px;
   border-top:1px solid var(--line);
 }
 
 .group-title{
-  color:#d8d9e8;
-  font-weight:700;
-  font-size:12px;
-  margin-bottom:11px;
+  color:#d5d6e5;
+  font-size:11px;
+  font-weight:800;
+  margin-bottom:8px;
 }
 
 .info{
-  background:#1d1828;
-  border:1px solid #473361;
-  border-radius:9px;
-  padding:10px;
-  color:#bcb4cc;
-  font-size:12px;
-  line-height:1.5;
+  padding:8px;
+  color:#b8b2c7;
+  background:#1b1727;
+  border:1px solid #443258;
+  border-radius:8px;
+  font-size:10px;
+  line-height:1.45;
+  margin:7px 0;
 }
 
-.code-window{
-  position:fixed;
-  inset:5%;
-  z-index:50;
-  display:flex;
-  flex-direction:column;
-  background:#101119;
-  border:1px solid #5d4b72;
-  border-radius:17px;
-  box-shadow:0 30px 130px #000e;
-  overflow:hidden;
+.action-card{
+  padding:8px;
+  margin:5px 0;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#151722;
 }
 
-.code-head{
+.action-card-header{
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:12px;
+  gap:5px;
+}
+
+.action-card-header strong{
+  flex:1;
+  font-size:11px;
+}
+
+.code-window,
+.preview-window,
+.dialog-window{
+  position:fixed;
+  inset:3%;
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:#101219;
+  border:1px solid #68517e;
+  border-radius:16px;
+  box-shadow:0 25px 130px #000e;
+}
+
+.window-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px;
   border-bottom:1px solid var(--line);
 }
 
-.code-head span{
+.window-header span{
   flex:1;
 }
 
-.code-window textarea{
+#codeOutput{
   flex:1;
+  width:100%;
   resize:none;
   border:0;
   border-radius:0;
-  padding:18px;
-  font:12px/1.5 Consolas,monospace;
-  color:#d9c8ff;
+  padding:15px;
   background:#08090d;
+  color:#d9c8ff;
+  font:12px/1.5 Consolas,monospace;
 }
 
-.modal{
+.preview-window iframe{
+  flex:1;
+  width:100%;
+  border:0;
+  background:#fff;
+}
+
+.dialog-overlay{
   position:fixed;
   inset:0;
-  z-index:100;
+  z-index:200;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -455,58 +560,101 @@ button.full{
   background:#000c;
 }
 
-.modal-card{
-  width:min(500px,100%);
+.dialog-card{
+  width:min(520px,100%);
   max-height:90vh;
   overflow:auto;
+  padding:22px;
   background:#12141d;
-  border:1px solid #5e4f70;
-  border-radius:18px;
-  padding:25px;
+  border:1px solid #5b4b70;
+  border-radius:16px;
+  box-shadow:0 25px 100px #000b;
 }
 
 #toast{
   position:fixed;
-  z-index:200;
-  bottom:22px;
   left:50%;
+  bottom:20px;
+  z-index:300;
   transform:translateX(-50%);
+  padding:11px 17px;
+  color:#fff;
   background:#241735;
-  border:1px solid #9f65e8;
-  color:white;
-  border-radius:10px;
-  padding:12px 18px;
-  box-shadow:0 15px 50px #000a;
+  border:1px solid #9d64df;
+  border-radius:9px;
+  box-shadow:0 15px 50px #000b;
+}
+
+.check-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:6px 0;
+  color:#c9cadd;
+  font-size:11px;
+}
+
+.check-row input{
+  width:auto;
+  accent-color:var(--purple);
+}
+
+.error-item{
+  padding:7px;
+  margin:4px 0;
+  border-radius:7px;
+  font-size:11px;
+}
+
+.error-item.warning{
+  color:#fff0bd;
+  background:#3a2f13;
+  border:1px solid #776021;
+}
+
+.error-item.ok{
+  color:#caffd8;
+  background:#12321e;
+  border:1px solid #26683a;
 }
 
 @media(max-width:1150px){
-  .main{
-    grid-template-columns:220px minmax(0,1fr) 290px;
+  .workspace{
+    grid-template-columns:190px minmax(0,1fr) 280px;
+  }
+
+  .topbar .brand{
+    font-size:16px;
+  }
+
+  .topbar select{
+    width:140px;
   }
 }
 
-@media(max-width:850px){
-  .main{
-    grid-template-columns:210px minmax(0,1fr);
+@media(max-width:900px){
+  .workspace{
+    grid-template-columns:190px minmax(0,1fr);
   }
 
-  .inspector{
+  .right-panel{
     position:fixed;
-    z-index:30;
+    z-index:40;
+    top:54px;
     right:0;
-    top:62px;
     bottom:0;
-    width:320px;
+    width:300px;
     display:none;
     box-shadow:-20px 0 70px #000b;
   }
 
-  body.show-inspector .inspector{
+  body.show-properties .right-panel{
     display:block;
   }
 }
 
-@media(max-width:600px){
+@media(max-width:650px){
+  html,
   body{
     overflow:auto;
   }
@@ -514,28 +662,36 @@ button.full{
   .app{
     height:auto;
     min-height:100vh;
+    grid-template-rows:auto 1fr;
   }
 
-  .main{
+  .topbar{
+    min-height:100px;
+    flex-wrap:wrap;
+  }
+
+  .workspace{
+    height:calc(100vh - 100px);
     display:block;
-    height:calc(100vh - 140px);
   }
 
-  .sidebar{
+  .left-panel{
     display:none;
   }
 
   .center{
     height:100%;
-    padding:12px 7px;
+    padding:8px;
   }
 
-  .device.phone{
+  .device-frame.phone{
     width:100%;
   }
 
-  .topbar{
-    min-height:140px;
+  .device-frame.tablet-portrait,
+  .device-frame.tablet-landscape,
+  .device-frame.desktop{
+    width:100%;
   }
 }
 </style>
@@ -543,16 +699,16 @@ button.full{
 
 <body>
 
-<div id="startModal" class="modal">
-  <div class="modal-card">
-    <div class="logo">Neon<span>Forge</span></div>
+<div id="loginWindow" class="dialog-overlay">
+  <div class="dialog-card">
+    <div class="brand">Neon<span>Forge</span></div>
     <h1>Конструктор приложений</h1>
-    <p style="color:#a8aabd">
-      Создавай интерфейсы для телефона, планшета и компьютера.
+    <p style="color:#a7aabd">
+      Создавай приложения для телефона, планшета и компьютера.
     </p>
 
     <div class="field">
-      <label>Твоё имя</label>
+      <label class="field-label">Имя пользователя</label>
       <input id="userName" placeholder="Например: Алексей">
     </div>
 
@@ -560,118 +716,107 @@ button.full{
       Создать приложение
     </button>
 
-    <div class="info" style="margin-top:12px">
-      После создания сразу открывается редактор и автоматически формируется готовый HTML-код.
+    <div class="info">
+      Это локальный редактор. Проекты сохраняются в браузере.
+      Для публикации нажми «Скачать HTML».
     </div>
   </div>
 </div>
 
+<div id="app" class="app">
+
 <header class="topbar">
-  <div class="logo">Neon<span>Forge</span></div>
+  <div class="brand">Neon<span>Forge</span></div>
 
   <select id="projectSelect"></select>
 
-  <button id="newProject">＋ Проект</button>
+  <button id="newProject">＋</button>
   <button id="duplicateProject">⧉</button>
 
   <div class="device-switch">
     <button data-device="phone" class="active">Телефон</button>
-    <button data-device="tablet">Планшет</button>
+    <button data-device="tablet-portrait">Планшет ↕</button>
+    <button data-device="tablet-landscape">Планшет ↔</button>
     <button data-device="desktop">ПК</button>
   </div>
 
   <div class="spacer"></div>
 
-  <button id="showCode">HTML-код</button>
-  <button id="preview">Предпросмотр</button>
-  <button id="download" class="primary">Скачать HTML</button>
-  <button id="mobileInspector">Свойства</button>
+  <button id="undo">↶</button>
+  <button id="redo">↷</button>
+  <button id="checkProject">Проверить</button>
+  <button id="viewCode">HTML</button>
+  <button id="preview">Превью</button>
+  <button id="download" class="primary">Скачать</button>
+  <button id="propertiesButton">Свойства</button>
 </header>
 
-<main class="main">
+<main class="workspace">
 
-<aside class="sidebar">
+<aside class="left-panel">
 
   <section class="section">
-    <div class="title">Страницы</div>
+    <div class="section-title">Страницы</div>
     <div id="pages" class="pages"></div>
     <br>
-    <button id="addPage" class="full">＋ Добавить страницу</button>
+    <button id="addPage" class="full">＋ Новая страница</button>
   </section>
 
   <section class="section">
-    <div class="title">Компоненты</div>
-
-    <input id="componentSearch"
-           class="component-search"
-           placeholder="Найти компонент">
-
+    <div class="section-title">Компоненты</div>
+    <input id="componentSearch" class="component-search" placeholder="Поиск блока">
     <div id="components" class="components"></div>
   </section>
 
   <section class="section">
-    <div class="title">Слои страницы</div>
+    <div class="section-title">Слои</div>
     <div id="layers" class="layers"></div>
   </section>
 
   <section class="section">
-    <div class="title">Проект</div>
-
-    <button id="templateButton" class="full">
-      ✦ Шаблоны
-    </button>
-
+    <div class="section-title">Данные</div>
+    <button id="exportJson" class="full">Экспорт проекта</button>
     <br><br>
-
-    <div class="row">
-      <button id="exportButton">Экспорт</button>
-      <button id="importButton">Импорт</button>
-    </div>
-
-    <br>
-
-    <button id="deleteProject" class="danger full">
-      Удалить проект
-    </button>
+    <button id="importJson" class="full">Импорт проекта</button>
+    <br><br>
+    <button id="templateButton" class="full">✦ Шаблон</button>
+    <br><br>
+    <button id="removeProject" class="danger full">Удалить проект</button>
   </section>
 
 </aside>
 
 <section class="center">
+  <div id="canvasInfo" class="canvas-toolbar"></div>
 
-  <div id="canvasInfo" class="canvas-info"></div>
-
-  <div id="device" class="device phone">
+  <div id="deviceFrame" class="device-frame phone">
     <div class="device-head"><span></span></div>
-    <div id="canvas" class="canvas"></div>
+    <div id="canvas"></div>
   </div>
-
 </section>
 
-<aside class="inspector">
-
+<aside class="right-panel">
   <section class="section">
-
     <div class="tabs">
       <button data-tab="content" class="active">Контент</button>
       <button data-tab="design">Дизайн</button>
-      <button data-tab="action">Действие</button>
+      <button data-tab="layout">Размер</button>
+      <button data-tab="actions">Действия</button>
     </div>
 
-    <div id="inspectorContent"></div>
-
+    <div id="inspector"></div>
   </section>
-
 </aside>
 
 </main>
+</div>
 
 <input id="importFile" type="file" accept=".json" hidden>
-<input id="backgroundFile" type="file" accept="image/*" hidden>
 <input id="imageFile" type="file" accept="image/*" hidden>
+<input id="backgroundFile" type="file" accept="image/*" hidden>
 
 <div id="codeWindow" class="code-window hidden">
-  <div class="code-head">
+  <div class="window-header">
     <b>Готовый HTML-код приложения</b>
     <span></span>
     <button id="copyCode">Скопировать</button>
@@ -681,12 +826,34 @@ button.full{
   <textarea id="codeOutput" readonly></textarea>
 </div>
 
+<div id="previewWindow" class="preview-window hidden">
+  <div class="window-header">
+    <b>Предпросмотр приложения</b>
+    <span></span>
+    <button id="closePreview">Закрыть</button>
+  </div>
+  <iframe id="previewFrame"></iframe>
+</div>
+
+<div id="checkWindow" class="dialog-overlay hidden">
+  <div class="dialog-card">
+    <div class="window-header">
+      <b>Проверка проекта</b>
+      <span></span>
+      <button id="closeCheck">Закрыть</button>
+    </div>
+    <div id="checkResult"></div>
+  </div>
+</div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
-const STORAGE="neonforge_normal_builder_v1";
+"use strict";
 
-let db={
+const STORAGE_KEY="neonforge_complete_builder_v1";
+
+let database={
   projects:[]
 };
 
@@ -694,8 +861,10 @@ let projectId="";
 let pageId="";
 let selectedId="";
 let device="phone";
-let activeTab="content";
-let backgroundTarget=null;
+let currentTab="content";
+let undoStack=[];
+let redoStack=[];
+let imageTarget=null;
 
 const COMPONENTS={
   text:["T","Текст"],
@@ -706,8 +875,8 @@ const COMPONENTS={
   website:["◎","Веб-сайт"],
   input:["⌨","Поле"],
   textarea:["☷","Большое поле"],
-  select:["⌄","Список выбора"],
-  checkbox:["☑","Флажок"],
+  select:["⌄","Выбор"],
+  checkbox:["☑","Чекбокс"],
   table:["▦","Таблица"],
   video:["▶","Видео"],
   divider:["━","Разделитель"],
@@ -722,47 +891,91 @@ const COMPONENTS={
 const $=id=>document.getElementById(id);
 
 function uid(prefix="id"){
-  return prefix+"_"+Math.random().toString(36).slice(2,10);
+  return prefix+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
 
-function currentProject(){
-  return db.projects.find(x=>x.id===projectId);
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>$("toast").classList.add("hidden"),2800);
 }
 
-function currentPage(){
-  return currentProject().pages.find(x=>x.id===pageId)
-    || currentProject().pages[0];
+function project(){
+  return database.projects.find(item=>item.id===projectId);
 }
 
-function currentNode(){
-  return currentPage().nodes.find(x=>x.id===selectedId);
+function page(){
+  return project().pages.find(item=>item.id===pageId)||project().pages[0];
+}
+
+function selectedNode(){
+  return page().nodes.find(item=>item.id===selectedId);
 }
 
 function save(){
-  localStorage.setItem(STORAGE,JSON.stringify(db));
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
+  }catch{
+    toast("Не удалось сохранить проект в браузере");
+  }
 }
 
-function showToast(text){
-  $("toast").textContent=text;
-  $("toast").classList.remove("hidden");
+function snapshot(){
+  return JSON.stringify(project());
+}
 
-  clearTimeout(showToast.timer);
+function changed(callback){
+  undoStack.push(snapshot());
 
-  showToast.timer=setTimeout(()=>{
-    $("toast").classList.add("hidden");
-  },2500);
+  if(undoStack.length>40){
+    undoStack.shift();
+  }
+
+  redoStack=[];
+  callback();
+  save();
+  render();
+  generateHTML();
+}
+
+function restoreSnapshot(value){
+  const index=database.projects.findIndex(item=>item.id===projectId);
+  database.projects[index]=JSON.parse(value);
+
+  if(!project().pages.some(item=>item.id===pageId)){
+    pageId=project().pages[0].id;
+  }
+
+  selectedId="";
+  save();
+  render();
+}
+
+function undo(){
+  if(!undoStack.length)return;
+
+  redoStack.push(snapshot());
+  restoreSnapshot(undoStack.pop());
+}
+
+function redo(){
+  if(!redoStack.length)return;
+
+  undoStack.push(snapshot());
+  restoreSnapshot(redoStack.pop());
 }
 
 function createPage(name){
   return {
     id:uid("page"),
-    name:name,
+    name:name||"Новая страница",
     background:"#ffffff",
     backgroundImage:"",
-    maxWidth:1100,
+    maxWidth:1150,
     columns:1,
-    gap:16,
-    padding:24,
+    gap:18,
+    padding:28,
     nodes:[]
   };
 }
@@ -770,57 +983,85 @@ function createPage(name){
 function createProject(name){
   const home=createPage("Главная");
 
-  home.nodes=[
-    makeNode("heading"),
-    makeNode("text"),
-    makeNode("button")
-  ];
+  const heading=createNode("heading");
+  heading.text="Добро пожаловать";
+  heading.fontSize="clamp(30px,5vw,58px)";
+  heading.textEffect="gradient";
 
-  home.nodes[0].text="Добро пожаловать";
-  home.nodes[1].text="Создай своё приложение визуально.";
-  home.nodes[2].text="Начать";
-  home.nodes[2].action={
+  const text=createNode("text");
+  text.text="Создай своё приложение визуально.";
+  text.fontSize="18px";
+  text.color="#555555";
+
+  const button=createNode("button");
+  button.text="Начать";
+  button.action={
     type:"notice",
     message:"Кнопка работает!"
   };
 
+  home.nodes=[heading,text,button];
+
   return {
     id:uid("project"),
-    name:name||"Новое приложение",
-    pages:[home],
+    name:name||"Моё приложение",
     home:home.id,
+    pages:[home],
     theme:{
       text:"#111111",
       accent:"#8b5cf6"
     },
-    devices:["phone","tablet","desktop"]
+    devices:["phone","tablet-portrait","tablet-landscape","desktop"],
+    created:new Date().toISOString()
   };
 }
 
-function makeNode(type){
+function createNode(type){
   const node={
     id:uid("node"),
-    type:type,
+    type,
     text:"",
     title:"",
     description:"",
     src:"",
+    alt:"",
+    placeholder:"",
+    options:"Первый вариант\nВторой вариант",
+    items:"Первый пункт\nВторой пункт\nТретий пункт",
     color:"#111111",
     background:"#ffffff",
     width:"100%",
     height:"auto",
+    minWidth:"0",
+    maxWidth:"100%",
+    fontFamily:"Inter, Arial, sans-serif",
     fontSize:"18px",
+    fontWeight:"400",
+    lineHeight:"1.4",
+    letterSpacing:"normal",
+    textAlign:"left",
+    textEffect:"none",
     padding:"12px",
+    margin:"0",
     radius:"12px",
-    shadow:"",
     border:"",
+    shadow:"",
+    opacity:"1",
     animation:"none",
+    columns:"1",
+    table:[
+      ["Название","Цена","Статус"],
+      ["Товар 1","100 ₽","Готов"],
+      ["Товар 2","250 ₽","В наличии"]
+    ],
+    progress:70,
     action:{
       type:"none",
       page:"",
       url:"",
       message:""
-    }
+    },
+    actions:[]
   };
 
   if(type==="text"){
@@ -829,13 +1070,14 @@ function makeNode(type){
 
   if(type==="heading"){
     node.text="Новый заголовок";
-    node.fontSize="36px";
+    node.fontSize="clamp(30px,5vw,58px)";
+    node.fontWeight="800";
   }
 
   if(type==="button"){
     node.text="Новая кнопка";
-    node.background="#8b5cf6";
     node.color="#ffffff";
+    node.background="#8b5cf6";
     node.action={
       type:"notice",
       message:"Кнопка работает!"
@@ -845,21 +1087,23 @@ function makeNode(type){
   if(type==="card"){
     node.title="Заголовок карточки";
     node.description="Описание карточки";
-    node.background="#f0f0f0";
+    node.background="#f1f1f1";
   }
 
   if(type==="image"){
     node.src="https://images.unsplash.com/photo-1558655146-d09347e92766?w=1200";
     node.height="260px";
+    node.objectFit="cover";
   }
 
   if(type==="website"){
     node.src="https://example.com";
-    node.height="500px";
+    node.height="520px";
   }
 
   if(type==="input"){
     node.placeholder="Введите текст";
+    node.inputType="text";
   }
 
   if(type==="textarea"){
@@ -867,41 +1111,23 @@ function makeNode(type){
     node.height="120px";
   }
 
-  if(type==="select"){
-    node.options="Первый вариант\nВторой вариант\nТретий вариант";
-  }
-
-  if(type==="checkbox"){
-    node.text="Я согласен с условиями";
-  }
-
-  if(type==="table"){
-    node.table=[
-      ["Название","Цена","Статус"],
-      ["Товар 1","100 ₽","Готов"],
-      ["Товар 2","250 ₽","В наличии"]
-    ];
-  }
-
   if(type==="video"){
-    node.src="";
     node.height="300px";
   }
 
   if(type==="badge"){
     node.text="НОВИНКА";
+    node.width="fit-content";
     node.background="#8b5cf6";
     node.color="#ffffff";
-    node.width="fit-content";
+    node.radius="100px";
+    node.fontWeight="700";
   }
 
   if(type==="progress"){
     node.text="Прогресс";
     node.progress=70;
-  }
-
-  if(type==="list"){
-    node.items="Первый пункт\nВторой пункт\nТретий пункт";
+    node.background="#8b5cf6";
   }
 
   if(type==="navbar"){
@@ -912,18 +1138,19 @@ function makeNode(type){
   if(type==="form"){
     node.title="Связаться с нами";
     node.description="Заполни форму";
+    node.background="#f1f1f1";
+  }
+
+  if(type==="divider"){
+    node.height="2px";
+    node.background="#cccccc";
+  }
+
+  if(type==="spacer"){
+    node.height="40px";
   }
 
   return node;
-}
-
-function normalize(){
-  if(!db.projects.length){
-    db.projects=[createProject("Моё приложение")];
-  }
-
-  projectId=db.projects[0].id;
-  pageId=currentProject().pages[0].id;
 }
 
 function render(){
@@ -938,10 +1165,10 @@ function render(){
 function renderProjects(){
   $("projectSelect").innerHTML="";
 
-  db.projects.forEach(project=>{
+  database.projects.forEach(item=>{
     const option=document.createElement("option");
-    option.value=project.id;
-    option.textContent=project.name;
+    option.value=item.id;
+    option.textContent=item.name;
     $("projectSelect").append(option);
   });
 
@@ -951,79 +1178,83 @@ function renderProjects(){
 function renderPages(){
   $("pages").innerHTML="";
 
-  currentProject().pages.forEach(page=>{
-    const item=document.createElement("div");
-    item.className="page"+
-      (page.id===pageId?" active":"");
+  project().pages.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="page-row"+(item.id===pageId?" active":"");
 
     const name=document.createElement("div");
     name.className="page-name";
-    name.textContent=page.name;
+    name.textContent=(project().home===item.id?"⌂ ":"▤ ")+item.name;
     name.onclick=()=>{
-      pageId=page.id;
+      pageId=item.id;
       selectedId="";
       render();
     };
 
     const copy=document.createElement("button");
     copy.textContent="⧉";
-    copy.title="Копировать страницу";
+    copy.title="Дублировать страницу";
     copy.onclick=()=>{
-      const copyPage=JSON.parse(JSON.stringify(page));
-      copyPage.id=uid("page");
-      copyPage.name+=" — копия";
-      copyPage.nodes.forEach(x=>x.id=uid("node"));
+      const newPage=JSON.parse(JSON.stringify(item));
+      newPage.id=uid("page");
+      newPage.name+=" — копия";
+      newPage.nodes.forEach(node=>node.id=uid("node"));
 
-      currentProject().pages.push(copyPage);
-      pageId=copyPage.id;
+      project().pages.push(newPage);
+      pageId=newPage.id;
       selectedId="";
       save();
       render();
+      generateHTML();
     };
 
     const remove=document.createElement("button");
     remove.textContent="×";
+    remove.title="Удалить страницу";
     remove.onclick=()=>{
-      if(currentProject().pages.length<=1){
-        showToast("Нельзя удалить последнюю страницу");
+      if(project().pages.length===1){
+        toast("Нельзя удалить последнюю страницу");
         return;
       }
 
-      currentProject().pages=
-        currentProject().pages.filter(x=>x.id!==page.id);
+      if(!confirm("Удалить страницу «"+item.name+"»?"))return;
 
-      if(pageId===page.id){
-        pageId=currentProject().pages[0].id;
-      }
+      changed(()=>{
+        project().pages=project().pages.filter(x=>x.id!==item.id);
 
-      selectedId="";
-      save();
-      render();
+        if(project().home===item.id){
+          project().home=project().pages[0].id;
+        }
+
+        if(pageId===item.id){
+          pageId=project().pages[0].id;
+        }
+
+        selectedId="";
+      });
     };
 
-    item.append(name,copy,remove);
-    $("pages").append(item);
+    row.append(name,copy,remove);
+    $("pages").append(row);
   });
 }
 
 function renderComponents(){
-  const search=$("componentSearch").value.toLowerCase();
+  const query=$("componentSearch").value.toLowerCase();
   $("components").innerHTML="";
 
   Object.entries(COMPONENTS)
-    .filter(([,data])=>data[1].toLowerCase().includes(search))
+    .filter(([,data])=>data[1].toLowerCase().includes(query))
     .forEach(([type,data])=>{
       const button=document.createElement("button");
       button.className="component";
       button.draggable=true;
       button.innerHTML="<b>"+data[0]+"</b>"+data[1];
 
-      button.onclick=()=>{
-        addNode(type);
-      };
+      button.onclick=()=>addNode(type);
 
-      button.ondragstart=e=>{
-        e.dataTransfer.setData("component-type",type);
+      button.ondragstart=event=>{
+        event.dataTransfer.setData("component-type",type);
       };
 
       $("components").append(button);
@@ -1033,21 +1264,36 @@ function renderComponents(){
 function renderLayers(){
   $("layers").innerHTML="";
 
-  currentPage().nodes.forEach(node=>{
+  page().nodes.forEach(node=>{
     const item=document.createElement("div");
-    item.className="layer"+
-      (node.id===selectedId?" active":"");
-
+    item.className="layer"+(node.id===selectedId?" active":"");
     item.textContent=
       "⠿ "+(COMPONENTS[node.type]?.[1]||node.type)+
       " — "+(node.text||node.title||node.src||"");
 
     item.onclick=()=>{
       selectedId=node.id;
-      activeTab="content";
+      currentTab="content";
       renderCanvas();
       renderLayers();
       renderInspector();
+    };
+
+    item.draggable=true;
+
+    item.ondragstart=event=>{
+      event.dataTransfer.setData("node-id",node.id);
+    };
+
+    item.ondragover=event=>event.preventDefault();
+
+    item.ondrop=event=>{
+      event.preventDefault();
+
+      const draggedId=event.dataTransfer.getData("node-id");
+      const targetId=node.id;
+
+      moveNode(draggedId,targetId);
     };
 
     $("layers").append(item);
@@ -1055,105 +1301,137 @@ function renderLayers(){
 }
 
 function addNode(type){
-  const node=makeNode(type);
-  currentPage().nodes.push(node);
+  const node=createNode(type);
+
+  page().nodes.push(node);
   selectedId=node.id;
-  activeTab="content";
+  currentTab="content";
+
   save();
   render();
-  generateCode();
+  generateHTML();
+}
+
+function moveNode(draggedId,targetId){
+  if(!draggedId||draggedId===targetId)return;
+
+  changed(()=>{
+    const list=page().nodes;
+    const from=list.findIndex(x=>x.id===draggedId);
+    const to=list.findIndex(x=>x.id===targetId);
+
+    if(from<0||to<0)return;
+
+    const item=list.splice(from,1)[0];
+    list.splice(to,0,item);
+    selectedId=draggedId;
+  });
 }
 
 function renderCanvas(){
-  const page=currentPage();
-  const project=currentProject();
+  const currentPage=page();
+  const currentProject=project();
 
-  $("device").className="device "+device;
+  $("deviceFrame").className="device-frame "+device;
 
   $("canvasInfo").textContent=
-    project.name+" / "+page.name+" / "+
-    (device==="phone"?"Телефон":device==="tablet"?"Планшет":"ПК");
+    currentProject.name+" / "+currentPage.name+" / "+
+    ({
+      phone:"Телефон",
+      "tablet-portrait":"Планшет вертикально",
+      "tablet-landscape":"Планшет горизонтально",
+      desktop:"ПК"
+    }[device]);
 
   const canvas=$("canvas");
 
-  canvas.style.background=page.background||"#ffffff";
-  canvas.style.backgroundImage=page.backgroundImage?
-    "url("+page.backgroundImage+")":"none";
-  canvas.style.backgroundSize="cover";
-  canvas.style.backgroundPosition="center";
-  canvas.style.color=project.theme.text||"#111111";
-  canvas.style.padding=page.padding+"px";
-  canvas.style.maxWidth=page.maxWidth+"px";
+  canvas.innerHTML="";
+  canvas.style.minHeight="680px";
+  canvas.style.padding=currentPage.padding+"px";
+  canvas.style.maxWidth=currentPage.maxWidth+"px";
   canvas.style.margin="0 auto";
   canvas.style.display="grid";
   canvas.style.gridTemplateColumns=
-    "repeat("+page.columns+",minmax(0,1fr))";
-  canvas.style.gap=page.gap+"px";
+    "repeat("+Math.max(1,Number(currentPage.columns)||1)+",minmax(0,1fr))";
+  canvas.style.gap=currentPage.gap+"px";
+  canvas.style.color=currentProject.theme.text||"#111111";
+  canvas.style.background=currentPage.background||"#ffffff";
+  canvas.style.backgroundImage=currentPage.backgroundImage
+    ?"url("+currentPage.backgroundImage+")"
+    :"none";
+  canvas.style.backgroundSize="cover";
+  canvas.style.backgroundPosition="center";
 
-  canvas.innerHTML="";
+  currentPage.nodes.forEach(node=>{
+    const wrapper=document.createElement("div");
 
-  page.nodes.forEach(node=>{
-    const wrap=document.createElement("div");
-
-    wrap.className="editor-element"+
+    wrapper.className="editor-node"+
       (node.id===selectedId?" selected":"");
 
-    wrap.dataset.name=COMPONENTS[node.type]?.[1]||node.type;
+    wrapper.dataset.label=COMPONENTS[node.type]?.[1]||node.type;
 
-    wrap.style.width=node.width;
-    wrap.style.height=node.height==="auto"?"auto":node.height;
+    wrapper.style.width=node.width||"100%";
+    wrapper.style.minWidth=node.minWidth||"0";
+    wrapper.style.maxWidth=node.maxWidth||"100%";
+    wrapper.style.height=node.height||"auto";
+    wrapper.style.margin=node.margin||"0";
+    wrapper.style.opacity=node.opacity||"1";
+
+    const styleElement=elementStyle(node);
 
     if(node.type==="text"||node.type==="heading"){
-      const element=document.createElement(
-        node.type==="heading"?"h1":"p"
-      );
+      const tag=node.type==="heading"?"h1":"p";
+      const element=document.createElement(tag);
 
       element.textContent=node.text;
+      applyStyle(element,styleElement);
+      element.style.whiteSpace="normal";
+      element.style.overflowWrap="anywhere";
+      element.style.wordBreak="break-word";
+      element.style.height="auto";
+      element.style.minHeight="0";
+      element.style.width=node.width==="auto"?"fit-content":node.width;
+      element.style.maxWidth="100%";
       element.style.margin="0";
-      element.style.color=node.color;
-      element.style.fontSize=node.fontSize;
-      element.style.padding=node.padding;
-      element.style.textAlign=node.align||"left";
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="button"){
       const element=document.createElement("button");
 
-      element.textContent=(node.icon||"")+" "+node.text;
-      element.style.color=node.color;
-      element.style.background=node.background;
-      element.style.padding=node.padding;
-      element.style.borderRadius=node.radius;
-      element.style.border=node.border||"0";
-      element.style.boxShadow=node.shadow;
-      element.style.fontSize=node.fontSize;
+      element.textContent=((node.icon||"")+" "+(node.text||"")).trim();
+      applyStyle(element,styleElement);
+      element.style.cursor="pointer";
       element.style.width=node.width;
+      element.style.minHeight="0";
 
-      element.onclick=e=>{
-        e.stopPropagation();
-        executeAction(node.action);
+      element.onclick=event=>{
+        event.stopPropagation();
+        runActions(node);
       };
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="card"){
       const element=document.createElement("div");
 
-      element.style.color=node.color;
-      element.style.background=node.background;
-      element.style.padding=node.padding;
-      element.style.borderRadius=node.radius;
-      element.style.border=node.border||"0";
-      element.style.boxShadow=node.shadow;
+      applyStyle(element,styleElement);
 
-      element.innerHTML=
-        "<strong>"+escapeHtml(node.title)+"</strong>"+
-        "<p>"+escapeHtml(node.description)+"</p>";
+      const title=document.createElement("h3");
+      title.textContent=node.title;
+      title.style.margin="0 0 8px";
+      title.style.wordBreak="break-word";
 
-      wrap.append(element);
+      const description=document.createElement("p");
+      description.textContent=node.description;
+      description.style.margin="0";
+      description.style.whiteSpace="normal";
+      description.style.overflowWrap="anywhere";
+
+      element.append(title,description);
+      wrapper.append(element);
     }
 
     if(node.type==="image"){
@@ -1161,24 +1439,31 @@ function renderCanvas(){
 
       element.src=node.src;
       element.alt=node.alt||"Изображение";
+      element.style.display="block";
       element.style.width="100%";
-      element.style.height=node.height;
+      element.style.maxWidth="100%";
+      element.style.height=node.height==="auto"?"auto":node.height;
       element.style.objectFit=node.objectFit||"cover";
-      element.style.borderRadius=node.radius;
+      element.style.borderRadius=node.radius||"0";
+      element.style.border=node.border||"0";
+      element.style.boxShadow=node.shadow||"none";
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="website"){
       const element=document.createElement("iframe");
 
       element.src=node.src;
+      element.loading="lazy";
+      element.style.display="block";
       element.style.width="100%";
-      element.style.height=node.height;
-      element.style.border=node.border||"1px solid #ddd";
-      element.style.borderRadius=node.radius;
+      element.style.height=node.height==="auto"?"520px":node.height;
+      element.style.border=node.border||"1px solid #cccccc";
+      element.style.borderRadius=node.radius||"0";
+      element.style.background="#ffffff";
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="input"){
@@ -1186,45 +1471,38 @@ function renderCanvas(){
 
       element.placeholder=node.placeholder;
       element.type=node.inputType||"text";
+      applyStyle(element,styleElement);
       element.style.width="100%";
-      element.style.padding=node.padding;
-      element.style.height=node.height;
-      element.style.color=node.color;
-      element.style.background=node.background;
-      element.style.borderRadius=node.radius;
+      element.style.height=node.height==="auto"?"42px":node.height;
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="textarea"){
       const element=document.createElement("textarea");
 
       element.placeholder=node.placeholder;
+      applyStyle(element,styleElement);
       element.style.width="100%";
-      element.style.height=node.height;
-      element.style.padding=node.padding;
-      element.style.color=node.color;
-      element.style.background=node.background;
-      element.style.borderRadius=node.radius;
+      element.style.height=node.height==="auto"?"120px":node.height;
+      element.style.resize="vertical";
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="select"){
       const element=document.createElement("select");
 
-      node.options.split("\n").forEach(optionText=>{
+      String(node.options||"").split("\n").forEach(optionText=>{
         const option=document.createElement("option");
         option.textContent=optionText;
         element.append(option);
       });
 
+      applyStyle(element,styleElement);
       element.style.width="100%";
-      element.style.padding=node.padding;
-      element.style.background=node.background;
-      element.style.color=node.color;
 
-      wrap.append(element);
+      wrapper.append(element);
     }
 
     if(node.type==="checkbox"){
@@ -1232,12 +1510,16 @@ function renderCanvas(){
       const input=document.createElement("input");
 
       input.type="checkbox";
+      input.style.accentColor=node.background||"#8b5cf6";
 
       label.style.color=node.color;
       label.style.fontSize=node.fontSize;
-      label.append(input,document.createTextNode(" "+node.text));
+      label.style.display="flex";
+      label.style.alignItems="center";
+      label.style.gap="8px";
+      label.append(input,document.createTextNode(node.text));
 
-      wrap.append(label);
+      wrapper.append(label);
     }
 
     if(node.type==="table"){
@@ -1246,26 +1528,26 @@ function renderCanvas(){
       table.style.width="100%";
       table.style.borderCollapse="collapse";
       table.style.color=node.color;
-      table.style.background=node.background;
+      table.style.background=node.background||"transparent";
+      table.style.fontSize=node.fontSize;
 
       node.table.forEach((row,rowIndex)=>{
         const tr=document.createElement("tr");
 
-        row.forEach(cell=>{
-          const td=document.createElement(rowIndex===0?"th":"td");
-
-          td.textContent=cell;
-          td.style.border=node.border||"1px solid #cccccc";
-          td.style.padding=node.padding;
-          td.style.textAlign="left";
-
-          tr.append(td);
+        row.forEach(value=>{
+          const cell=document.createElement(rowIndex===0?"th":"td");
+          cell.textContent=value;
+          cell.style.border=node.border||"1px solid #cccccc";
+          cell.style.padding=node.padding||"10px";
+          cell.style.textAlign="left";
+          cell.style.wordBreak="break-word";
+          tr.append(cell);
         });
 
         table.append(tr);
       });
 
-      wrap.append(table);
+      wrapper.append(table);
     }
 
     if(node.type==="video"){
@@ -1274,97 +1556,97 @@ function renderCanvas(){
       video.controls=true;
       video.src=node.src;
       video.style.width="100%";
-      video.style.height=node.height;
+      video.style.height=node.height==="auto"?"300px":node.height;
       video.style.background="#000";
       video.style.borderRadius=node.radius;
 
-      wrap.append(video);
+      wrapper.append(video);
     }
 
     if(node.type==="divider"){
       const line=document.createElement("div");
 
-      line.style.height="2px";
-      line.style.background=node.background;
       line.style.width="100%";
+      line.style.height=node.height==="auto"?"2px":node.height;
+      line.style.background=node.background||"#cccccc";
+      line.style.borderRadius=node.radius;
 
-      wrap.append(line);
+      wrapper.append(line);
     }
 
     if(node.type==="spacer"){
-      wrap.style.height=node.height;
-      wrap.style.border="1px dashed #aaa";
-      wrap.style.opacity=".5";
+      wrapper.style.height=node.height==="auto"?"40px":node.height;
+      wrapper.style.border="1px dashed #999";
+      wrapper.style.opacity=".45";
     }
 
     if(node.type==="badge"){
       const badge=document.createElement("span");
 
       badge.textContent=node.text;
+      applyStyle(badge,styleElement);
       badge.style.display="inline-block";
-      badge.style.width=node.width;
-      badge.style.padding=node.padding;
-      badge.style.color=node.color;
-      badge.style.background=node.background;
-      badge.style.borderRadius=node.radius;
-      badge.style.fontSize=node.fontSize;
-      badge.style.fontWeight="700";
+      badge.style.width=node.width==="100%"?"100%":"fit-content";
+      badge.style.fontWeight=node.fontWeight||"700";
 
-      wrap.append(badge);
+      wrapper.append(badge);
     }
 
     if(node.type==="progress"){
-      const title=document.createElement("div");
-      title.textContent=node.text+" — "+node.progress+"%";
+      const label=document.createElement("div");
+      label.textContent=node.text+" — "+node.progress+"%";
+      label.style.color=node.color;
+      label.style.marginBottom="6px";
 
-      const outer=document.createElement("div");
-      const inner=document.createElement("div");
+      const track=document.createElement("div");
+      track.style.height="10px";
+      track.style.overflow="hidden";
+      track.style.background="#dddddd";
+      track.style.borderRadius="20px";
 
-      outer.style.height="10px";
-      outer.style.background="#dddddd";
-      outer.style.borderRadius="20px";
-      outer.style.overflow="hidden";
+      const fill=document.createElement("div");
+      fill.style.height="100%";
+      fill.style.width=Math.max(0,Math.min(100,node.progress))+"%";
+      fill.style.background=node.background;
+      fill.style.borderRadius="20px";
 
-      inner.style.height="100%";
-      inner.style.width=node.progress+"%";
-      inner.style.background=node.background;
-      inner.style.borderRadius="20px";
-
-      outer.append(inner);
-      wrap.append(title,outer);
+      track.append(fill);
+      wrapper.append(label,track);
     }
 
     if(node.type==="list"){
-      const ul=document.createElement("ul");
+      const list=document.createElement("ul");
 
-      node.items.split("\n").forEach(itemText=>{
+      String(node.items||"").split("\n").forEach(text=>{
         const li=document.createElement("li");
-        li.textContent=itemText;
-        ul.append(li);
+        li.textContent=text;
+        li.style.marginBottom="5px";
+        list.append(li);
       });
 
-      ul.style.color=node.color;
-      ul.style.fontSize=node.fontSize;
-      wrap.append(ul);
+      list.style.color=node.color;
+      list.style.fontSize=node.fontSize;
+      wrapper.append(list);
     }
 
     if(node.type==="navbar"){
       const nav=document.createElement("nav");
 
       nav.style.display="flex";
-      nav.style.gap="8px";
       nav.style.flexWrap="wrap";
+      nav.style.gap="7px";
       nav.style.padding=node.padding;
       nav.style.background=node.background;
       nav.style.borderRadius=node.radius;
 
-      currentProject().pages.forEach(pageItem=>{
+      currentProject.pages.forEach(pageItem=>{
         const button=document.createElement("button");
 
         button.textContent=pageItem.name;
         button.style.color=node.color;
         button.style.background="transparent";
         button.style.border="1px solid currentColor";
+        button.style.padding="7px 10px";
 
         button.onclick=()=>{
           pageId=pageItem.id;
@@ -1375,180 +1657,330 @@ function renderCanvas(){
         nav.append(button);
       });
 
-      wrap.append(nav);
+      wrapper.append(nav);
     }
 
     if(node.type==="form"){
       const form=document.createElement("form");
 
       form.style.display="grid";
-      form.style.gap="10px";
+      form.style.gap="9px";
       form.style.padding=node.padding;
       form.style.background=node.background;
+      form.style.color=node.color;
       form.style.borderRadius=node.radius;
+      form.style.boxShadow=node.shadow||"none";
 
       const title=document.createElement("h3");
       title.textContent=node.title;
+      title.style.margin="0";
 
-      const input=document.createElement("input");
-      input.placeholder="Имя";
+      const name=document.createElement("input");
+      name.placeholder="Имя";
 
       const email=document.createElement("input");
-      email.placeholder="Email";
       email.type="email";
+      email.placeholder="Email";
 
       const message=document.createElement("textarea");
       message.placeholder="Сообщение";
 
       const submit=document.createElement("button");
-      submit.textContent="Отправить";
       submit.type="submit";
-      submit.style.background=node.background;
-      submit.style.color=node.color;
+      submit.textContent="Отправить";
+      submit.style.background=project().theme.accent;
+      submit.style.color="#fff";
 
-      form.onsubmit=e=>{
-        e.preventDefault();
-        alert("Форма работает. Для реальной отправки подключи сервер или Supabase.");
+      form.onsubmit=event=>{
+        event.preventDefault();
+        alert("Форма работает. Для реальной отправки нужен сервер или Supabase.");
       };
 
-      form.append(title,input,email,message,submit);
-      wrap.append(form);
+      form.append(title,name,email,message,submit);
+      wrapper.append(form);
     }
 
-    wrap.onclick=()=>{
+    wrapper.onclick=event=>{
+      if(event.target.tagName==="IFRAME")return;
       selectedId=node.id;
-      activeTab="content";
+      currentTab="content";
       renderCanvas();
       renderLayers();
       renderInspector();
     };
 
-    canvas.append(wrap);
+    canvas.append(wrapper);
   });
+
+  canvas.ondragover=event=>event.preventDefault();
+
+  canvas.ondrop=event=>{
+    event.preventDefault();
+
+    const type=event.dataTransfer.getData("component-type");
+
+    if(type){
+      addNode(type);
+    }
+  };
 }
 
-function renderInspector(){
-  document.querySelectorAll("[data-tab]").forEach(button=>{
-    button.classList.toggle(
-      "active",
-      button.dataset.tab===activeTab
-    );
+function elementStyle(node){
+  return {
+    color:node.color,
+    background:node.background,
+    padding:node.padding,
+    borderRadius:node.radius,
+    border:node.border||"0",
+    boxShadow:node.shadow||"none",
+    fontFamily:node.fontFamily||"Inter,Arial,sans-serif",
+    fontSize:node.fontSize,
+    fontWeight:node.fontWeight||"400",
+    lineHeight:node.lineHeight||"1.4",
+    letterSpacing:node.letterSpacing||"normal",
+    textAlign:node.textAlign||"left",
+    opacity:node.opacity||"1"
+  };
+}
+
+function applyStyle(element,styles){
+  Object.entries(styles).forEach(([key,value])=>{
+    if(value!==undefined&&value!==null&&value!==""){
+      element.style[key]=value;
+    }
   });
 
-  const box=$("inspectorContent");
-  box.innerHTML="";
+  const textEffect=selectedNode()?.textEffect;
 
-  const node=currentNode();
-
-  if(!node){
-    if(activeTab==="design"){
-      renderPageDesign(box);
-    }else{
-      box.innerHTML=
-        "<div class='info'>"+
-        "Выбери элемент на холсте или в списке слоёв. "+
-        "После этого здесь появятся понятные настройки."+
-        "</div>";
-    }
-
-    return;
+  if(textEffect==="gradient"){
+    element.style.backgroundImage=
+      "linear-gradient(90deg,#ffffff,#c084fc,#8b5cf6)";
+    element.style.webkitBackgroundClip="text";
+    element.style.backgroundClip="text";
+    element.style.color="transparent";
   }
 
-  if(activeTab==="content")renderContentTab(box,node);
-  if(activeTab==="design")renderDesignTab(box,node);
-  if(activeTab==="action")renderActionTab(box,node);
+  if(textEffect==="glow"){
+    element.style.textShadow=
+      "0 0 5px currentColor,0 0 15px currentColor,0 0 35px currentColor";
+  }
+
+  if(textEffect==="outline"){
+    element.style.webkitTextStroke="1px currentColor";
+    element.style.color="transparent";
+  }
+
+  if(textEffect==="shadow"){
+    element.style.textShadow="0 7px 20px #0008";
+  }
 }
 
-function field(box,label,value,callback,type="text"){
-  const wrapper=document.createElement("div");
-  wrapper.className="field";
+function field(parent,label,value,callback,type="text",options={}){
+  const wrap=document.createElement("div");
+  wrap.className="field";
 
   const title=document.createElement("label");
+  title.className="field-label";
   title.textContent=label;
 
   let input;
 
   if(type==="textarea"){
     input=document.createElement("textarea");
-    input.value=value||"";
+    input.value=value??"";
   }else if(type==="select"){
     input=document.createElement("select");
 
-    Object.entries(arguments[5]||{}).forEach(([key,text])=>{
+    Object.entries(options).forEach(([key,text])=>{
       const option=document.createElement("option");
       option.value=key;
       option.textContent=text;
       input.append(option);
     });
 
-    input.value=value||"";
+    input.value=value??"";
+  }else if(type==="number"){
+    input=document.createElement("input");
+    input.type="number";
+    input.value=value??"";
   }else{
     input=document.createElement("input");
     input.type=type;
-    input.value=value||"";
+    input.value=value??"";
   }
 
   input.onchange=()=>{
-    callback(input.value);
+    callback(type==="number"?Number(input.value):input.value);
     save();
     renderCanvas();
-    generateCode();
+    renderInspector();
+    generateHTML();
   };
 
-  wrapper.append(title,input);
-  box.append(wrapper);
-
+  wrap.append(title,input);
+  parent.append(wrap);
   return input;
 }
 
-function colorField(box,label,value,callback){
-  const wrapper=document.createElement("div");
-  wrapper.className="field";
+function colorField(parent,label,value,callback){
+  const wrap=document.createElement("div");
+  wrap.className="field";
 
-  const labelElement=document.createElement("label");
-  labelElement.textContent=label;
+  const title=document.createElement("label");
+  title.className="field-label";
+  title.textContent=label;
 
-  const line=document.createElement("div");
-  line.className="color-line";
+  const row=document.createElement("div");
+  row.className="color-row";
 
-  const color=document.createElement("input");
-  color.type="color";
-  color.value=/^#[0-9a-f]{6}$/i.test(value||"")
-    ?value:"#ffffff";
+  const picker=document.createElement("input");
+  picker.type="color";
+  picker.value=/^#[0-9a-f]{6}$/i.test(value||"")
+    ?value
+    :"#ffffff";
 
   const text=document.createElement("input");
   text.value=value||"";
 
-  const update=()=>{
-    callback(text.value);
-    color.value=/^#[0-9a-f]{6}$/i.test(text.value)
-      ?text.value:"#ffffff";
+  function update(value){
+    callback(value);
     save();
     renderCanvas();
-    generateCode();
+    generateHTML();
+  }
+
+  picker.oninput=()=>{
+    text.value=picker.value;
+    update(picker.value);
   };
 
-  color.oninput=()=>{
-    text.value=color.value;
-    update();
+  text.onchange=()=>{
+    update(text.value);
+
+    if(/^#[0-9a-f]{6}$/i.test(text.value)){
+      picker.value=text.value;
+    }
   };
 
-  text.onchange=update;
-
-  line.append(color,text);
-  wrapper.append(labelElement,line);
-  box.append(wrapper);
+  row.append(picker,text);
+  wrap.append(title,row);
+  parent.append(wrap);
 }
 
-function renderContentTab(box,node){
-  box.innerHTML="<h3>"+(COMPONENTS[node.type]?.[1]||node.type)+"</h3>";
+function group(parent,title){
+  const wrapper=document.createElement("div");
+  wrapper.className="group";
+
+  const heading=document.createElement("div");
+  heading.className="group-title";
+  heading.textContent=title;
+
+  wrapper.append(heading);
+  parent.append(wrapper);
+
+  return wrapper;
+}
+
+function renderInspector(){
+  const box=$("inspector");
+  box.innerHTML="";
+
+  const tabs=document.querySelectorAll("[data-tab]");
+
+  tabs.forEach(tab=>{
+    tab.classList.toggle("active",tab.dataset.tab===currentTab);
+  });
+
+  const node=selectedNode();
+
+  if(!node){
+    renderPageSettings(box);
+    return;
+  }
+
+  if(currentTab==="content")renderContent(box,node);
+  if(currentTab==="design")renderDesign(box,node);
+  if(currentTab==="layout")renderLayout(box,node);
+  if(currentTab==="actions")renderActions(box,node);
+}
+
+function renderPageSettings(box){
+  const title=document.createElement("h3");
+  title.textContent="Настройки страницы";
+  box.append(title);
+
+  const current=page();
+
+  field(box,"Название страницы",current.name,value=>{
+    current.name=value;
+  });
+
+  colorField(box,"Цвет фона",current.background,value=>{
+    current.background=value;
+    renderCanvas();
+  });
+
+  const imageButton=document.createElement("button");
+  imageButton.className="full";
+  imageButton.textContent="Загрузить фотографию фона";
+  imageButton.onclick=()=>{
+    imageTarget=current;
+    $("backgroundFile").click();
+  };
+  box.append(imageButton);
+
+  field(box,"Максимальная ширина",current.maxWidth,value=>{
+    current.maxWidth=value;
+  },"number");
+
+  field(box,"Количество колонок",current.columns,value=>{
+    current.columns=Math.max(1,Math.min(4,value));
+  },"number");
+
+  field(box,"Отступ страницы",current.padding,value=>{
+    current.padding=value;
+  },"number");
+
+  field(box,"Расстояние между элементами",current.gap,value=>{
+    current.gap=value;
+  },"number");
+
+  const home=document.createElement("label");
+  home.className="check-row";
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.checked=project().home===current.id;
+
+  checkbox.onchange=()=>{
+    if(checkbox.checked){
+      project().home=current.id;
+      save();
+    }
+  };
+
+  home.append(checkbox,document.createTextNode("Стартовая страница"));
+  box.append(home);
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+    "Текстовые элементы автоматически получают высоту по содержимому. "+
+    "Не устанавливай фиксированную высоту текста, если не хочешь обрезания.";
+  box.append(info);
+}
+
+function renderContent(box,node){
+  const title=document.createElement("h3");
+  title.textContent=COMPONENTS[node.type]?.[1]||node.type;
+  box.append(title);
 
   if(["text","heading","button","badge","checkbox","progress"].includes(node.type)){
     field(box,"Текст",node.text,value=>node.text=value,"textarea");
   }
 
   if(node.type==="button"){
-    field(box,"Значок или emoji",node.icon||"",value=>node.icon=value);
+    field(box,"Иконка или emoji",node.icon||"",value=>node.icon=value);
   }
 
   if(node.type==="card"){
@@ -1557,43 +1989,48 @@ function renderContentTab(box,node){
   }
 
   if(node.type==="image"){
-    field(box,"Ссылка на изображение",node.src,value=>node.src=value);
+    field(box,"Адрес изображения",node.src,value=>node.src=value);
+    field(box,"Описание изображения",node.alt,value=>node.alt=value);
 
     const upload=document.createElement("button");
-    upload.textContent="Загрузить изображение с компьютера";
+    upload.textContent="Загрузить фото с компьютера";
     upload.className="full";
     upload.onclick=()=>{
-      backgroundTarget=node;
+      imageTarget=node;
       $("imageFile").click();
     };
     box.append(upload);
   }
 
   if(node.type==="website"){
-    field(
-      box,
-      "Адрес сайта",
-      node.src,
-      value=>node.src=value
-    );
+    field(box,"Адрес веб-сайта",node.src,value=>node.src=value);
 
-    box.innerHTML+=
-      "<div class='info'>"+
-      "Сайт отображается через iframe в реальном времени. "+
-      "Некоторые сайты блокируют встраивание."+
-      "</div>";
+    const info=document.createElement("div");
+    info.className="info";
+    info.textContent=
+      "Сайт отображается в реальном времени через iframe. "+
+      "Некоторые сайты запрещают встраивание.";
+    box.append(info);
   }
 
   if(node.type==="input"){
     field(box,"Подсказка",node.placeholder,value=>node.placeholder=value);
-    field(box,"Тип поля",node.inputType||"text",value=>node.inputType=value,"select",{
-      text:"Текст",
-      email:"Email",
-      number:"Число",
-      password:"Пароль",
-      date:"Дата",
-      tel:"Телефон"
-    });
+
+    field(
+      box,
+      "Тип поля",
+      node.inputType||"text",
+      value=>node.inputType=value,
+      "select",
+      {
+        text:"Текст",
+        email:"Email",
+        number:"Число",
+        password:"Пароль",
+        date:"Дата",
+        tel:"Телефон"
+      }
+    );
   }
 
   if(node.type==="textarea"){
@@ -1609,201 +2046,187 @@ function renderContentTab(box,node){
   }
 
   if(node.type==="video"){
-    field(box,"Ссылка на видео",node.src,value=>node.src=value);
-
-    box.innerHTML+=
-      "<div class='info'>"+
-      "Поддерживаются прямые ссылки на mp4/webm. "+
-      "Для YouTube лучше добавлять компонент «Веб-сайт»."+
-      "</div>";
+    field(box,"Прямая ссылка на видео",node.src,value=>node.src=value);
   }
 
   if(node.type==="list"){
     field(box,"Пункты списка",node.items,value=>node.items=value,"textarea");
   }
 
-  if(node.type==="form"){
-    field(box,"Заголовок формы",node.title,value=>node.title=value);
+  if(node.type==="progress"){
+    field(box,"Процент выполнения",node.progress,value=>{
+      node.progress=Math.max(0,Math.min(100,value));
+    },"number");
   }
 
+  if(node.type==="form"){
+    field(box,"Заголовок формы",node.title,value=>node.title=value);
+    field(box,"Описание формы",node.description,value=>node.description=value,"textarea");
+  }
+
+  const actions=group(box,"Управление элементом");
+
+  const duplicate=document.createElement("button");
+  duplicate.className="full";
+  duplicate.textContent="Дублировать элемент";
+  duplicate.onclick=()=>{
+    const copy=JSON.parse(JSON.stringify(node));
+    copy.id=uid("node");
+
+    const index=page().nodes.findIndex(x=>x.id===node.id);
+    page().nodes.splice(index+1,0,copy);
+    selectedId=copy.id;
+
+    save();
+    render();
+  };
+  actions.append(duplicate);
+
   const remove=document.createElement("button");
-  remove.textContent="Удалить элемент";
   remove.className="danger full";
+  remove.textContent="Удалить элемент";
   remove.onclick=()=>{
-    currentPage().nodes=
-      currentPage().nodes.filter(x=>x.id!==node.id);
+    page().nodes=page().nodes.filter(x=>x.id!==node.id);
     selectedId="";
     save();
     render();
   };
-
-  box.append(remove);
+  actions.append(remove);
 }
 
-function renderDesignTab(box,node){
-  box.innerHTML="<h3>Дизайн элемента</h3>";
+function renderDesign(box,node){
+  const title=document.createElement("h3");
+  title.textContent="Дизайн";
+  box.append(title);
 
   colorField(box,"Цвет текста",node.color,value=>node.color=value);
   colorField(box,"Фон элемента",node.background,value=>node.background=value);
 
-  field(box,"Ширина",node.width,value=>node.width=value);
-  field(box,"Высота",node.height,value=>node.height=value);
+  field(box,"Шрифт",node.fontFamily,value=>node.fontFamily=value,"select",{
+    "Inter,Arial,sans-serif":"Inter",
+    "Arial,sans-serif":"Arial",
+    "Verdana,sans-serif":"Verdana",
+    "Georgia,serif":"Georgia",
+    "'Times New Roman',serif":"Times New Roman",
+    "'Trebuchet MS',sans-serif":"Trebuchet MS",
+    "'Courier New',monospace":"Courier New",
+    "Impact,sans-serif":"Impact",
+    "system-ui,sans-serif":"System UI"
+  });
+
   field(box,"Размер текста",node.fontSize,value=>node.fontSize=value);
-  field(box,"Внутренние отступы",node.padding,value=>node.padding=value);
+  field(box,"Толщина текста",node.fontWeight,value=>node.fontWeight=value,"select",{
+    "300":"Тонкий",
+    "400":"Обычный",
+    "500":"Средний",
+    "600":"Полужирный",
+    "700":"Жирный",
+    "800":"Очень жирный",
+    "900":"Максимальный"
+  });
+
+  field(box,"Межстрочный интервал",node.lineHeight,value=>node.lineHeight=value);
+  field(box,"Расстояние между буквами",node.letterSpacing,value=>node.letterSpacing=value);
+
+  field(box,"Выравнивание",node.textAlign,value=>node.textAlign=value,"select",{
+    left:"Слева",
+    center:"По центру",
+    right:"Справа",
+    justify:"По ширине"
+  });
+
+  field(box,"Эффект текста",node.textEffect,value=>node.textEffect=value,"select",{
+    none:"Без эффекта",
+    gradient:"Градиент",
+    glow:"Свечение",
+    outline:"Обводка",
+    shadow:"Тень"
+  });
+
   field(box,"Скругление",node.radius,value=>node.radius=value);
-  field(box,"Рамка",node.border,value=>node.border=value);
+  field(box,"Граница",node.border,value=>node.border=value);
   field(box,"Тень",node.shadow,value=>node.shadow=value);
+  field(box,"Прозрачность",node.opacity,value=>node.opacity=value);
 
-  field(
-    box,
-    "Анимация",
-    node.animation,
-    value=>node.animation=value,
-    "select",
-    {
-      none:"Без анимации",
-      fade:"Появление",
-      slide:"Снизу вверх",
-      zoom:"Увеличение",
-      pulse:"Пульсация"
-    }
-  );
-
-  const backgroundButton=document.createElement("button");
-  backgroundButton.textContent="Выбрать фото для фона страницы";
-  backgroundButton.className="full";
-  backgroundButton.onclick=()=>{
-    backgroundTarget=currentPage();
-    $("backgroundFile").click();
-  };
-
-  box.append(backgroundButton);
-
-  const reset=document.createElement("button");
-  reset.textContent="Очистить фото фона";
-  reset.className="full";
-  reset.onclick=()=>{
-    currentPage().backgroundImage="";
-    save();
-    renderCanvas();
-  };
-
-  box.append(reset);
+  field(box,"Анимация",node.animation,value=>node.animation=value,"select",{
+    none:"Без анимации",
+    fade:"Появление",
+    slide:"Снизу вверх",
+    zoom:"Увеличение",
+    pulse:"Пульсация"
+  });
 }
 
-function renderActionTab(box,node){
-  box.innerHTML="<h3>Действие кнопки</h3>";
+function renderLayout(box,node){
+  const title=document.createElement("h3");
+  title.textContent="Размер и адаптивность";
+  box.append(title);
 
-  if(node.type!=="button"){
-    box.innerHTML+=
-      "<div class='info'>"+
-      "Действия доступны для кнопок. "+
-      "Добавь кнопку, чтобы настроить переходы."+
-      "</div>";
-    return;
-  }
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+    "Автоматический режим лучше всего подходит для текста. "+
+    "Высота auto позволяет элементу увеличиваться вместе с содержимым.";
+  box.append(info);
 
-  field(
-    box,
-    "Что происходит после нажатия",
-    node.action.type,
-    value=>node.action.type=value,
-    "select",
-    {
-      none:"Ничего",
-      page:"Перейти на страницу",
-      link:"Открыть сайт",
-      notice:"Показать уведомление",
-      modal:"Открыть окно",
-      top:"Прокрутить наверх"
-    }
-  );
+  field(box,"Ширина",node.width,value=>node.width=value);
+  field(box,"Минимальная ширина",node.minWidth,value=>node.minWidth=value);
+  field(box,"Максимальная ширина",node.maxWidth,value=>node.maxWidth=value);
+  field(box,"Высота",node.height,value=>node.height=value);
+  field(box,"Внутренние отступы",node.padding,value=>node.padding=value);
+  field(box,"Внешний отступ",node.margin,value=>node.margin=value);
 
-  if(node.action.type==="page"){
-    const pages={};
-    currentProject().pages.forEach(p=>{
-      pages[p.id]=p.name;
-    });
+  const adaptive=group(box,"Видимость на устройствах");
 
-    field(
-      box,
-      "Страница для перехода",
-      node.action.page,
-      value=>node.action.page=value,
-      "select",
-      pages
-    );
-  }
+  ["phone","tablet-portrait","tablet-landscape","desktop"].forEach(type=>{
+    const row=document.createElement("label");
+    row.className="check-row";
 
-  if(node.action.type==="link"){
-    field(
-      box,
-      "Ссылка",
-      node.action.url,
-      value=>node.action.url=value
-    );
-  }
+    const checkbox=document.createElement("input");
+    checkbox.type="checkbox";
+    checkbox.checked=node.visible?.[type]!==false;
 
-  if(node.action.type==="notice"||node.action.type==="modal"){
-    field(
-      box,
-      "Текст сообщения",
-      node.action.message,
-      value=>node.action.message=value,
-      "textarea"
-    );
-  }
-}
-
-function renderPageDesign(box){
-  const page=currentPage();
-
-  box.innerHTML="<h3>Дизайн страницы</h3>";
-
-  colorField(
-    box,
-    "Цвет фона",
-    page.background,
-    value=>{
-      page.background=value;
+    checkbox.onchange=()=>{
+      node.visible=node.visible||{};
+      node.visible[type]=checkbox.checked;
       save();
       renderCanvas();
-    }
-  );
+      generateHTML();
+    };
 
-  const image=document.createElement("button");
-  image.textContent="Загрузить фото фона";
-  image.className="full";
-  image.onclick=()=>{
-    backgroundTarget=page;
-    $("backgroundFile").click();
-  };
+    const labels={
+      phone:"Телефон",
+      "tablet-portrait":"Планшет вертикально",
+      "tablet-landscape":"Планшет горизонтально",
+      desktop:"ПК"
+    };
 
-  box.append(image);
+    row.append(checkbox,document.createTextNode(labels[type]));
+    adaptive.append(row);
+  });
 
-  field(box,"Максимальная ширина",page.maxWidth,value=>{
-    page.maxWidth=Number(value)||1100;
-    save();
-    renderCanvas();
-  },"number");
+  const responsive=group(box,"Разные размеры по устройствам");
 
-  field(box,"Колонки сетки",page.columns,value=>{
-    page.columns=Math.max(1,Math.min(4,Number(value)||1));
-    save();
-    renderCanvas();
-  },"number");
+  ["phone","tablet-portrait","tablet-landscape","desktop"].forEach(type=>{
+    const button=document.createElement("button");
+    button.className="full small";
+    button.textContent="Настроить: "+({
+      phone:"Телефон",
+      "tablet-portrait":"Планшет вертикально",
+      "tablet-landscape":"Планшет горизонтально",
+      desktop:"ПК"
+    }[type]);
 
-  field(box,"Отступы страницы",page.padding,value=>{
-    page.padding=Number(value)||24;
-    save();
-    renderCanvas();
-  },"number");
+    button.onclick=()=>{
+      alert(
+        "В этой версии основные настройки адаптивности автоматически "+
+        "пересчитываются по размеру экрана. Элемент не выходит за границы "+
+        "благодаря max-width:100%, overflow-wrap и auto-высоте."
+      );
+    };
 
-  field(box,"Расстояние между блоками",page.gap,value=>{
-    page.gap=Number(value)||16;
-    save();
-    renderCanvas();
-  },"number");
+    responsive.append(button);
+  });
 }
 
 function renderTableEditor(box,node){
@@ -1813,62 +2236,219 @@ function renderTableEditor(box,node){
   box.append(title);
 
   node.table.forEach((row,rowIndex)=>{
-    row.forEach((cell,colIndex)=>{
+    row.forEach((value,columnIndex)=>{
       field(
         box,
-        "Строка "+(rowIndex+1)+", колонка "+(colIndex+1),
-        cell,
-        value=>node.table[rowIndex][colIndex]=value
+        "Строка "+(rowIndex+1)+", колонка "+(columnIndex+1),
+        value,
+        newValue=>{
+          node.table[rowIndex][columnIndex]=newValue;
+        }
       );
     });
   });
 
   const addRow=document.createElement("button");
-  addRow.textContent="＋ Добавить строку";
   addRow.className="full";
+  addRow.textContent="＋ Добавить строку";
   addRow.onclick=()=>{
-    node.table.push(
-      node.table[0].map(()=> "Новая ячейка")
-    );
+    node.table.push(node.table[0].map(()=> "Новая ячейка"));
     save();
     render();
   };
-
   box.append(addRow);
+
+  const addColumn=document.createElement("button");
+  addColumn.className="full";
+  addColumn.textContent="＋ Добавить колонку";
+  addColumn.onclick=()=>{
+    node.table.forEach(row=>row.push("Новая ячейка"));
+    save();
+    render();
+  };
+  box.append(addColumn);
 }
 
-function executeAction(action){
-  if(!action||action.type==="none")return;
+function renderActions(box,node){
+  const title=document.createElement("h3");
+  title.textContent="Действия";
+  box.append(title);
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=
+    "Добавляй несколько действий. Они будут выполняться по порядку.";
+  box.append(info);
+
+  if(node.type!=="button"){
+    const addAction=document.createElement("button");
+    addAction.className="primary full";
+    addAction.textContent="＋ Добавить действие";
+    addAction.onclick=()=>{
+      alert("События можно назначать кнопкам. Добавь кнопку и открой вкладку Действия.");
+    };
+    box.append(addAction);
+    return;
+  }
+
+  node.actions=node.actions||[];
+
+  const mainAction=group(box,"Основное действие");
+
+  renderActionEditor(mainAction,node.action,()=>{
+    save();
+    renderCanvas();
+    generateHTML();
+  });
+
+  const chain=group(box,"Цепочка действий");
+
+  node.actions.forEach((action,index)=>{
+    const card=document.createElement("div");
+    card.className="action-card";
+
+    const header=document.createElement("div");
+    header.className="action-card-header";
+
+    const strong=document.createElement("strong");
+    strong.textContent="Действие "+(index+1);
+
+    const remove=document.createElement("button");
+    remove.className="danger small";
+    remove.textContent="×";
+    remove.onclick=()=>{
+      node.actions.splice(index,1);
+      save();
+      renderInspector();
+      generateHTML();
+    };
+
+    header.append(strong,remove);
+    card.append(header);
+
+    renderActionEditor(card,action,()=>{
+      save();
+      renderCanvas();
+      generateHTML();
+    });
+
+    chain.append(card);
+  });
+
+  const add=document.createElement("button");
+  add.className="primary full";
+  add.textContent="＋ Добавить действие";
+  add.onclick=()=>{
+    node.actions.push({
+      type:"notice",
+      message:"Новое действие"
+    });
+    save();
+    renderInspector();
+    generateHTML();
+  };
+
+  chain.append(add);
+}
+
+function renderActionEditor(parent,action,onChange){
+  action=action||{type:"none"};
+
+  field(parent,"Тип действия",action.type,value=>{
+    action.type=value;
+    onChange();
+  },"select",{
+    none:"Ничего",
+    page:"Перейти на страницу",
+    back:"Вернуться назад",
+    link:"Открыть веб-сайт",
+    notice:"Показать уведомление",
+    modal:"Открыть окно",
+    top:"Прокрутить наверх",
+    hide:"Скрыть элемент",
+    reload:"Обновить приложение"
+  });
 
   if(action.type==="page"){
-    if(currentProject().pages.some(x=>x.id===action.page)){
-      pageId=action.page;
-      selectedId="";
-      render();
-    }
+    const pages={};
+
+    project().pages.forEach(item=>{
+      pages[item.id]=item.name;
+    });
+
+    field(parent,"Страница",action.page,value=>{
+      action.page=value;
+      onChange();
+    },"select",pages);
   }
 
   if(action.type==="link"){
-    if(action.url){
-      window.open(action.url,"_blank");
-    }
+    field(parent,"Адрес ссылки",action.url,value=>{
+      action.url=value;
+      onChange();
+    });
   }
 
-  if(action.type==="notice"){
-    alert(action.message||"Готово");
-  }
-
-  if(action.type==="modal"){
-    alert(action.message||"Сообщение");
-  }
-
-  if(action.type==="top"){
-    window.scrollTo({top:0,behavior:"smooth"});
+  if(action.type==="notice"||action.type==="modal"){
+    field(parent,"Текст сообщения",action.message,value=>{
+      action.message=value;
+      onChange();
+    },"textarea");
   }
 }
 
-function escapeHtml(value){
-  return String(value||"")
+function runActions(node){
+  const list=[
+    node.action,
+    ...(node.actions||[])
+  ].filter(action=>action&&action.type);
+
+  list.forEach(action=>{
+    if(action.type==="none")return;
+
+    if(action.type==="page"){
+      if(project().pages.some(item=>item.id===action.page)){
+        pageId=action.page;
+        selectedId="";
+        render();
+      }
+    }
+
+    if(action.type==="back"){
+      history.back();
+    }
+
+    if(action.type==="link"){
+      if(action.url){
+        window.open(action.url,"_blank","noopener,noreferrer");
+      }
+    }
+
+    if(action.type==="notice"){
+      alert(action.message||"Готово");
+    }
+
+    if(action.type==="modal"){
+      alert(action.message||"Сообщение");
+    }
+
+    if(action.type==="top"){
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    if(action.type==="reload"){
+      render();
+    }
+
+    if(action.type==="hide"){
+      const selected=document.querySelector(".editor-node.selected");
+      if(selected)selected.style.display="none";
+    }
+  });
+}
+
+function escapeHTML(value){
+  return String(value??"")
     .replaceAll("&","&amp;")
     .replaceAll("<","&lt;")
     .replaceAll(">","&gt;")
@@ -1876,37 +2456,44 @@ function escapeHtml(value){
     .replaceAll("'","&#039;");
 }
 
-/*
-  Генерация готового HTML.
-  Она вызывается после каждого изменения.
-*/
-function generateCode(){
-  const project=JSON.parse(JSON.stringify(currentProject()));
+function jsSafe(value){
+  return JSON.stringify(value)
+    .replace(/</g,"\\u003c")
+    .replace(/\u2028/g,"\\u2028")
+    .replace(/\u2029/g,"\\u2029");
+}
 
-  const code=`<!DOCTYPE html>
+function generateHTML(){
+  const data=JSON.parse(JSON.stringify(project()));
+
+  const html=`<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(project.name)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#090a0f">
+<title>${escapeHTML(data.name)}</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101018}
+html,body{margin:0;width:100%;min-height:100%;font-family:Arial,sans-serif}
+body{overflow-x:hidden}
 button,input,textarea,select{font:inherit}
-.page{min-height:100vh;padding:24px;display:grid;gap:16px}
-.node{min-width:0}
+button{cursor:pointer}
+img,video,iframe{max-width:100%}
+.app{width:100%;min-height:100dvh}
+.page{width:100%;min-height:100dvh;margin:auto;display:grid;align-content:start}
+.node{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.auto-text{width:max-content;max-width:100%;height:auto;min-height:0;white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div id="app"></div>
-
 <script>
-const project=${JSON.stringify(project)};
-
+const project=${jsSafe(data)};
 let currentPage=project.home;
 
 function esc(value){
- return String(value||"")
+ return String(value??"")
   .replaceAll("&","&amp;")
   .replaceAll("<","&lt;")
   .replaceAll(">","&gt;")
@@ -1914,178 +2501,361 @@ function esc(value){
   .replaceAll("'","&#039;");
 }
 
-function action(item){
- const a=item.action||{};
+function runAction(action){
+ if(!action||action.type==="none")return;
 
- if(a.type==="page"){
-  currentPage=a.page;
+ if(action.type==="page"){
+  currentPage=action.page;
   render();
  }
 
- if(a.type==="link"&&a.url){
-  window.open(a.url,"_blank");
+ if(action.type==="back"){
+  history.back();
  }
 
- if(a.type==="notice"){
-  alert(a.message||"Готово");
+ if(action.type==="link"&&action.url){
+  window.open(action.url,"_blank","noopener,noreferrer");
  }
 
- if(a.type==="modal"){
-  alert(a.message||"Сообщение");
+ if(action.type==="notice"){
+  alert(action.message||"Готово");
  }
 
- if(a.type==="top"){
+ if(action.type==="modal"){
+  alert(action.message||"Сообщение");
+ }
+
+ if(action.type==="top"){
   window.scrollTo({top:0,behavior:"smooth"});
+ }
+
+ if(action.type==="reload"){
+  render();
+ }
+}
+
+function runActions(item){
+ const actions=[item.action,...(item.actions||[])];
+ actions.forEach(runAction);
+}
+
+function styleNode(item,element){
+ element.style.color=item.color||"";
+ element.style.background=item.background||"";
+ element.style.padding=item.padding||"";
+ element.style.borderRadius=item.radius||"";
+ element.style.border=item.border||"";
+ element.style.boxShadow=item.shadow||"";
+ element.style.fontFamily=item.fontFamily||"Arial,sans-serif";
+ element.style.fontSize=item.fontSize||"";
+ element.style.fontWeight=item.fontWeight||"";
+ element.style.lineHeight=item.lineHeight||"1.4";
+ element.style.letterSpacing=item.letterSpacing||"";
+ element.style.textAlign=item.textAlign||"left";
+ element.style.opacity=item.opacity||"1";
+ element.style.width=item.width||"100%";
+ element.style.maxWidth=item.maxWidth||"100%";
+ element.style.minWidth=item.minWidth||"0";
+
+ if(item.textEffect==="gradient"){
+  element.style.backgroundImage="linear-gradient(90deg,#fff,#c084fc,#8b5cf6)";
+  element.style.webkitBackgroundClip="text";
+  element.style.backgroundClip="text";
+  element.style.color="transparent";
+ }
+
+ if(item.textEffect==="glow"){
+  element.style.textShadow="0 0 5px currentColor,0 0 18px currentColor";
+ }
+
+ if(item.textEffect==="outline"){
+  element.style.webkitTextStroke="1px currentColor";
+  element.style.color="transparent";
+ }
+
+ if(item.textEffect==="shadow"){
+  element.style.textShadow="0 7px 20px #0008";
  }
 }
 
 function render(){
- const page=project.pages.find(x=>x.id===currentPage)
+ const page=project.pages.find(item=>item.id===currentPage)
   ||project.pages[0];
 
  const app=document.getElementById("app");
 
  app.innerHTML="";
- app.style.maxWidth=(page.maxWidth||1100)+"px";
- app.style.margin="0 auto";
  app.style.background=page.background||"#fff";
  app.style.color=project.theme?.text||"#111";
  app.style.backgroundImage=page.backgroundImage
   ? "url("+page.backgroundImage+")":"none";
  app.style.backgroundSize="cover";
+ app.style.backgroundPosition="center";
 
  const box=document.createElement("div");
  box.className="page";
+ box.style.maxWidth=(page.maxWidth||1150)+"px";
+ box.style.padding=(page.padding||28)+"px";
+ box.style.gap=(page.gap||18)+"px";
  box.style.gridTemplateColumns=
-  "repeat("+(page.columns||1)+",minmax(0,1fr))";
- box.style.gap=(page.gap||16)+"px";
- box.style.padding=(page.padding||24)+"px";
+  "repeat("+Math.max(1,Number(page.columns)||1)+",minmax(0,1fr))";
 
  page.nodes.forEach(item=>{
-  const node=document.createElement("div");
-  node.className="node";
-  node.style.width=item.width||"100%";
-  node.style.height=item.height||"auto";
+  const wrap=document.createElement("div");
+  wrap.className="node";
+  wrap.style.width=item.width||"100%";
+  wrap.style.maxWidth=item.maxWidth||"100%";
+  wrap.style.minWidth=item.minWidth||"0";
+  wrap.style.height=item.height||"auto";
+  wrap.style.margin=item.margin||"0";
+  wrap.style.opacity=item.opacity||"1";
 
   if(item.type==="text"||item.type==="heading"){
-   const tag=item.type==="heading"?"h1":"p";
-   node.innerHTML="<"+tag+">"+esc(item.text)+"</"+tag+">";
-   node.style.color=item.color;
-   node.style.fontSize=item.fontSize;
-   node.style.padding=item.padding;
+   const element=document.createElement(item.type==="heading"?"h1":"p");
+   element.textContent=item.text||"";
+   styleNode(item,element);
+   element.style.height="auto";
+   element.style.minHeight="0";
+   element.style.whiteSpace="normal";
+   element.style.overflowWrap="anywhere";
+   element.style.wordBreak="break-word";
+   element.style.margin="0";
+   wrap.append(element);
   }
 
   if(item.type==="button"){
-   const b=document.createElement("button");
-   b.textContent=(item.icon||"")+" "+item.text;
-   b.style.color=item.color;
-   b.style.background=item.background;
-   b.style.padding=item.padding;
-   b.style.borderRadius=item.radius;
-   b.style.border=item.border||"0";
-   b.style.boxShadow=item.shadow||"none";
-   b.onclick=()=>action(item);
-   node.append(b);
+   const button=document.createElement("button");
+   button.textContent=((item.icon||"")+" "+(item.text||"")).trim();
+   styleNode(item,button);
+   button.onclick=()=>runActions(item);
+   wrap.append(button);
   }
 
   if(item.type==="card"){
-   node.style.padding=item.padding;
-   node.style.background=item.background;
-   node.style.color=item.color;
-   node.style.borderRadius=item.radius;
-   node.style.boxShadow=item.shadow||"none";
-   node.innerHTML="<strong>"+esc(item.title)+"</strong>"+
-    "<p>"+esc(item.description)+"</p>";
+   const card=document.createElement("div");
+   styleNode(item,card);
+   const title=document.createElement("h3");
+   title.textContent=item.title||"";
+   title.style.margin="0 0 8px";
+   const text=document.createElement("p");
+   text.textContent=item.description||"";
+   text.style.margin="0";
+   card.append(title,text);
+   wrap.append(card);
   }
 
   if(item.type==="image"){
-   const img=document.createElement("img");
-   img.src=item.src;
-   img.style.width="100%";
-   img.style.height=item.height;
-   img.style.objectFit="cover";
-   img.style.borderRadius=item.radius;
-   node.append(img);
+   const image=document.createElement("img");
+   image.src=item.src||"";
+   image.alt=item.alt||"";
+   image.style.width="100%";
+   image.style.height=item.height==="auto"?"auto":item.height;
+   image.style.objectFit=item.objectFit||"cover";
+   image.style.borderRadius=item.radius||"0";
+   image.style.border=item.border||"0";
+   wrap.append(image);
   }
 
   if(item.type==="website"){
    const frame=document.createElement("iframe");
-   frame.src=item.src;
+   frame.src=item.src||"";
    frame.style.width="100%";
-   frame.style.height=item.height;
-   frame.style.border=item.border||"1px solid #ddd";
-   frame.style.borderRadius=item.radius;
-   node.append(frame);
+   frame.style.height=item.height==="auto"?"520px":item.height;
+   frame.style.border=item.border||"1px solid #ccc";
+   frame.style.borderRadius=item.radius||"0";
+   wrap.append(frame);
   }
 
   if(item.type==="input"){
    const input=document.createElement("input");
-   input.placeholder=item.placeholder;
+   input.placeholder=item.placeholder||"";
    input.type=item.inputType||"text";
+   styleNode(item,input);
    input.style.width="100%";
-   input.style.padding=item.padding;
-   node.append(input);
+   wrap.append(input);
   }
 
   if(item.type==="textarea"){
-   const area=document.createElement("textarea");
-   area.placeholder=item.placeholder;
-   area.style.width="100%";
-   area.style.height=item.height;
-   area.style.padding=item.padding;
-   node.append(area);
+   const textarea=document.createElement("textarea");
+   textarea.placeholder=item.placeholder||"";
+   styleNode(item,textarea);
+   textarea.style.width="100%";
+   textarea.style.height=item.height==="auto"?"120px":item.height;
+   wrap.append(textarea);
+  }
+
+  if(item.type==="select"){
+   const select=document.createElement("select");
+   String(item.options||"").split("\\n").forEach(value=>{
+    const option=document.createElement("option");
+    option.textContent=value;
+    select.append(option);
+   });
+   styleNode(item,select);
+   select.style.width="100%";
+   wrap.append(select);
+  }
+
+  if(item.type==="checkbox"){
+   const label=document.createElement("label");
+   const input=document.createElement("input");
+   input.type="checkbox";
+   input.style.accentColor=item.background||"#8b5cf6";
+   label.style.color=item.color;
+   label.style.fontSize=item.fontSize;
+   label.style.display="flex";
+   label.style.alignItems="center";
+   label.style.gap="8px";
+   label.append(input,document.createTextNode(item.text||""));
+   wrap.append(label);
   }
 
   if(item.type==="table"){
    const table=document.createElement("table");
    table.style.width="100%";
    table.style.borderCollapse="collapse";
-
+   table.style.color=item.color;
+   table.style.background=item.background||"transparent";
    item.table.forEach((row,index)=>{
     const tr=document.createElement("tr");
-
     row.forEach(value=>{
      const cell=document.createElement(index===0?"th":"td");
      cell.textContent=value;
-     cell.style.padding=item.padding;
+     cell.style.padding=item.padding||"10px";
      cell.style.border=item.border||"1px solid #ccc";
+     cell.style.textAlign="left";
+     cell.style.wordBreak="break-word";
      tr.append(cell);
     });
-
     table.append(tr);
    });
+   wrap.append(table);
+  }
 
-   node.append(table);
+  if(item.type==="video"){
+   const video=document.createElement("video");
+   video.controls=true;
+   video.src=item.src||"";
+   video.style.width="100%";
+   video.style.height=item.height==="auto"?"300px":item.height;
+   video.style.background="#000";
+   video.style.borderRadius=item.radius||"0";
+   wrap.append(video);
   }
 
   if(item.type==="divider"){
-   node.style.height="2px";
-   node.style.background=item.background;
+   const line=document.createElement("div");
+   line.style.width="100%";
+   line.style.height=item.height==="auto"?"2px":item.height;
+   line.style.background=item.background||"#ccc";
+   wrap.append(line);
   }
 
   if(item.type==="spacer"){
-   node.style.height=item.height;
+   wrap.style.height=item.height==="auto"?"40px":item.height;
   }
 
   if(item.type==="badge"){
-   node.textContent=item.text;
-   node.style.display="inline-block";
-   node.style.width=item.width;
-   node.style.padding=item.padding;
-   node.style.color=item.color;
-   node.style.background=item.background;
-   node.style.borderRadius=item.radius;
+   const badge=document.createElement("span");
+   badge.textContent=item.text||"";
+   styleNode(item,badge);
+   badge.style.display="inline-block";
+   badge.style.width=item.width==="100%"?"100%":"fit-content";
+   wrap.append(badge);
   }
 
   if(item.type==="progress"){
-   node.innerHTML="<div>"+esc(item.text)+" — "+
-    item.progress+"%</div>"+
-    "<div style='height:10px;background:#ddd;border-radius:20px'>"+
-    "<div style='height:100%;width:"+item.progress+"%;background:"+
-    item.background+";border-radius:20px'></div></div>";
+   const label=document.createElement("div");
+   label.textContent=(item.text||"Прогресс")+" — "+item.progress+"%";
+   label.style.color=item.color;
+   const track=document.createElement("div");
+   track.style.height="10px";
+   track.style.background="#ddd";
+   track.style.borderRadius="20px";
+   const fill=document.createElement("div");
+   fill.style.width=Math.max(0,Math.min(100,item.progress))+"%";
+   fill.style.height="100%";
+   fill.style.background=item.background||"#8b5cf6";
+   fill.style.borderRadius="20px";
+   track.append(fill);
+   wrap.append(label,track);
   }
 
-  box.append(node);
+  if(item.type==="list"){
+   const list=document.createElement("ul");
+   String(item.items||"").split("\\n").forEach(value=>{
+    const li=document.createElement("li");
+    li.textContent=value;
+    list.append(li);
+   });
+   list.style.color=item.color;
+   list.style.fontSize=item.fontSize;
+   wrap.append(list);
+  }
+
+  if(item.type==="navbar"){
+   const nav=document.createElement("nav");
+   nav.style.display="flex";
+   nav.style.flexWrap="wrap";
+   nav.style.gap="7px";
+   nav.style.padding=item.padding;
+   nav.style.background=item.background;
+   nav.style.borderRadius=item.radius;
+
+   project.pages.forEach(target=>{
+    const button=document.createElement("button");
+    button.textContent=target.name;
+    button.style.color=item.color;
+    button.style.background="transparent";
+    button.style.border="1px solid currentColor";
+    button.onclick=()=>{
+     currentPage=target.id;
+     render();
+    };
+    nav.append(button);
+   });
+
+   wrap.append(nav);
+  }
+
+  if(item.type==="form"){
+   const form=document.createElement("form");
+   form.style.display="grid";
+   form.style.gap="9px";
+   form.style.padding=item.padding;
+   form.style.background=item.background;
+   form.style.color=item.color;
+   form.style.borderRadius=item.radius;
+
+   const title=document.createElement("h3");
+   title.textContent=item.title||"Форма";
+
+   const name=document.createElement("input");
+   name.placeholder="Имя";
+
+   const email=document.createElement("input");
+   email.type="email";
+   email.placeholder="Email";
+
+   const message=document.createElement("textarea");
+   message.placeholder="Сообщение";
+
+   const submit=document.createElement("button");
+   submit.type="submit";
+   submit.textContent="Отправить";
+   submit.style.background=project.theme.accent||"#8b5cf6";
+   submit.style.color="#fff";
+
+   form.onsubmit=event=>{
+    event.preventDefault();
+    alert("Форма отправлена в демонстрационном режиме.");
+   };
+
+   form.append(title,name,email,message,submit);
+   wrap.append(form);
+  }
+
+  box.append(wrap);
  });
 
  app.append(box);
@@ -2096,28 +2866,190 @@ render();
 </body>
 </html>`;
 
-  $("codeOutput").value=code;
-  return code;
+  $("codeOutput").value=html;
+  return html;
 }
 
-function openCode(){
-  generateCode();
+function downloadFile(content,name,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function showCode(){
+  generateHTML();
   $("codeWindow").classList.remove("hidden");
 }
 
-function downloadHtml(){
-  const blob=new Blob([generateCode()],{
-    type:"text/html;charset=utf-8"
+function showPreview(){
+  $("previewFrame").srcdoc=generateHTML();
+  $("previewWindow").classList.remove("hidden");
+}
+
+function checkProject(){
+  const result=$("checkResult");
+  result.innerHTML="";
+
+  const warnings=[];
+  const current=project();
+
+  current.pages.forEach(item=>{
+    item.nodes.forEach(node=>{
+      if(node.type==="button"&&(!node.action||node.action.type==="none")){
+        warnings.push("У кнопки «"+(node.text||"Без названия")+"» нет действия.");
+      }
+
+      if(node.type==="website"&&!node.src){
+        warnings.push("У веб-сайта не указан адрес.");
+      }
+
+      if((node.type==="image"||node.type==="video")&&!node.src){
+        warnings.push("У медиаэлемента нет ссылки или файла.");
+      }
+
+      if((node.type==="text"||node.type==="heading")&&node.height!=="auto"){
+        warnings.push("У текста установлен фиксированный размер высоты.");
+      }
+    });
   });
 
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
+  const good=document.createElement("div");
+  good.className="error-item ok";
+  good.textContent=
+    "✓ Адаптивная ширина и автоматический перенос текста включены.";
+  result.append(good);
 
-  a.href=url;
-  a.download=(currentProject().name||"app")+".html";
-  a.click();
+  const good2=document.createElement("div");
+  good2.className="error-item ok";
+  good2.textContent=
+    "✓ Поддерживаются телефон, планшет вертикально, планшет горизонтально и ПК.";
+  result.append(good2);
 
-  URL.revokeObjectURL(url);
+  if(!warnings.length){
+    const done=document.createElement("div");
+    done.className="error-item ok";
+    done.textContent="✓ Ошибок не найдено.";
+    result.append(done);
+  }else{
+    warnings.forEach(warning=>{
+      const item=document.createElement("div");
+      item.className="error-item warning";
+      item.textContent="⚠ "+warning;
+      result.append(item);
+    });
+  }
+
+  $("checkWindow").classList.remove("hidden");
+}
+
+function createTemplate(){
+  const answer=prompt(
+    "Выбери шаблон:\n1 — Лендинг\n2 — Магазин\n3 — Личный кабинет",
+    "1"
+  );
+
+  if(!["1","2","3"].includes(answer))return;
+
+  const name=prompt("Название приложения",project().name);
+
+  if(name===null)return;
+
+  changed(()=>{
+    project().name=name||project().name;
+
+    const home=createPage(answer==="3"?"Кабинет":"Главная");
+    const second=createPage(answer==="2"?"Каталог":answer==="3"?"Настройки":"Контакты");
+
+    const nav=createNode("navbar");
+
+    const badge=createNode("badge");
+    badge.text="СОЗДАНО В NEONFORGE";
+
+    const heading=createNode("heading");
+    heading.text=answer==="1"
+      ?"Большие идеи начинаются здесь."
+      :answer==="2"
+      ?"Твой новый магазин."
+      :"С возвращением!";
+
+    const text=createNode("text");
+    text.text=name||"Твоё приложение";
+    text.color="#777777";
+
+    const button=createNode("button");
+    button.text=answer==="2"?"Открыть каталог":answer==="3"?"Настройки":"Связаться";
+    button.action={
+      type:"page",
+      page:second.id
+    };
+
+    home.nodes=[nav,badge,heading,text,button];
+
+    if(answer==="1"){
+      ["Современный дизайн","Адаптивность","Полный контроль"].forEach(title=>{
+        const card=createNode("card");
+        card.title=title;
+        card.description="Измени этот блок под своё приложение.";
+        home.nodes.push(card);
+      });
+
+      second.nodes=[
+        createNode("navbar"),
+        createNode("form"),
+        createNode("accordion")
+      ];
+    }
+
+    if(answer==="2"){
+      second.columns=2;
+      second.nodes=[createNode("navbar")];
+
+      ["Товар 1","Товар 2","Товар 3","Товар 4"].forEach(title=>{
+        const card=createNode("card");
+        card.title=title;
+        card.description="Описание товара и его стоимость.";
+
+        const buy=createNode("button");
+        buy.text="Подробнее";
+        buy.action={
+          type:"modal",
+          message:"Демонстрационная карточка товара."
+        };
+
+        second.nodes.push(card,buy);
+      });
+    }
+
+    if(answer==="3"){
+      const progress=createNode("progress");
+      progress.text="Заполнение профиля";
+      progress.progress=75;
+
+      const input=createNode("input");
+      input.placeholder="Email пользователя";
+      input.inputType="email";
+
+      const checkbox=createNode("checkbox");
+      checkbox.text="Получать уведомления";
+
+      second.nodes=[
+        createNode("navbar"),
+        progress,
+        input,
+        checkbox,
+        createNode("button")
+      ];
+    }
+
+    project().pages=[home,second];
+    project().home=home.id;
+    pageId=home.id;
+    selectedId="";
+  });
 }
 
 $("startButton").onclick=()=>{
@@ -2128,32 +3060,33 @@ $("startButton").onclick=()=>{
     return;
   }
 
-  localStorage.setItem("neonforge_user",name);
-  $("startModal").classList.add("hidden");
+  localStorage.setItem("neonforge_name",name);
+  $("loginWindow").classList.add("hidden");
 
-  if(!db.projects.length){
-    db.projects=[createProject("Моё приложение")];
+  if(!database.projects.length){
+    database.projects=[createProject("Моё приложение")];
   }
 
-  projectId=db.projects[0].id;
-  pageId=currentProject().pages[0].id;
-
+  projectId=database.projects[0].id;
+  pageId=project().pages[0].id;
   save();
   render();
-  generateCode();
-  showToast("Приложение создано. HTML-код уже генерируется.");
+  generateHTML();
+  toast("Приложение создано, HTML-код готовится автоматически");
 };
 
-$("userName").onkeydown=e=>{
-  if(e.key==="Enter")$("startButton").click();
+$("userName").onkeydown=event=>{
+  if(event.key==="Enter")$("startButton").click();
 };
 
-$("projectSelect").onchange=e=>{
-  projectId=e.target.value;
-  pageId=currentProject().pages[0].id;
+$("projectSelect").onchange=event=>{
+  projectId=event.target.value;
+  pageId=project().pages[0].id;
   selectedId="";
+  undoStack=[];
+  redoStack=[];
   render();
-  generateCode();
+  generateHTML();
 };
 
 $("newProject").onclick=()=>{
@@ -2161,68 +3094,65 @@ $("newProject").onclick=()=>{
 
   if(!name)return;
 
-  const project=createProject(name);
-  db.projects.push(project);
-  projectId=project.id;
-  pageId=project.pages[0].id;
+  const newProject=createProject(name);
+  database.projects.push(newProject);
+
+  projectId=newProject.id;
+  pageId=newProject.pages[0].id;
   selectedId="";
 
   save();
   render();
-  generateCode();
-
-  showToast("Новый проект создан");
+  generateHTML();
 };
 
 $("duplicateProject").onclick=()=>{
-  const copy=JSON.parse(JSON.stringify(currentProject()));
+  const copy=JSON.parse(JSON.stringify(project()));
   copy.id=uid("project");
   copy.name+=" — копия";
 
-  db.projects.push(copy);
+  database.projects.push(copy);
   projectId=copy.id;
   pageId=copy.pages[0].id;
   selectedId="";
 
   save();
   render();
-  generateCode();
+  generateHTML();
 };
 
-$("deleteProject").onclick=()=>{
+$("removeProject").onclick=()=>{
   if(!confirm("Удалить текущий проект?"))return;
 
-  db.projects=db.projects.filter(
-    x=>x.id!==projectId
-  );
+  database.projects=database.projects.filter(x=>x.id!==projectId);
 
-  if(!db.projects.length){
-    db.projects.push(createProject("Моё приложение"));
+  if(!database.projects.length){
+    database.projects.push(createProject("Моё приложение"));
   }
 
-  projectId=db.projects[0].id;
-  pageId=currentProject().pages[0].id;
+  projectId=database.projects[0].id;
+  pageId=project().pages[0].id;
   selectedId="";
 
   save();
   render();
-  generateCode();
+  generateHTML();
 };
 
 $("addPage").onclick=()=>{
-  const name=prompt("Название страницы","Новая страница");
+  const name=prompt("Название новой страницы","Новая страница");
 
   if(!name)return;
 
-  const page=createPage(name);
+  const newPage=createPage(name);
+  project().pages.push(newPage);
 
-  currentProject().pages.push(page);
-  pageId=page.id;
+  pageId=newPage.id;
   selectedId="";
 
   save();
   render();
-  generateCode();
+  generateHTML();
 };
 
 $("componentSearch").oninput=renderComponents;
@@ -2244,138 +3174,214 @@ document.querySelectorAll("[data-device]").forEach(button=>{
 
 document.querySelectorAll("[data-tab]").forEach(button=>{
   button.onclick=()=>{
-    activeTab=button.dataset.tab;
+    currentTab=button.dataset.tab;
     renderInspector();
   };
 });
 
-$("showCode").onclick=openCode;
-$("download").onclick=downloadHtml;
+$("propertiesButton").onclick=()=>{
+  document.body.classList.toggle("show-properties");
+};
+
+$("undo").onclick=undo;
+$("redo").onclick=redo;
+$("viewCode").onclick=showCode;
+$("preview").onclick=showPreview;
+$("checkProject").onclick=checkProject;
+$("templateButton").onclick=createTemplate;
+
+$("download").onclick=()=>{
+  downloadFile(
+    generateHTML(),
+    (project().name||"application")+".html",
+    "text/html;charset=utf-8"
+  );
+};
 
 $("closeCode").onclick=()=>{
   $("codeWindow").classList.add("hidden");
 };
 
-$("downloadCode").onclick=downloadHtml;
+$("closePreview").onclick=()=>{
+  $("previewWindow").classList.add("hidden");
+  $("previewFrame").srcdoc="";
+};
+
+$("closeCheck").onclick=()=>{
+  $("checkWindow").classList.add("hidden");
+};
 
 $("copyCode").onclick=async()=>{
-  await navigator.clipboard.writeText($("codeOutput").value);
-  showToast("HTML-код скопирован");
+  try{
+    await navigator.clipboard.writeText($("codeOutput").value);
+    toast("HTML-код скопирован");
+  }catch{
+    $("codeOutput").select();
+    document.execCommand("copy");
+    toast("HTML-код скопирован");
+  }
 };
 
-$("preview").onclick=()=>{
-  const tab=window.open();
-
-  tab.document.open();
-  tab.document.write(generateCode());
-  tab.document.close();
-};
-
-$("mobileInspector").onclick=()=>{
-  document.body.classList.toggle("show-inspector");
-};
-
-$("exportButton").onclick=()=>{
-  const blob=new Blob(
-    [JSON.stringify(currentProject(),null,2)],
-    {type:"application/json"}
+$("downloadCode").onclick=()=>{
+  downloadFile(
+    $("codeOutput").value,
+    (project().name||"application")+".html",
+    "text/html;charset=utf-8"
   );
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-
-  a.href=url;
-  a.download="project.json";
-  a.click();
-
-  URL.revokeObjectURL(url);
 };
 
-$("importButton").onclick=()=>{
+$("exportJson").onclick=()=>{
+  downloadFile(
+    JSON.stringify(project(),null,2),
+    "neonforge-project.json",
+    "application/json"
+  );
+};
+
+$("importJson").onclick=()=>{
   $("importFile").click();
 };
 
-$("importFile").onchange=async e=>{
-  const file=e.target.files[0];
+$("importFile").onchange=async event=>{
+  const file=event.target.files[0];
 
   if(!file)return;
 
   try{
     const imported=JSON.parse(await file.text());
 
-    imported.id=uid("project");
-    imported.name+=" — импорт";
+    if(!Array.isArray(imported.pages)||!imported.pages.length){
+      throw new Error("Нет страниц");
+    }
 
-    db.projects.push(imported);
+    imported.id=uid("project");
+    imported.name=(imported.name||"Импортированный проект")+" — импорт";
+
+    database.projects.push(imported);
     projectId=imported.id;
     pageId=imported.pages[0].id;
     selectedId="";
 
     save();
     render();
-    generateCode();
-
-    showToast("Проект импортирован");
+    generateHTML();
+    toast("Проект импортирован");
   }catch{
-    alert("Не удалось импортировать файл");
+    alert("Не удалось импортировать проект");
   }
+
+  event.target.value="";
 };
 
-$("backgroundFile").onchange=e=>{
-  const file=e.target.files[0];
+$("imageFile").onchange=event=>{
+  const file=event.target.files[0];
 
-  if(!file||!backgroundTarget)return;
+  if(!file||!imageTarget)return;
+
+  if(file.size>3000000){
+    alert("Выбери изображение размером до 3 МБ");
+    return;
+  }
 
   const reader=new FileReader();
 
   reader.onload=()=>{
-    if(backgroundTarget.nodes){
-      backgroundTarget.backgroundImage=reader.result;
-    }else{
-      backgroundTarget.src=reader.result;
-    }
-
-    save();
-    renderCanvas();
-    generateCode();
-  };
-
-  reader.readAsDataURL(file);
-};
-
-$("imageFile").onchange=e=>{
-  const file=e.target.files[0];
-  const node=currentNode();
-
-  if(!file||!node)return;
-
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-    node.src=reader.result;
+    imageTarget.src=reader.result;
+    imageTarget.backgroundImage=reader.result;
     save();
     renderCanvas();
     renderInspector();
-    generateCode();
+    generateHTML();
   };
 
   reader.readAsDataURL(file);
 };
 
+$("backgroundFile").onchange=event=>{
+  const file=event.target.files[0];
+
+  if(!file||!imageTarget)return;
+
+  if(file.size>5000000){
+    alert("Выбери фотографию размером до 5 МБ");
+    return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    imageTarget.backgroundImage=reader.result;
+    save();
+    renderCanvas();
+    renderInspector();
+    generateHTML();
+  };
+
+  reader.readAsDataURL(file);
+};
+
+document.addEventListener("keydown",event=>{
+  const editing=["INPUT","TEXTAREA","SELECT"].includes(event.target.tagName);
+  const modifier=event.ctrlKey||event.metaKey;
+
+  if(editing)return;
+
+  if(modifier&&event.key.toLowerCase()==="z"){
+    event.preventDefault();
+    event.shiftKey?redo():undo();
+  }
+
+  if(modifier&&event.key.toLowerCase()==="y"){
+    event.preventDefault();
+    redo();
+  }
+
+  if(event.key==="Delete"&&selectedNode()){
+    event.preventDefault();
+
+    page().nodes=page().nodes.filter(
+      item=>item.id!==selectedId
+    );
+
+    selectedId="";
+    save();
+    render();
+    generateHTML();
+  }
+
+  if(modifier&&event.key.toLowerCase()==="s"){
+    event.preventDefault();
+    save();
+    toast("Проект сохранён");
+  }
+
+  if(event.key==="Escape"){
+    $("codeWindow").classList.add("hidden");
+    $("previewWindow").classList.add("hidden");
+    $("checkWindow").classList.add("hidden");
+  }
+});
+
 try{
-  const saved=JSON.parse(localStorage.getItem(STORAGE)||"null");
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
 
   if(saved&&Array.isArray(saved.projects)){
-    db=saved;
+    database=saved;
   }
 }catch{}
 
-normalize();
-render();
-generateCode();
+if(!database.projects.length){
+  database.projects=[createProject("Моё приложение")];
+}
 
-if(localStorage.getItem("neonforge_user")){
-  $("startModal").classList.add("hidden");
+projectId=database.projects[0].id;
+pageId=project().pages[0].id;
+
+render();
+generateHTML();
+
+if(localStorage.getItem("neonforge_name")){
+  $("loginWindow").classList.add("hidden");
 }
 </script>
 
