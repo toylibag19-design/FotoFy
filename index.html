@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090a0f" />
-  <title>MiniOS — вход</title>
+  <meta name="theme-color" content="#090a10" />
+  <title>MiniOS</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
-      --bg: #08090d;
-      --panel: rgba(20, 22, 31, .86);
-      --panel-soft: #151722;
-      --text: #f8f9fc;
-      --muted: #969bab;
+      --bg: #080910;
+      --card: rgba(21, 24, 36, .88);
+      --card-soft: #151824;
+      --text: #f8f9ff;
+      --muted: #969caf;
       --line: rgba(255,255,255,.1);
-      --accent: #765dff;
-      --accent-2: #ae6cff;
-      --success: #36d998;
-      --danger: #ff637e;
-      --shadow: 0 25px 100px rgba(0,0,0,.42);
-      --radius: 25px;
+      --accent: #7661ff;
+      --accent-2: #aa6bff;
+      --green: #3cdaa0;
+      --red: #ff637d;
+      --shadow: 0 25px 90px rgba(0,0,0,.42);
     }
 
     * {
@@ -34,8 +33,8 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 5% 5%, rgba(118,93,255,.28), transparent 30%),
-        radial-gradient(circle at 95% 15%, rgba(174,108,255,.2), transparent 28%),
+        radial-gradient(circle at 0% 0%, rgba(118,97,255,.28), transparent 30%),
+        radial-gradient(circle at 100% 15%, rgba(170,107,255,.2), transparent 27%),
         var(--bg);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -49,19 +48,21 @@
       cursor: pointer;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     .icon {
       width: 19px;
       height: 19px;
-      stroke: currentColor;
       fill: none;
+      stroke: currentColor;
       stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    /* Intro */
 
     .splash {
       position: fixed;
@@ -69,15 +70,15 @@
       z-index: 1000;
       display: grid;
       place-items: center;
-      background: #07080c;
-      animation: splashOut .7s 1.25s forwards;
+      background: #07080d;
+      animation: splashHide .7s 1.3s forwards;
     }
 
-    .splash-logo {
+    .splash-content {
       display: flex;
       align-items: center;
       gap: 13px;
-      animation: logoIntro 1.3s cubic-bezier(.2,.8,.2,1) forwards;
+      animation: logoAnimation 1.3s cubic-bezier(.2,.8,.2,1) forwards;
     }
 
     .logo-mark {
@@ -87,7 +88,7 @@
       place-items: center;
       border-radius: 16px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 60px rgba(118,93,255,.7);
+      box-shadow: 0 0 60px rgba(118,97,255,.7);
     }
 
     .logo-mark::after {
@@ -100,30 +101,34 @@
     }
 
     .splash-title {
+      color: white;
       font-size: 48px;
       font-weight: 850;
       letter-spacing: -3px;
     }
 
-    @keyframes logoIntro {
+    @keyframes logoAnimation {
       0% {
         opacity: 0;
-        transform: scale(.75);
+        transform: scale(.7);
       }
+
       30% {
         opacity: 1;
         transform: scale(1.06);
       }
+
       70% {
         transform: scale(1);
       }
+
       100% {
         opacity: 0;
         transform: translateY(-38vh) scale(.42);
       }
     }
 
-    @keyframes splashOut {
+    @keyframes splashHide {
       to {
         opacity: 0;
         visibility: hidden;
@@ -131,18 +136,20 @@
       }
     }
 
+    /* Auth */
+
     .auth-screen {
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 22px;
+      padding: 20px;
     }
 
     .auth-layout {
       width: min(1050px, 100%);
       display: grid;
-      grid-template-columns: 1fr 430px;
-      gap: 25px;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
       align-items: stretch;
     }
 
@@ -150,31 +157,31 @@
     .auth-card,
     .app-card,
     .stat-card,
-    .feature-card {
+    .tool-card {
       border: 1px solid var(--line);
-      background: var(--panel);
+      background: var(--card);
       backdrop-filter: blur(22px);
       box-shadow: var(--shadow);
     }
 
     .intro-panel {
       min-height: 570px;
-      padding: clamp(28px, 6vw, 65px);
-      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
-      position: relative;
+      padding: clamp(28px, 6vw, 65px);
+      border-radius: 26px;
     }
 
     .intro-panel::after {
       content: "";
       position: absolute;
-      width: 360px;
-      height: 360px;
+      width: 370px;
+      height: 370px;
       right: -120px;
-      bottom: -140px;
+      bottom: -145px;
       border: 1px solid rgba(255,255,255,.13);
       border-radius: 50%;
       box-shadow:
@@ -208,7 +215,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #ab9bff;
+      color: #ad9fff;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 1.6px;
@@ -219,8 +226,8 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 14px var(--success);
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
     }
 
     h1 {
@@ -247,9 +254,20 @@
 
     .feature-card {
       padding: 15px;
+      border: 1px solid var(--line);
       border-radius: 18px;
       background: rgba(255,255,255,.045);
-      box-shadow: none;
+    }
+
+    .feature-icon,
+    .tool-icon {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
 
     .feature-card strong {
@@ -265,24 +283,14 @@
       line-height: 1.4;
     }
 
-    .feature-icon {
-      width: 37px;
-      height: 37px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      color: white;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    }
-
     .auth-card {
       align-self: center;
       padding: 28px;
-      border-radius: var(--radius);
+      border-radius: 26px;
     }
 
     .auth-heading {
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .auth-heading h2 {
@@ -293,8 +301,8 @@
 
     .auth-heading p {
       color: var(--muted);
-      line-height: 1.5;
       font-size: 14px;
+      line-height: 1.5;
     }
 
     .auth-tabs {
@@ -332,7 +340,7 @@
     }
 
     .field label {
-      color: #c9cbd4;
+      color: #cdd0da;
       font-size: 13px;
       font-weight: 700;
     }
@@ -351,7 +359,7 @@
 
     .field input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(118,93,255,.14);
+      box-shadow: 0 0 0 4px rgba(118,97,255,.15);
     }
 
     .password-wrap {
@@ -359,15 +367,15 @@
     }
 
     .password-wrap input {
-      padding-right: 48px;
+      padding-right: 50px;
     }
 
     .password-toggle {
       position: absolute;
       top: 50%;
-      right: 10px;
-      width: 31px;
-      height: 31px;
+      right: 9px;
+      width: 33px;
+      height: 33px;
       display: grid;
       place-items: center;
       color: var(--muted);
@@ -377,8 +385,8 @@
       transform: translateY(-50%);
     }
 
-    .main-btn,
-    .secondary-btn {
+    .main-button,
+    .secondary-button {
       min-height: 49px;
       display: inline-flex;
       align-items: center;
@@ -390,21 +398,21 @@
       transition: .25s;
     }
 
-    .main-btn {
+    .main-button {
       color: white;
       border: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 13px 28px rgba(118,93,255,.28);
+      box-shadow: 0 13px 28px rgba(118,97,255,.28);
     }
 
-    .secondary-btn {
+    .secondary-button {
       color: var(--text);
       border: 1px solid var(--line);
       background: transparent;
     }
 
-    .main-btn:hover,
-    .secondary-btn:hover {
+    .main-button:hover,
+    .secondary-button:hover {
       transform: translateY(-2px);
     }
 
@@ -416,11 +424,11 @@
     }
 
     .message.error {
-      color: var(--danger);
+      color: var(--red);
     }
 
     .message.success {
-      color: var(--success);
+      color: var(--green);
     }
 
     .auth-footer {
@@ -430,6 +438,8 @@
       line-height: 1.5;
       text-align: center;
     }
+
+    /* App */
 
     .app-screen {
       min-height: 100vh;
@@ -449,7 +459,7 @@
       padding: 13px 15px;
       border: 1px solid var(--line);
       border-radius: 21px;
-      background: var(--panel);
+      background: var(--card);
       backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
     }
@@ -475,6 +485,7 @@
 
     .user-email {
       overflow: hidden;
+      max-width: 230px;
       text-overflow: ellipsis;
       white-space: nowrap;
       font-size: 13px;
@@ -491,20 +502,18 @@
       padding: 30px 0 100px;
     }
 
-    .welcome-card {
+    .app-card {
       position: relative;
       min-height: 280px;
-      padding: clamp(25px, 6vw, 55px);
       overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
+      padding: clamp(25px, 6vw, 55px);
+      border-radius: 26px;
       background:
-        linear-gradient(125deg, rgba(118,93,255,.26), transparent 52%),
-        var(--panel);
-      box-shadow: var(--shadow);
+        linear-gradient(125deg, rgba(118,97,255,.26), transparent 52%),
+        var(--card);
     }
 
-    .welcome-card h2 {
+    .app-card h2 {
       max-width: 720px;
       margin: 18px 0 12px;
       font-size: clamp(35px, 6vw, 68px);
@@ -512,7 +521,7 @@
       letter-spacing: -4px;
     }
 
-    .welcome-card p {
+    .app-card p {
       max-width: 600px;
       color: var(--muted);
       line-height: 1.6;
@@ -539,12 +548,11 @@
     .stat-card strong {
       display: block;
       margin-top: 8px;
-      font-size: 27px;
-      letter-spacing: -1px;
+      font-size: 25px;
     }
 
     .stat-card small {
-      color: var(--success);
+      color: var(--green);
     }
 
     .tools {
@@ -554,39 +562,30 @@
       margin-top: 22px;
     }
 
-    .tool {
-      min-height: 130px;
+    .tool-card {
+      min-height: 135px;
       padding: 18px;
       text-align: left;
       color: var(--text);
-      border: 1px solid var(--line);
       border-radius: 19px;
-      background: var(--panel);
       transition: .25s;
     }
 
-    .tool:hover {
+    .tool-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(118,93,255,.7);
+      border-color: rgba(118,97,255,.7);
     }
 
-    .tool-icon {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 19px;
-      border-radius: 13px;
-      color: white;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .tool-card .tool-icon {
+      margin-bottom: 18px;
     }
 
-    .tool strong {
+    .tool-card strong {
       display: block;
       font-size: 15px;
     }
 
-    .tool p {
+    .tool-card p {
       margin-top: 5px;
       color: var(--muted);
       font-size: 12px;
@@ -638,13 +637,8 @@
         gap: 12px;
       }
 
-      .feature-card .feature-icon {
-        flex: 0 0 auto;
-        margin: 0;
-      }
-
       .feature-card strong {
-        margin: 0;
+        margin-top: 0;
       }
 
       .feature-card p {
@@ -655,16 +649,15 @@
         padding: 21px;
       }
 
-      .stats,
-      .tools {
-        grid-template-columns: 1fr 1fr;
+      .user-email {
+        max-width: 130px;
       }
 
-      .app-topbar .secondary-btn {
+      .app-topbar .secondary-button {
         padding: 0 11px;
       }
 
-      .app-topbar .secondary-btn span {
+      .app-topbar .secondary-button span {
         display: none;
       }
     }
@@ -672,15 +665,18 @@
 </head>
 
 <body>
+
   <div class="splash">
-    <div class="splash-logo">
+    <div class="splash-content">
       <div class="logo-mark"></div>
       <div class="splash-title">MiniOS</div>
     </div>
   </div>
 
+  <!-- Страница входа -->
   <section class="auth-screen" id="authScreen">
     <div class="auth-layout">
+
       <div class="intro-panel">
         <div>
           <div class="brand">
@@ -688,7 +684,7 @@
             <span>MiniOS</span>
           </div>
 
-          <div class="eyebrow" style="margin-top: 70px;">
+          <div class="eyebrow" style="margin-top:70px;">
             <span class="status-dot"></span>
             Personal digital space
           </div>
@@ -696,8 +692,8 @@
           <h1>Твой второй цифровой мир.</h1>
 
           <p class="intro-text">
-            Войди в MiniOS, чтобы получить личное пространство для музыки,
-            видео, галереи, Reels и виртуального помощника.
+            Создай личный аккаунт MiniOS и получи собственное пространство
+            для музыки, галереи, видео, Reels и виртуального помощника.
           </p>
         </div>
 
@@ -707,8 +703,8 @@
               <svg class="icon"><use href="#i-lock"></use></svg>
             </div>
             <div>
-              <strong>Личное пространство</strong>
-              <p>Каждый пользователь видит только свою сессию.</p>
+              <strong>Личный доступ</strong>
+              <p>Твои данные отделены от других пользователей.</p>
             </div>
           </div>
 
@@ -717,8 +713,8 @@
               <svg class="icon"><use href="#i-cloud"></use></svg>
             </div>
             <div>
-              <strong>Сохранение входа</strong>
-              <p>Повторно вводить пароль при каждом запуске не нужно.</p>
+              <strong>Сессия сохраняется</strong>
+              <p>Не нужно входить заново после перезагрузки.</p>
             </div>
           </div>
 
@@ -727,8 +723,8 @@
               <svg class="icon"><use href="#i-spark"></use></svg>
             </div>
             <div>
-              <strong>MiniOS Assistant</strong>
-              <p>Персональный помощник внутри приложения.</p>
+              <strong>Nova Assistant</strong>
+              <p>Персональный помощник внутри MiniOS.</p>
             </div>
           </div>
         </div>
@@ -770,13 +766,18 @@
                 required
               />
 
-              <button class="password-toggle" type="button" id="passwordToggle">
+              <button
+                class="password-toggle"
+                type="button"
+                id="passwordToggle"
+                aria-label="Показать пароль"
+              >
                 <svg class="icon"><use href="#i-eye"></use></svg>
               </button>
             </div>
           </div>
 
-          <div class="field hidden" id="confirmPasswordField">
+          <div class="field hidden" id="confirmField">
             <label for="confirmPassword">Повтори пароль</label>
             <input
               id="confirmPassword"
@@ -789,22 +790,25 @@
 
           <div class="message" id="authMessage"></div>
 
-          <button class="main-btn" type="submit" id="submitButton">
+          <button class="main-button" type="submit" id="submitButton">
             Войти в MiniOS
             <svg class="icon"><use href="#i-arrow"></use></svg>
           </button>
         </form>
 
         <div class="auth-footer">
-          Используя MiniOS, ты создаёшь отдельную учётную запись.
-          Не передавай пароль другим людям.
+          Регистрация выполняется без подтверждения почты.
+          Используй настоящий пароль и не передавай его другим людям.
         </div>
       </div>
+
     </div>
   </section>
 
+  <!-- Приложение после входа -->
   <section class="app-screen hidden" id="appScreen">
     <div class="app-shell">
+
       <header class="app-topbar">
         <div class="brand">
           <div class="logo-mark"></div>
@@ -813,20 +817,22 @@
 
         <div class="user-info">
           <div class="user-avatar" id="userAvatar">M</div>
+
           <div>
             <div class="user-email" id="userEmail">user@example.com</div>
             <div class="user-label">Личное пространство</div>
           </div>
         </div>
 
-        <button class="secondary-btn" id="logoutButton">
+        <button class="secondary-button" id="logoutButton">
           <svg class="icon"><use href="#i-logout"></use></svg>
           <span>Выйти</span>
         </button>
       </header>
 
       <main class="app-content">
-        <section class="welcome-card">
+
+        <section class="app-card">
           <div class="eyebrow">
             <span class="status-dot"></span>
             Система готова
@@ -835,27 +841,27 @@
           <h2>Добро пожаловать в MiniOS.</h2>
 
           <p>
-            Это твоя личная цифровая среда. Здесь будут храниться твои настройки,
-            музыка, видео, галерея, лента и история помощника.
+            Ты вошёл в личное пространство. Здесь будут находиться твои музыка,
+            галерея, Reels, настройки, лента и виртуальный помощник.
           </p>
         </section>
 
         <section class="stats">
           <div class="stat-card">
-            <span>Состояние аккаунта</span>
+            <span>Аккаунт</span>
             <strong>Активен</strong>
-            <small>Защищённая сессия</small>
+            <small>Сессия сохранена</small>
           </div>
 
           <div class="stat-card">
             <span>Музыка</span>
-            <strong id="musicCount">0</strong>
+            <strong>0</strong>
             <small>локальных треков</small>
           </div>
 
           <div class="stat-card">
             <span>Галерея</span>
-            <strong id="galleryCount">0</strong>
+            <strong>0</strong>
             <small>локальных файлов</small>
           </div>
 
@@ -867,7 +873,7 @@
         </section>
 
         <section class="tools">
-          <button class="tool" id="musicTool">
+          <button class="tool-card">
             <div class="tool-icon">
               <svg class="icon"><use href="#i-music"></use></svg>
             </div>
@@ -875,7 +881,7 @@
             <p>Треки, звуки, плейлисты и импорт файлов.</p>
           </button>
 
-          <button class="tool" id="galleryTool">
+          <button class="tool-card">
             <div class="tool-icon">
               <svg class="icon"><use href="#i-image"></use></svg>
             </div>
@@ -883,7 +889,7 @@
             <p>Фото и видео только в твоём пространстве.</p>
           </button>
 
-          <button class="tool" id="reelsTool">
+          <button class="tool-card">
             <div class="tool-icon">
               <svg class="icon"><use href="#i-play"></use></svg>
             </div>
@@ -891,7 +897,7 @@
             <p>Отдельная лента коротких видео.</p>
           </button>
 
-          <button class="tool" id="assistantTool">
+          <button class="tool-card">
             <div class="tool-icon">
               <svg class="icon"><use href="#i-spark"></use></svg>
             </div>
@@ -903,10 +909,12 @@
         <div class="app-footer">
           MiniOS account session is active.
         </div>
+
       </main>
     </div>
   </section>
 
+  <!-- SVG-иконки -->
   <svg width="0" height="0" style="position:absolute">
     <symbol id="i-arrow" viewBox="0 0 24 24">
       <path d="M5 12h14"/>
@@ -934,7 +942,7 @@
 
     <symbol id="i-logout" viewBox="0 0 24 24">
       <path d="M10 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/>
-      <path d="M14 8l4 4-4 4"/>
+      <path d="m14 8 4 4-4 4"/>
       <path d="M8 12h10"/>
     </symbol>
 
@@ -957,19 +965,20 @@
   </svg>
 
   <script>
-    const SUPABASE_URL = "https://zxviqnwlzihunajbaful.supabase.co";
+    const SUPABASE_URL =
+      "https://zxviqnwlzihunajbaful.supabase.co";
+
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_sb47TyjzC9V6w0l3XMI_VA_iPPq577I";
 
-    const { createClient } = supabase;
-    const client = createClient(
+    const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_PUBLISHABLE_KEY,
       {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true
+          detectSessionInUrl: false
         }
       }
     );
@@ -983,37 +992,36 @@
     const authSubtitle = document.getElementById("authSubtitle");
     const authMessage = document.getElementById("authMessage");
     const submitButton = document.getElementById("submitButton");
-    const confirmPasswordField = document.getElementById("confirmPasswordField");
+    const confirmField = document.getElementById("confirmField");
     const confirmPassword = document.getElementById("confirmPassword");
     const loginTab = document.getElementById("loginTab");
     const registerTab = document.getElementById("registerTab");
     const password = document.getElementById("password");
     const passwordToggle = document.getElementById("passwordToggle");
 
-    function setMessage(text, type = "") {
+    function showMessage(text, type = "") {
       authMessage.textContent = text;
       authMessage.className = `message ${type}`;
     }
 
-    function setMode(mode) {
+    function setAuthMode(mode) {
       authMode = mode;
-      setMessage("");
 
-      const isRegister = mode === "register";
+      const register = mode === "register";
 
-      loginTab.classList.toggle("active", !isRegister);
-      registerTab.classList.toggle("active", isRegister);
-      confirmPasswordField.classList.toggle("hidden", !isRegister);
+      loginTab.classList.toggle("active", !register);
+      registerTab.classList.toggle("active", register);
+      confirmField.classList.toggle("hidden", !register);
 
-      authTitle.textContent = isRegister
+      authTitle.textContent = register
         ? "Создание аккаунта"
         : "Вход в MiniOS";
 
-      authSubtitle.textContent = isRegister
+      authSubtitle.textContent = register
         ? "Создай личное пространство MiniOS."
         : "Войди в своё личное пространство.";
 
-      submitButton.innerHTML = isRegister
+      submitButton.innerHTML = register
         ? `Создать аккаунт
            <svg class="icon"><use href="#i-arrow"></use></svg>`
         : `Войти в MiniOS
@@ -1021,19 +1029,18 @@
 
       password.setAttribute(
         "autocomplete",
-        isRegister ? "new-password" : "current-password"
+        register ? "new-password" : "current-password"
       );
-    }
 
-    function getInitial(email) {
-      return (email || "M").trim().charAt(0).toUpperCase();
+      showMessage("");
     }
 
     function openApp(user) {
       const email = user?.email || "user@example.com";
 
       document.getElementById("userEmail").textContent = email;
-      document.getElementById("userAvatar").textContent = getInitial(email);
+      document.getElementById("userAvatar").textContent =
+        email.charAt(0).toUpperCase();
 
       authScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
@@ -1044,37 +1051,47 @@
       authScreen.classList.remove("hidden");
     }
 
-    async function handleRegister(email, passwordValue) {
-      const confirmationUrl = window.location.origin + window.location.pathname;
+    async function registerUser(email, passwordValue) {
+      /*
+        Важно:
+        emailRedirectTo специально отсутствует.
+        При отключённом Confirm Email регистрация сразу создаёт сессию.
+      */
 
-      const { data, error } = await client.auth.signUp({
-        email,
-        password: passwordValue,
-        options: {
-          emailRedirectTo: confirmationUrl
-        }
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: passwordValue
       });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
 
       if (data.session && data.user) {
         openApp(data.user);
         return;
       }
 
-      setMessage(
-        "Аккаунт создан. Проверь почту и подтверди адрес, если подтверждение включено в настройках Supabase.",
-        "success"
+      /*
+        Если сессии нет, значит Confirm Email всё ещё включён
+        в настройках Supabase.
+      */
+      showMessage(
+        "Аккаунт создан, но Supabase всё ещё требует подтверждение почты. Отключи Confirm Email в настройках проекта.",
+        "error"
       );
     }
 
-    async function handleLogin(email, passwordValue) {
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password: passwordValue
-      });
+    async function loginUser(email, passwordValue) {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: passwordValue
+        });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
 
       if (data.user) {
         openApp(data.user);
@@ -1089,77 +1106,79 @@
       const confirmValue = confirmPassword.value;
 
       if (!email || !passwordValue) {
-        setMessage("Заполни электронную почту и пароль.", "error");
-        return;
-      }
-
-      if (authMode === "register" && passwordValue !== confirmValue) {
-        setMessage("Пароли не совпадают.", "error");
+        showMessage("Заполни email и пароль.", "error");
         return;
       }
 
       if (passwordValue.length < 6) {
-        setMessage("Пароль должен содержать минимум 6 символов.", "error");
+        showMessage("Пароль должен содержать минимум 6 символов.", "error");
+        return;
+      }
+
+      if (authMode === "register" && passwordValue !== confirmValue) {
+        showMessage("Пароли не совпадают.", "error");
         return;
       }
 
       submitButton.disabled = true;
-      submitButton.style.opacity = ".65";
-      setMessage("Проверяем данные...");
+      submitButton.style.opacity = ".6";
+      showMessage("Проверяем данные...");
 
       try {
         if (authMode === "register") {
-          await handleRegister(email, passwordValue);
+          await registerUser(email, passwordValue);
         } else {
-          await handleLogin(email, passwordValue);
+          await loginUser(email, passwordValue);
         }
       } catch (error) {
         console.error(error);
-        setMessage(error.message || "Не удалось выполнить операцию.", "error");
+
+        let message = error?.message || "Произошла ошибка.";
+
+        if (message.toLowerCase().includes("invalid login credentials")) {
+          message = "Неверный email или пароль.";
+        }
+
+        if (message.toLowerCase().includes("user already registered")) {
+          message = "Этот email уже зарегистрирован. Попробуй войти.";
+        }
+
+        showMessage(message, "error");
       } finally {
         submitButton.disabled = false;
         submitButton.style.opacity = "1";
       }
     });
 
-    loginTab.addEventListener("click", () => setMode("login"));
-    registerTab.addEventListener("click", () => setMode("register"));
+    loginTab.addEventListener("click", () => {
+      setAuthMode("login");
+    });
+
+    registerTab.addEventListener("click", () => {
+      setAuthMode("register");
+    });
 
     passwordToggle.addEventListener("click", () => {
-      const isPassword = password.type === "password";
-      password.type = isPassword ? "text" : "password";
+      const hidden = password.type === "password";
+      password.type = hidden ? "text" : "password";
     });
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      const { error } = await client.auth.signOut();
+    document
+      .getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        const { error } = await supabaseClient.auth.signOut();
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+        if (error) {
+          showMessage(error.message, "error");
+          return;
+        }
 
-      openAuth();
-      authForm.reset();
-      setMode("login");
-    });
+        authForm.reset();
+        setAuthMode("login");
+        openAuth();
+      });
 
-    document.getElementById("musicTool").addEventListener("click", () => {
-      alert("Раздел музыки подключается к основному интерфейсу MiniOS.");
-    });
-
-    document.getElementById("galleryTool").addEventListener("click", () => {
-      alert("Раздел галереи подключается к основному интерфейсу MiniOS.");
-    });
-
-    document.getElementById("reelsTool").addEventListener("click", () => {
-      alert("Раздел Reels подключается к основному интерфейсу MiniOS.");
-    });
-
-    document.getElementById("assistantTool").addEventListener("click", () => {
-      alert("Nova Assistant подключается к отдельному модулю помощника.");
-    });
-
-    client.auth.onAuthStateChange((event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         openApp(session.user);
       } else {
@@ -1170,7 +1189,7 @@
     async function init() {
       const {
         data: { session }
-      } = await client.auth.getSession();
+      } = await supabaseClient.auth.getSession();
 
       if (session?.user) {
         openApp(session.user);
