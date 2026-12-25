@@ -1,3389 +1,1798 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090a0f">
-<title>NeonForge App Builder</title>
-
-<style>
-:root{
-  --bg:#08090d;
-  --panel:#101219;
-  --panel2:#171923;
-  --panel3:#202331;
-  --line:#2c3040;
-  --text:#f7f7fb;
-  --muted:#989caf;
-  --purple:#a855f7;
-  --purple2:#7c3aed;
-  --purple3:#d8b4fe;
-  --green:#22c55e;
-  --red:#ef4444;
-  --yellow:#eab308;
-  --blue:#38bdf8;
-}
-
-*{
-  box-sizing:border-box;
-}
-
-html,
-body{
-  width:100%;
-  height:100%;
-  margin:0;
-  overflow:hidden;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-}
-
-body{
-  font-size:13px;
-}
-
-button,
-input,
-textarea,
-select{
-  font:inherit;
-}
-
-button{
-  cursor:pointer;
-}
-
-button,
-input,
-textarea,
-select{
-  color:var(--text);
-  background:#0b0d13;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:8px 10px;
-  outline:none;
-}
-
-button:hover,
-input:focus,
-textarea:focus,
-select:focus{
-  border-color:var(--purple);
-}
-
-button.primary{
-  color:#fff;
-  background:linear-gradient(135deg,var(--purple),var(--purple2));
-  border-color:#c094ff;
-  font-weight:700;
-}
-
-button.danger{
-  color:#ffbec7;
-  background:#35151c;
-  border-color:#722936;
-}
-
-button.success{
-  color:#c8ffd8;
-  background:#12351e;
-  border-color:#23763b;
-}
-
-button.small{
-  padding:5px 7px;
-  font-size:11px;
-}
-
-button.full{
-  width:100%;
-}
-
-.hidden{
-  display:none!important;
-}
-
-.app{
-  width:100%;
-  height:100vh;
-  display:grid;
-  grid-template-rows:54px 1fr;
-}
-
-.topbar{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:7px 10px;
-  background:#101219;
-  border-bottom:1px solid var(--line);
-  min-width:0;
-}
-
-.brand{
-  flex:0 0 auto;
-  font-size:18px;
-  font-weight:900;
-  letter-spacing:-.7px;
-  margin-right:6px;
-}
-
-.brand span{
-  color:var(--purple);
-}
-
-.topbar select{
-  width:165px;
-  height:32px;
-  padding:5px 8px;
-}
-
-.spacer{
-  flex:1;
-}
-
-.topbar button{
-  height:32px;
-  padding:5px 9px;
-  font-size:11px;
-  white-space:nowrap;
-}
-
-.device-switch{
-  display:flex;
-  gap:2px;
-  padding:3px;
-  background:#08090d;
-  border:1px solid var(--line);
-  border-radius:9px;
-}
-
-.device-switch button{
-  border:0;
-  color:var(--muted);
-  background:transparent;
-  padding:4px 8px;
-  height:25px;
-}
-
-.device-switch button.active{
-  color:#fff;
-  background:var(--purple2);
-}
-
-.workspace{
-  min-height:0;
-  display:grid;
-  grid-template-columns:220px minmax(0,1fr) 315px;
-}
-
-.left-panel,
-.right-panel{
-  min-height:0;
-  overflow:auto;
-  background:var(--panel);
-}
-
-.left-panel{
-  border-right:1px solid var(--line);
-}
-
-.right-panel{
-  border-left:1px solid var(--line);
-}
-
-.section{
-  padding:10px;
-  border-bottom:1px solid var(--line);
-}
-
-.section-title{
-  color:#c6c8d8;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  margin-bottom:8px;
-}
-
-.row{
-  display:flex;
-  gap:5px;
-  align-items:center;
-}
-
-.row>*{
-  min-width:0;
-}
-
-.pages{
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-}
-
-.page-row{
-  display:flex;
-  align-items:center;
-  gap:3px;
-  min-height:29px;
-  border:1px solid transparent;
-  border-radius:7px;
-  padding:2px;
-}
-
-.page-row.active{
-  background:#251936;
-  border-color:#7944b9;
-}
-
-.page-name{
-  min-width:0;
-  flex:1;
-  cursor:pointer;
-  padding:5px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-.page-row button{
-  padding:3px 5px;
-  background:transparent;
-  border:0;
-  font-size:11px;
-}
-
-.component-search{
-  width:100%;
-  margin-bottom:7px;
-}
-
-.components{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:4px;
-}
-
-.component{
-  min-height:51px;
-  padding:5px 2px;
-  text-align:center;
-  font-size:9px;
-  line-height:1.1;
-}
-
-.component b{
-  display:block;
-  color:#d0adff;
-  font-size:17px;
-  margin-bottom:2px;
-}
-
-.layers{
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-}
-
-.layer{
-  min-height:27px;
-  padding:6px;
-  border:1px solid var(--line);
-  border-radius:7px;
-  font-size:10px;
-  cursor:pointer;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-.layer.active{
-  color:#fff;
-  background:#29183c;
-  border-color:var(--purple);
-}
-
-.center{
-  min-width:0;
-  min-height:0;
-  overflow:auto;
-  padding:14px;
-  background:
-    radial-gradient(#292d3b 1px,transparent 1px),
-    #090a0f;
-  background-size:20px 20px;
-}
-
-.canvas-toolbar{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  flex-wrap:wrap;
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:12px;
-}
-
-.device-frame{
-  margin:0 auto;
-  overflow:hidden;
-  background:#101219;
-  border:1px solid #49465a;
-  border-radius:20px;
-  box-shadow:0 25px 100px #000b;
-  transition:width .2s ease;
-}
-
-.device-frame.phone{
-  width:390px;
-}
-
-.device-frame.tablet-portrait{
-  width:700px;
-}
-
-.device-frame.tablet-landscape{
-  width:1024px;
-}
-
-.device-frame.desktop{
-  width:min(1120px,100%);
-}
-
-.device-head{
-  height:22px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  background:#151621;
-}
-
-.device-head span{
-  width:55px;
-  height:4px;
-  border-radius:20px;
-  background:#403c50;
-}
-
-#canvas{
-  min-height:680px;
-  overflow:hidden;
-}
-
-.editor-node{
-  position:relative;
-  min-width:0;
-  cursor:pointer;
-  outline:1px solid transparent;
-  outline-offset:3px;
-}
-
-.editor-node:hover{
-  outline-color:#a855f766;
-}
-
-.editor-node.selected{
-  outline:2px solid var(--purple);
-}
-
-.editor-node.selected::after{
-  content:attr(data-label);
-  position:absolute;
-  right:0;
-  top:-21px;
-  z-index:20;
-  padding:3px 6px;
-  color:#fff;
-  background:var(--purple2);
-  border-radius:4px;
-  font-size:9px;
-  pointer-events:none;
-}
-
-.tabs{
-  display:flex;
-  gap:4px;
-  margin-bottom:10px;
-}
-
-.tabs button{
-  flex:1;
-  min-width:0;
-  padding:7px 4px;
-  font-size:10px;
-}
-
-.tabs button.active{
-  background:#48206d;
-  border-color:var(--purple);
-}
-
-.field{
-  margin-bottom:9px;
-}
-
-.field-label{
-  display:block;
-  color:#aeb1c5;
-  font-size:10px;
-  margin-bottom:4px;
-}
-
-.field input,
-.field select,
-.field textarea{
-  width:100%;
-  min-height:29px;
-  padding:6px 7px;
-  font-size:11px;
-}
-
-.field textarea{
-  min-height:60px;
-  resize:vertical;
-}
-
-.color-row{
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-
-.color-row input[type=color]{
-  width:35px;
-  min-width:35px;
-  height:29px;
-  padding:2px;
-}
-
-.group{
-  margin-top:12px;
-  padding-top:10px;
-  border-top:1px solid var(--line);
-}
-
-.group-title{
-  color:#d5d6e5;
-  font-size:11px;
-  font-weight:800;
-  margin-bottom:8px;
-}
-
-.info{
-  padding:8px;
-  color:#b8b2c7;
-  background:#1b1727;
-  border:1px solid #443258;
-  border-radius:8px;
-  font-size:10px;
-  line-height:1.45;
-  margin:7px 0;
-}
-
-.action-card{
-  padding:8px;
-  margin:5px 0;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:#151722;
-}
-
-.action-card-header{
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-
-.action-card-header strong{
-  flex:1;
-  font-size:11px;
-}
-
-.code-window,
-.preview-window,
-.dialog-window{
-  position:fixed;
-  inset:3%;
-  z-index:100;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  background:#101219;
-  border:1px solid #68517e;
-  border-radius:16px;
-  box-shadow:0 25px 130px #000e;
-}
-
-.window-header{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:9px;
-  border-bottom:1px solid var(--line);
-}
-
-.window-header span{
-  flex:1;
-}
-
-#codeOutput{
-  flex:1;
-  width:100%;
-  resize:none;
-  border:0;
-  border-radius:0;
-  padding:15px;
-  background:#08090d;
-  color:#d9c8ff;
-  font:12px/1.5 Consolas,monospace;
-}
-
-.preview-window iframe{
-  flex:1;
-  width:100%;
-  border:0;
-  background:#fff;
-}
-
-.dialog-overlay{
-  position:fixed;
-  inset:0;
-  z-index:200;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:#000c;
-}
-
-.dialog-card{
-  width:min(520px,100%);
-  max-height:90vh;
-  overflow:auto;
-  padding:22px;
-  background:#12141d;
-  border:1px solid #5b4b70;
-  border-radius:16px;
-  box-shadow:0 25px 100px #000b;
-}
-
-#toast{
-  position:fixed;
-  left:50%;
-  bottom:20px;
-  z-index:300;
-  transform:translateX(-50%);
-  padding:11px 17px;
-  color:#fff;
-  background:#241735;
-  border:1px solid #9d64df;
-  border-radius:9px;
-  box-shadow:0 15px 50px #000b;
-}
-
-.check-row{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  margin:6px 0;
-  color:#c9cadd;
-  font-size:11px;
-}
-
-.check-row input{
-  width:auto;
-  accent-color:var(--purple);
-}
-
-.error-item{
-  padding:7px;
-  margin:4px 0;
-  border-radius:7px;
-  font-size:11px;
-}
-
-.error-item.warning{
-  color:#fff0bd;
-  background:#3a2f13;
-  border:1px solid #776021;
-}
-
-.error-item.ok{
-  color:#caffd8;
-  background:#12321e;
-  border:1px solid #26683a;
-}
-
-@media(max-width:1150px){
-  .workspace{
-    grid-template-columns:190px minmax(0,1fr) 280px;
-  }
-
-  .topbar .brand{
-    font-size:16px;
-  }
-
-  .topbar select{
-    width:140px;
-  }
-}
-
-@media(max-width:900px){
-  .workspace{
-    grid-template-columns:190px minmax(0,1fr);
-  }
-
-  .right-panel{
-    position:fixed;
-    z-index:40;
-    top:54px;
-    right:0;
-    bottom:0;
-    width:300px;
-    display:none;
-    box-shadow:-20px 0 70px #000b;
-  }
-
-  body.show-properties .right-panel{
-    display:block;
-  }
-}
-
-@media(max-width:650px){
-  html,
-  body{
-    overflow:auto;
-  }
-
-  .app{
-    height:auto;
-    min-height:100vh;
-    grid-template-rows:auto 1fr;
-  }
-
-  .topbar{
-    min-height:100px;
-    flex-wrap:wrap;
-  }
-
-  .workspace{
-    height:calc(100vh - 100px);
-    display:block;
-  }
-
-  .left-panel{
-    display:none;
-  }
-
-  .center{
-    height:100%;
-    padding:8px;
-  }
-
-  .device-frame.phone{
-    width:100%;
-  }
-
-  .device-frame.tablet-portrait,
-  .device-frame.tablet-landscape,
-  .device-frame.desktop{
-    width:100%;
-  }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b12" />
+  <title>MiniOS</title>
+
+  <style>
+    :root {
+      --bg: #090b12;
+      --bg-soft: #111522;
+      --panel: rgba(20, 24, 38, .82);
+      --panel-strong: #171c2c;
+      --text: #f5f7fb;
+      --muted: #8d96aa;
+      --line: rgba(255,255,255,.09);
+      --accent: #7667ff;
+      --accent-2: #a26dff;
+      --success: #43d39e;
+      --danger: #ff607d;
+      --shadow: 0 24px 80px rgba(0,0,0,.35);
+      --radius: 24px;
+      --transition: .28s cubic-bezier(.2,.8,.2,1);
+    }
+
+    body.light {
+      --bg: #f3f5fa;
+      --bg-soft: #ffffff;
+      --panel: rgba(255,255,255,.82);
+      --panel-strong: #ffffff;
+      --text: #131722;
+      --muted: #6d7484;
+      --line: rgba(20,25,40,.1);
+      --shadow: 0 24px 70px rgba(43,55,90,.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(118,103,255,.2), transparent 32%),
+        radial-gradient(circle at 90% 20%, rgba(162,109,255,.13), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .3s ease, color .3s ease;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: #070911;
+      animation: splashOut .65s 1.3s forwards;
+    }
+
+    .splash-brand {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: brandMove 1.3s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 50px rgba(118,103,255,.7);
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 17px;
+      height: 17px;
+      border: 3px solid white;
+      border-radius: 6px;
+      transform: rotate(45deg);
+    }
+
+    .splash-title {
+      color: white;
+      font-size: clamp(32px, 8vw, 58px);
+      font-weight: 800;
+      letter-spacing: -3px;
+    }
+
+    @keyframes brandMove {
+      0% { opacity: 0; transform: scale(.7); }
+      35% { opacity: 1; transform: scale(1.05); }
+      70% { transform: scale(1); }
+      100% { transform: translate(0, -40vh) scale(.43); opacity: 0; }
+    }
+
+    @keyframes splashOut {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px;
+      padding-bottom: 110px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 14px;
+      margin-bottom: 28px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.7px;
+    }
+
+    .mini-brand .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .mini-brand .brand-mark::before {
+      width: 11px;
+      height: 11px;
+      border-width: 2px;
+      border-radius: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .round-btn,
+    .ghost-btn,
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform var(--transition), background var(--transition), border var(--transition);
+    }
+
+    .round-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      color: var(--text);
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .round-btn:hover,
+    .ghost-btn:hover,
+    .primary-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .ghost-btn,
+    .primary-btn {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .ghost-btn {
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    .primary-btn {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 24px rgba(118,103,255,.25);
+    }
+
+    .page {
+      display: none;
+      animation: pageIn .45s ease both;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .hero-card,
+    .glass-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 280px;
+      padding: clamp(24px, 5vw, 48px);
+      overflow: hidden;
+      background:
+        linear-gradient(125deg, rgba(118,103,255,.24), transparent 45%),
+        var(--panel);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -70px;
+      bottom: -90px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 25px rgba(255,255,255,.03),
+        0 0 0 50px rgba(255,255,255,.02);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 14px var(--success);
+    }
+
+    h1 {
+      max-width: 650px;
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: .96;
+      letter-spacing: -4px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 26px;
+      letter-spacing: -1.2px;
+    }
+
+    h3 {
+      font-size: 16px;
+    }
+
+    .hero p,
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+    }
+
+    .assistant-orb {
+      width: 86px;
+      height: 86px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      box-shadow: 0 18px 50px rgba(118,103,255,.35);
+      animation: orbFloat 4s ease-in-out infinite;
+    }
+
+    .assistant-orb::before {
+      content: "";
+      width: 34px;
+      height: 34px;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,.13);
+    }
+
+    @keyframes orbFloat {
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 30px 0 16px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .quick-card {
+      min-height: 132px;
+      padding: 19px;
+      text-align: left;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      transition: transform var(--transition), border var(--transition), background var(--transition);
+    }
+
+    .quick-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(118,103,255,.6);
+      background: var(--panel-strong);
+    }
+
+    .quick-card .card-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 19px;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .quick-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 150px;
+      padding: 20px;
+      text-align: center;
+      border: 1px dashed rgba(118,103,255,.55);
+      border-radius: 20px;
+      background: rgba(118,103,255,.07);
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .upload-box:hover {
+      transform: translateY(-3px);
+      background: rgba(118,103,255,.13);
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .upload-label {
+      cursor: pointer;
+    }
+
+    .upload-label strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin: 20px 0;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      padding: 10px 15px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: transparent;
+    }
+
+    .tab.active,
+    .tab:hover {
+      color: white;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .media-item {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      cursor: pointer;
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-item video {
+      pointer-events: none;
+    }
+
+    .media-badge {
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 10px;
+      color: white;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .track-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--panel);
+    }
+
+    .track-cover {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, #25304d, var(--accent));
+    }
+
+    .track-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-info strong,
+    .track-info span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .track-info span {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .feed {
+      display: grid;
+      grid-template-columns: minmax(0, 680px) 300px;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .post {
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 15px;
+    }
+
+    .profile-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .profile-mark::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 12px 0 -3px white;
+    }
+
+    .post-image {
+      width: 100%;
+      max-height: 580px;
+      object-fit: cover;
+      background: #10131d;
+    }
+
+    .post-content {
+      padding: 15px;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .post-actions .round-btn {
+      width: 38px;
+      height: 38px;
+    }
+
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .reel-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 480px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #0c0f17;
+    }
+
+    .reel-card video {
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      object-fit: cover;
+    }
+
+    .reel-overlay {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 20px 15px;
+      background: linear-gradient(transparent, rgba(0,0,0,.85));
+    }
+
+    .reel-overlay h3,
+    .reel-overlay p {
+      color: white;
+    }
+
+    .assistant {
+      position: fixed;
+      right: 24px;
+      bottom: 86px;
+      z-index: 30;
+      width: min(390px, calc(100vw - 32px));
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(25px) scale(.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+
+    .assistant.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .assistant-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .assistant-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .assistant-title .profile-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+    }
+
+    .assistant-body {
+      max-height: 360px;
+      overflow: auto;
+      padding: 15px;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: 86%;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      color: var(--text);
+      border-radius: 14px 14px 14px 4px;
+      background: var(--bg-soft);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .message.user {
+      margin-left: auto;
+      color: white;
+      border-radius: 14px 14px 4px 14px;
+      background: var(--accent);
+    }
+
+    .assistant-quick {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 0 15px 12px;
+    }
+
+    .assistant-quick button {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
+      font-size: 12px;
+    }
+
+    .assistant-input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .assistant-input input {
+      min-width: 0;
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      color: var(--text);
+      outline: none;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg-soft);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 25;
+      display: flex;
+      gap: 5px;
+      width: min(560px, calc(100vw - 28px));
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      transform: translateX(-50%);
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 7px;
+      min-height: 48px;
+      color: var(--muted);
+      border-radius: 15px;
+      background: transparent;
+      transition: var(--transition);
+    }
+
+    .nav-btn span {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      color: white;
+      background: var(--accent);
+    }
+
+    .empty {
+      padding: 45px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 20px;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 12px;
+      max-width: 700px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      background: var(--muted);
+      transition: .25s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: white;
+      transition: .25s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.open {
+      display: grid;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(850px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-card img,
+    .modal-card video {
+      display: block;
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      border-radius: 16px;
+      background: #000;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+    }
+
+    @media (max-width: 850px) {
+      .hero,
+      .feed {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .media-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .reels-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        padding: 12px;
+        padding-bottom: 105px;
+      }
+
+      .topbar {
+        top: 8px;
+      }
+
+      .topbar .ghost-btn {
+        display: none;
+      }
+
+      h1 {
+        letter-spacing: -2.5px;
+      }
+
+      .hero-card {
+        min-height: 260px;
+      }
+
+      .quick-grid {
+        gap: 9px;
+      }
+
+      .quick-card {
+        min-height: 118px;
+        padding: 14px;
+      }
+
+      .media-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .reels-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .reel-card,
+      .reel-card video {
+        min-height: 570px;
+      }
+
+      .nav-btn span {
+        display: none;
+      }
+
+      .bottom-nav {
+        bottom: 10px;
+      }
+
+      .assistant {
+        right: 16px;
+        bottom: 80px;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <div class="splash" id="splash">
+    <div class="splash-brand">
+      <div class="brand-mark"></div>
+      <div class="splash-title">MiniOS</div>
+    </div>
+  </div>
 
-<div id="loginWindow" class="dialog-overlay">
-  <div class="dialog-card">
-    <div class="brand">Neon<span>Forge</span></div>
-    <h1>Конструктор приложений</h1>
-    <p style="color:#a7aabd">
-      Создавай приложения для телефона, планшета и компьютера.
-    </p>
+  <main class="app">
+    <header class="topbar">
+      <div class="mini-brand">
+        <div class="brand-mark"></div>
+        <span>MiniOS</span>
+      </div>
 
-    <div class="field">
-      <label class="field-label">Имя пользователя</label>
-      <input id="userName" placeholder="Например: Алексей">
+      <div class="top-actions">
+        <button class="ghost-btn" id="assistantTopBtn">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          Помощник
+        </button>
+        <button class="round-btn" id="themeBtn" title="Сменить тему">
+          <svg class="icon"><use href="#i-moon"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="page active" id="homePage">
+      <div class="hero">
+        <div class="hero-card">
+          <div class="eyebrow">
+            <span class="status-dot"></span>
+            Личная система активна
+          </div>
+          <h1>Твой второй цифровой мир.</h1>
+          <p>
+            MiniOS объединяет музыку, галерею, личную ленту и виртуального помощника
+            в одном красивом пространстве.
+          </p>
+        </div>
+
+        <div class="hero-side glass-card">
+          <div>
+            <div class="assistant-orb"></div>
+            <h2>Nova Assistant</h2>
+            <p class="muted">Готова открыть любой раздел и помочь с MiniOS.</p>
+          </div>
+          <button class="primary-btn" id="assistantHeroBtn">
+            Открыть помощника
+            <svg class="icon"><use href="#i-arrow"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>Быстрый доступ</h2>
+          <p>Основные разделы MiniOS находятся рядом.</p>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick-card" data-go="music">
+          <div class="card-icon"><svg class="icon"><use href="#i-music"></use></svg></div>
+          <h3>Музыка</h3>
+          <p>Твои треки и плейлисты</p>
+        </button>
+
+        <button class="quick-card" data-go="gallery">
+          <div class="card-icon"><svg class="icon"><use href="#i-image"></use></svg></div>
+          <h3>Галерея</h3>
+          <p>Фото и видео с устройства</p>
+        </button>
+
+        <button class="quick-card" data-go="feed">
+          <div class="card-icon"><svg class="icon"><use href="#i-layout"></use></svg></div>
+          <h3>Лента</h3>
+          <p>Твоя персональная подборка</p>
+        </button>
+
+        <button class="quick-card" data-go="reels">
+          <div class="card-icon"><svg class="icon"><use href="#i-play"></use></svg></div>
+          <h3>Reels</h3>
+          <p>Вертикальные видео</p>
+        </button>
+      </div>
+    </section>
+
+    <section class="page" id="musicPage">
+      <div class="section-head">
+        <div>
+          <h2>Музыка</h2>
+          <p>Загрузи свои аудиофайлы и слушай их в MiniOS.</p>
+        </div>
+        <label class="primary-btn">
+          <svg class="icon"><use href="#i-upload"></use></svg>
+          Добавить музыку
+          <input id="musicInput" type="file" accept="audio/*" multiple hidden />
+        </label>
+      </div>
+
+      <div class="glass-card" style="padding: 18px; margin-bottom: 18px;">
+        <audio id="audioPlayer" controls style="width: 100%;"></audio>
+      </div>
+
+      <div id="trackList" class="track-list"></div>
+    </section>
+
+    <section class="page" id="galleryPage">
+      <div class="section-head">
+        <div>
+          <h2>Галерея</h2>
+          <p>Твои фотографии и видео в одном пространстве.</p>
+        </div>
+        <label class="primary-btn">
+          <svg class="icon"><use href="#i-upload"></use></svg>
+          Добавить файлы
+          <input id="galleryInput" type="file" accept="image/*,video/*" multiple hidden />
+        </label>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-gallery-filter="all">Все</button>
+        <button class="tab" data-gallery-filter="image">Фото</button>
+        <button class="tab" data-gallery-filter="video">Видео</button>
+      </div>
+
+      <div id="mediaGrid" class="media-grid"></div>
+    </section>
+
+    <section class="page" id="feedPage">
+      <div class="section-head">
+        <div>
+          <h2>Личная лента</h2>
+          <p>Контент перемешивается и не повторяется подряд.</p>
+        </div>
+        <button class="primary-btn" id="shuffleFeedBtn">
+          <svg class="icon"><use href="#i-shuffle"></use></svg>
+          Перемешать
+        </button>
+      </div>
+
+      <div class="feed">
+        <div id="feedList"></div>
+
+        <aside class="glass-card" style="padding: 18px; height: fit-content;">
+          <div class="eyebrow">MiniOS Feed</div>
+          <h3 style="margin-bottom: 10px;">Твоя личная подборка</h3>
+          <p class="muted">
+            Здесь могут отображаться публикации, фотографии, видео и музыкальные карточки,
+            созданные только для тебя.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="reelsPage">
+      <div class="section-head">
+        <div>
+          <h2>Reels</h2>
+          <p>Вертикальные видео из твоей галереи.</p>
+        </div>
+        <button class="ghost-btn" data-go="gallery">
+          Добавить видео
+          <svg class="icon"><use href="#i-arrow"></use></svg>
+        </button>
+      </div>
+
+      <div id="reelsGrid" class="reels-grid"></div>
+    </section>
+
+    <section class="page" id="settingsPage">
+      <div class="section-head">
+        <div>
+          <h2>Настройки</h2>
+          <p>Настрой MiniOS под себя.</p>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <h3>Тёмная тема</h3>
+            <p class="muted">Основной визуальный стиль MiniOS.</p>
+          </div>
+
+          <label class="switch">
+            <input id="darkModeSwitch" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>Автозапуск помощника</h3>
+            <p class="muted">Показывать Nova после запуска приложения.</p>
+          </div>
+
+          <label class="switch">
+            <input id="assistantAutoSwitch" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>Очистить локальные данные</h3>
+            <p class="muted">Удаляет загруженные треки и настройки.</p>
+          </div>
+
+          <button class="ghost-btn" id="clearDataBtn">Очистить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="assistant" id="assistant">
+    <div class="assistant-head">
+      <div class="assistant-title">
+        <div class="profile-mark"></div>
+        <div>
+          <strong>Nova Assistant</strong>
+          <div class="muted" style="font-size: 11px;">Онлайн в MiniOS</div>
+        </div>
+      </div>
+
+      <button class="round-btn" id="assistantClose">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
     </div>
 
-    <button id="startButton" class="primary full">
-      Создать приложение
+    <div class="assistant-body" id="assistantBody">
+      <div class="message">
+        Привет. Я Nova — виртуальный помощник MiniOS. Могу открыть раздел, найти функцию или помочь с интерфейсом.
+      </div>
+    </div>
+
+    <div class="assistant-quick">
+      <button data-command="Открой музыку">Открыть музыку</button>
+      <button data-command="Открой галерею">Открыть галерею</button>
+      <button data-command="Открой Reels">Открыть Reels</button>
+      <button data-command="Смени тему">Сменить тему</button>
+    </div>
+
+    <form class="assistant-input" id="assistantForm">
+      <input id="assistantInput" placeholder="Напиши команду..." autocomplete="off" />
+      <button class="primary-btn" type="submit" title="Отправить">
+        <svg class="icon"><use href="#i-send"></use></svg>
+      </button>
+    </form>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-go="home">
+      <svg class="icon"><use href="#i-home"></use></svg>
+      <span>Главная</span>
     </button>
 
-    <div class="info">
-      Это локальный редактор. Проекты сохраняются в браузере.
-      Для публикации нажми «Скачать HTML».
+    <button class="nav-btn" data-go="feed">
+      <svg class="icon"><use href="#i-layout"></use></svg>
+      <span>Лента</span>
+    </button>
+
+    <button class="nav-btn" data-go="music">
+      <svg class="icon"><use href="#i-music"></use></svg>
+      <span>Музыка</span>
+    </button>
+
+    <button class="nav-btn" data-go="gallery">
+      <svg class="icon"><use href="#i-image"></use></svg>
+      <span>Галерея</span>
+    </button>
+
+    <button class="nav-btn" data-go="settings">
+      <svg class="icon"><use href="#i-settings"></use></svg>
+      <span>Ещё</span>
+    </button>
+  </nav>
+
+  <div class="modal" id="mediaModal">
+    <div class="modal-card">
+      <button class="round-btn modal-close" id="modalClose">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+      <div id="modalContent"></div>
     </div>
   </div>
-</div>
-
-<div id="app" class="app">
-
-<header class="topbar">
-  <div class="brand">Neon<span>Forge</span></div>
-
-  <select id="projectSelect"></select>
-
-  <button id="newProject">＋</button>
-  <button id="duplicateProject">⧉</button>
-
-  <div class="device-switch">
-    <button data-device="phone" class="active">Телефон</button>
-    <button data-device="tablet-portrait">Планшет ↕</button>
-    <button data-device="tablet-landscape">Планшет ↔</button>
-    <button data-device="desktop">ПК</button>
-  </div>
-
-  <div class="spacer"></div>
-
-  <button id="undo">↶</button>
-  <button id="redo">↷</button>
-  <button id="checkProject">Проверить</button>
-  <button id="viewCode">HTML</button>
-  <button id="preview">Превью</button>
-  <button id="download" class="primary">Скачать</button>
-  <button id="propertiesButton">Свойства</button>
-</header>
-
-<main class="workspace">
-
-<aside class="left-panel">
-
-  <section class="section">
-    <div class="section-title">Страницы</div>
-    <div id="pages" class="pages"></div>
-    <br>
-    <button id="addPage" class="full">＋ Новая страница</button>
-  </section>
-
-  <section class="section">
-    <div class="section-title">Компоненты</div>
-    <input id="componentSearch" class="component-search" placeholder="Поиск блока">
-    <div id="components" class="components"></div>
-  </section>
-
-  <section class="section">
-    <div class="section-title">Слои</div>
-    <div id="layers" class="layers"></div>
-  </section>
-
-  <section class="section">
-    <div class="section-title">Данные</div>
-    <button id="exportJson" class="full">Экспорт проекта</button>
-    <br><br>
-    <button id="importJson" class="full">Импорт проекта</button>
-    <br><br>
-    <button id="templateButton" class="full">✦ Шаблон</button>
-    <br><br>
-    <button id="removeProject" class="danger full">Удалить проект</button>
-  </section>
-
-</aside>
-
-<section class="center">
-  <div id="canvasInfo" class="canvas-toolbar"></div>
-
-  <div id="deviceFrame" class="device-frame phone">
-    <div class="device-head"><span></span></div>
-    <div id="canvas"></div>
-  </div>
-</section>
-
-<aside class="right-panel">
-  <section class="section">
-    <div class="tabs">
-      <button data-tab="content" class="active">Контент</button>
-      <button data-tab="design">Дизайн</button>
-      <button data-tab="layout">Размер</button>
-      <button data-tab="actions">Действия</button>
-    </div>
-
-    <div id="inspector"></div>
-  </section>
-</aside>
-
-</main>
-</div>
-
-<input id="importFile" type="file" accept=".json" hidden>
-<input id="imageFile" type="file" accept="image/*" hidden>
-<input id="backgroundFile" type="file" accept="image/*" hidden>
-
-<div id="codeWindow" class="code-window hidden">
-  <div class="window-header">
-    <b>Готовый HTML-код приложения</b>
-    <span></span>
-    <button id="copyCode">Скопировать</button>
-    <button id="downloadCode" class="primary">Скачать</button>
-    <button id="closeCode">Закрыть</button>
-  </div>
-  <textarea id="codeOutput" readonly></textarea>
-</div>
-
-<div id="previewWindow" class="preview-window hidden">
-  <div class="window-header">
-    <b>Предпросмотр приложения</b>
-    <span></span>
-    <button id="closePreview">Закрыть</button>
-  </div>
-  <iframe id="previewFrame"></iframe>
-</div>
-
-<div id="checkWindow" class="dialog-overlay hidden">
-  <div class="dialog-card">
-    <div class="window-header">
-      <b>Проверка проекта</b>
-      <span></span>
-      <button id="closeCheck">Закрыть</button>
-    </div>
-    <div id="checkResult"></div>
-  </div>
-</div>
-
-<div id="toast" class="hidden"></div>
-
-<script>
-"use strict";
-
-const STORAGE_KEY="neonforge_complete_builder_v1";
-
-let database={
-  projects:[]
-};
-
-let projectId="";
-let pageId="";
-let selectedId="";
-let device="phone";
-let currentTab="content";
-let undoStack=[];
-let redoStack=[];
-let imageTarget=null;
-
-const COMPONENTS={
-  text:["T","Текст"],
-  heading:["H","Заголовок"],
-  button:["▣","Кнопка"],
-  card:["▤","Карточка"],
-  image:["▧","Изображение"],
-  website:["◎","Веб-сайт"],
-  input:["⌨","Поле"],
-  textarea:["☷","Большое поле"],
-  select:["⌄","Выбор"],
-  checkbox:["☑","Чекбокс"],
-  table:["▦","Таблица"],
-  video:["▶","Видео"],
-  divider:["━","Разделитель"],
-  spacer:["↕","Отступ"],
-  badge:["✦","Метка"],
-  progress:["▰","Прогресс"],
-  list:["☷","Список"],
-  navbar:["☰","Меню"],
-  form:["✉","Форма"]
-};
-
-const $=id=>document.getElementById(id);
-
-function uid(prefix="id"){
-  return prefix+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-}
-
-function toast(message){
-  $("toast").textContent=message;
-  $("toast").classList.remove("hidden");
-  clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>$("toast").classList.add("hidden"),2800);
-}
-
-function project(){
-  return database.projects.find(item=>item.id===projectId);
-}
-
-function page(){
-  return project().pages.find(item=>item.id===pageId)||project().pages[0];
-}
-
-function selectedNode(){
-  return page().nodes.find(item=>item.id===selectedId);
-}
-
-function save(){
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
-  }catch{
-    toast("Не удалось сохранить проект в браузере");
-  }
-}
-
-function snapshot(){
-  return JSON.stringify(project());
-}
-
-function changed(callback){
-  undoStack.push(snapshot());
-
-  if(undoStack.length>40){
-    undoStack.shift();
-  }
-
-  redoStack=[];
-  callback();
-  save();
-  render();
-  generateHTML();
-}
-
-function restoreSnapshot(value){
-  const index=database.projects.findIndex(item=>item.id===projectId);
-  database.projects[index]=JSON.parse(value);
-
-  if(!project().pages.some(item=>item.id===pageId)){
-    pageId=project().pages[0].id;
-  }
-
-  selectedId="";
-  save();
-  render();
-}
-
-function undo(){
-  if(!undoStack.length)return;
-
-  redoStack.push(snapshot());
-  restoreSnapshot(undoStack.pop());
-}
-
-function redo(){
-  if(!redoStack.length)return;
-
-  undoStack.push(snapshot());
-  restoreSnapshot(redoStack.pop());
-}
-
-function createPage(name){
-  return {
-    id:uid("page"),
-    name:name||"Новая страница",
-    background:"#ffffff",
-    backgroundImage:"",
-    maxWidth:1150,
-    columns:1,
-    gap:18,
-    padding:28,
-    nodes:[]
-  };
-}
-
-function createProject(name){
-  const home=createPage("Главная");
-
-  const heading=createNode("heading");
-  heading.text="Добро пожаловать";
-  heading.fontSize="clamp(30px,5vw,58px)";
-  heading.textEffect="gradient";
-
-  const text=createNode("text");
-  text.text="Создай своё приложение визуально.";
-  text.fontSize="18px";
-  text.color="#555555";
-
-  const button=createNode("button");
-  button.text="Начать";
-  button.action={
-    type:"notice",
-    message:"Кнопка работает!"
-  };
-
-  home.nodes=[heading,text,button];
-
-  return {
-    id:uid("project"),
-    name:name||"Моё приложение",
-    home:home.id,
-    pages:[home],
-    theme:{
-      text:"#111111",
-      accent:"#8b5cf6"
-    },
-    devices:["phone","tablet-portrait","tablet-landscape","desktop"],
-    created:new Date().toISOString()
-  };
-}
-
-function createNode(type){
-  const node={
-    id:uid("node"),
-    type,
-    text:"",
-    title:"",
-    description:"",
-    src:"",
-    alt:"",
-    placeholder:"",
-    options:"Первый вариант\nВторой вариант",
-    items:"Первый пункт\nВторой пункт\nТретий пункт",
-    color:"#111111",
-    background:"#ffffff",
-    width:"100%",
-    height:"auto",
-    minWidth:"0",
-    maxWidth:"100%",
-    fontFamily:"Inter, Arial, sans-serif",
-    fontSize:"18px",
-    fontWeight:"400",
-    lineHeight:"1.4",
-    letterSpacing:"normal",
-    textAlign:"left",
-    textEffect:"none",
-    padding:"12px",
-    margin:"0",
-    radius:"12px",
-    border:"",
-    shadow:"",
-    opacity:"1",
-    animation:"none",
-    columns:"1",
-    table:[
-      ["Название","Цена","Статус"],
-      ["Товар 1","100 ₽","Готов"],
-      ["Товар 2","250 ₽","В наличии"]
-    ],
-    progress:70,
-    action:{
-      type:"none",
-      page:"",
-      url:"",
-      message:""
-    },
-    actions:[]
-  };
-
-  if(type==="text"){
-    node.text="Новый текст";
-  }
-
-  if(type==="heading"){
-    node.text="Новый заголовок";
-    node.fontSize="clamp(30px,5vw,58px)";
-    node.fontWeight="800";
-  }
-
-  if(type==="button"){
-    node.text="Новая кнопка";
-    node.color="#ffffff";
-    node.background="#8b5cf6";
-    node.action={
-      type:"notice",
-      message:"Кнопка работает!"
-    };
-  }
-
-  if(type==="card"){
-    node.title="Заголовок карточки";
-    node.description="Описание карточки";
-    node.background="#f1f1f1";
-  }
-
-  if(type==="image"){
-    node.src="https://images.unsplash.com/photo-1558655146-d09347e92766?w=1200";
-    node.height="260px";
-    node.objectFit="cover";
-  }
-
-  if(type==="website"){
-    node.src="https://example.com";
-    node.height="520px";
-  }
-
-  if(type==="input"){
-    node.placeholder="Введите текст";
-    node.inputType="text";
-  }
-
-  if(type==="textarea"){
-    node.placeholder="Введите подробное сообщение";
-    node.height="120px";
-  }
-
-  if(type==="video"){
-    node.height="300px";
-  }
-
-  if(type==="badge"){
-    node.text="НОВИНКА";
-    node.width="fit-content";
-    node.background="#8b5cf6";
-    node.color="#ffffff";
-    node.radius="100px";
-    node.fontWeight="700";
-  }
-
-  if(type==="progress"){
-    node.text="Прогресс";
-    node.progress=70;
-    node.background="#8b5cf6";
-  }
-
-  if(type==="navbar"){
-    node.background="#111111";
-    node.color="#ffffff";
-  }
-
-  if(type==="form"){
-    node.title="Связаться с нами";
-    node.description="Заполни форму";
-    node.background="#f1f1f1";
-  }
-
-  if(type==="divider"){
-    node.height="2px";
-    node.background="#cccccc";
-  }
-
-  if(type==="spacer"){
-    node.height="40px";
-  }
-
-  return node;
-}
-
-function render(){
-  renderProjects();
-  renderPages();
-  renderComponents();
-  renderLayers();
-  renderCanvas();
-  renderInspector();
-}
-
-function renderProjects(){
-  $("projectSelect").innerHTML="";
-
-  database.projects.forEach(item=>{
-    const option=document.createElement("option");
-    option.value=item.id;
-    option.textContent=item.name;
-    $("projectSelect").append(option);
-  });
-
-  $("projectSelect").value=projectId;
-}
-
-function renderPages(){
-  $("pages").innerHTML="";
-
-  project().pages.forEach(item=>{
-    const row=document.createElement("div");
-    row.className="page-row"+(item.id===pageId?" active":"");
-
-    const name=document.createElement("div");
-    name.className="page-name";
-    name.textContent=(project().home===item.id?"⌂ ":"▤ ")+item.name;
-    name.onclick=()=>{
-      pageId=item.id;
-      selectedId="";
-      render();
+
+  <!-- SVG-иконки. Здесь нет эмодзи и смайликов -->
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 19.8z"/>
+      <path d="M9 21v-6h6v6"/>
+    </symbol>
+
+    <symbol id="i-music" viewBox="0 0 24 24">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+    </symbol>
+
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <circle cx="8.5" cy="9" r="1.5"/>
+      <path d="m3 17 5-5 4 4 3-3 6 6"/>
+    </symbol>
+
+    <symbol id="i-layout" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="m10 8 5 4-5 4z"/>
+    </symbol>
+
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 1.5-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.1v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.5-1.5.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.1h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.5-1.5.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V6h2.1v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.5 1.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14h-.2a1.7 1.7 0 0 0-1.6 1z"/>
+    </symbol>
+
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/>
+      <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>
+    </symbol>
+
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/>
+    </symbol>
+
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4"/>
+      <path d="m7 9 5-5 5 5"/>
+      <path d="M4 20h16"/>
+    </symbol>
+
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </symbol>
+
+    <symbol id="i-shuffle" viewBox="0 0 24 24">
+      <path d="M16 3h5v5"/>
+      <path d="M4 7h3c4 0 5 10 10 10h4"/>
+      <path d="m16 21 5-5"/>
+      <path d="M4 17h3c1.4 0 2.4-1.1 3.2-2.3"/>
+      <path d="M14 9.3C14.8 8 15.9 7 17 7h4"/>
+    </symbol>
+
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12"/>
+      <path d="m18 6-12 12"/>
+    </symbol>
+
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="m4 4 16 8-16 8 3-8z"/>
+      <path d="M7 12h13"/>
+    </symbol>
+
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6z"/>
+    </symbol>
+
+    <symbol id="i-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1"/>
+      <circle cx="12" cy="12" r="1"/>
+      <circle cx="19" cy="12" r="1"/>
+    </symbol>
+  </svg>
+
+  <script>
+    const state = {
+      currentPage: "home",
+      media: [],
+      tracks: [],
+      galleryFilter: "all",
+      feedOrder: []
     };
 
-    const copy=document.createElement("button");
-    copy.textContent="⧉";
-    copy.title="Дублировать страницу";
-    copy.onclick=()=>{
-      const newPage=JSON.parse(JSON.stringify(item));
-      newPage.id=uid("page");
-      newPage.name+=" — копия";
-      newPage.nodes.forEach(node=>node.id=uid("node"));
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-      project().pages.push(newPage);
-      pageId=newPage.id;
-      selectedId="";
-      save();
-      render();
-      generateHTML();
-    };
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
 
-    const remove=document.createElement("button");
-    remove.textContent="×";
-    remove.title="Удалить страницу";
-    remove.onclick=()=>{
-      if(project().pages.length===1){
-        toast("Нельзя удалить последнюю страницу");
+    function getIcon(name) {
+      return `<svg class="icon"><use href="#i-${name}"></use></svg>`;
+    }
+
+    function goTo(page) {
+      state.currentPage = page;
+
+      $$(".page").forEach(section => {
+        section.classList.toggle("active", section.id === `${page}Page`);
+      });
+
+      $$(".nav-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.go === page);
+      });
+
+      if (page === "feed") renderFeed();
+      if (page === "reels") renderReels();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openAssistant() {
+      $("#assistant").classList.add("open");
+    }
+
+    function closeAssistant() {
+      $("#assistant").classList.remove("open");
+    }
+
+    function addAssistantMessage(text, user = false) {
+      const message = document.createElement("div");
+      message.className = `message${user ? " user" : ""}`;
+      message.textContent = text;
+      $("#assistantBody").appendChild(message);
+      $("#assistantBody").scrollTop = $("#assistantBody").scrollHeight;
+    }
+
+    function assistantReply(command) {
+      const text = command.toLowerCase();
+
+      if (text.includes("музык") || text.includes("трек") || text.includes("песн")) {
+        goTo("music");
+        return "Открываю раздел музыки.";
+      }
+
+      if (text.includes("галере") || text.includes("фото") || text.includes("видео")) {
+        goTo("gallery");
+        return "Открываю твою галерею.";
+      }
+
+      if (text.includes("reels") || text.includes("рилс")) {
+        goTo("reels");
+        return "Открываю раздел Reels.";
+      }
+
+      if (text.includes("лент") || text.includes("публикац")) {
+        goTo("feed");
+        return "Открываю личную ленту.";
+      }
+
+      if (text.includes("настрой")) {
+        goTo("settings");
+        return "Открываю настройки MiniOS.";
+      }
+
+      if (text.includes("тем") || text.includes("светл") || text.includes("тёмн") || text.includes("темн")) {
+        toggleTheme();
+        return "Тема интерфейса изменена.";
+      }
+
+      if (text.includes("кто ты") || text.includes("что умеешь")) {
+        return "Я Nova Assistant. Могу открывать разделы MiniOS, менять тему, помогать с файлами и отвечать на быстрые команды.";
+      }
+
+      return "Я пока работаю в локальном режиме. Попробуй сказать: «Открой музыку», «Покажи галерею» или «Смени тему».";
+    }
+
+    function toggleTheme(force = null) {
+      const isDark = force === null
+        ? !document.body.classList.contains("light")
+        : force;
+
+      document.body.classList.toggle("light", !isDark);
+      $("#darkModeSwitch").checked = isDark;
+      localStorage.setItem("minios-theme", isDark ? "dark" : "light");
+    }
+
+    function renderTracks() {
+      const list = $("#trackList");
+
+      if (!state.tracks.length) {
+        list.innerHTML = `
+          <div class="empty">
+            <h3 style="margin-bottom:8px;">Музыки пока нет</h3>
+            <p>Добавь MP3, WAV, M4A или другой аудиофайл с устройства.</p>
+          </div>
+        `;
         return;
       }
 
-      if(!confirm("Удалить страницу «"+item.name+"»?"))return;
+      list.innerHTML = state.tracks.map((track, index) => `
+        <div class="track">
+          <div class="track-cover">${getIcon("music")}</div>
+          <div class="track-info">
+            <strong>${escapeHTML(track.name)}</strong>
+            <span>Локальный трек MiniOS</span>
+          </div>
+          <button class="round-btn play-track" data-index="${index}" title="Воспроизвести">
+            ${getIcon("play")}
+          </button>
+        </div>
+      `).join("");
 
-      changed(()=>{
-        project().pages=project().pages.filter(x=>x.id!==item.id);
-
-        if(project().home===item.id){
-          project().home=project().pages[0].id;
-        }
-
-        if(pageId===item.id){
-          pageId=project().pages[0].id;
-        }
-
-        selectedId="";
+      $$(".play-track").forEach(button => {
+        button.addEventListener("click", () => {
+          const track = state.tracks[Number(button.dataset.index)];
+          $("#audioPlayer").src = track.url;
+          $("#audioPlayer").play().catch(() => {});
+        });
       });
-    };
+    }
 
-    row.append(name,copy,remove);
-    $("pages").append(row);
-  });
-}
+    function renderMedia() {
+      const grid = $("#mediaGrid");
 
-function renderComponents(){
-  const query=$("componentSearch").value.toLowerCase();
-  $("components").innerHTML="";
+      const filtered = state.media.filter(item => {
+        return state.galleryFilter === "all" || item.type === state.galleryFilter;
+      });
 
-  Object.entries(COMPONENTS)
-    .filter(([,data])=>data[1].toLowerCase().includes(query))
-    .forEach(([type,data])=>{
-      const button=document.createElement("button");
-      button.className="component";
-      button.draggable=true;
-      button.innerHTML="<b>"+data[0]+"</b>"+data[1];
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty" style="grid-column:1/-1;">
+            <h3 style="margin-bottom:8px;">Галерея пуста</h3>
+            <p>Добавь фотографии или видео с устройства.</p>
+          </div>
+        `;
+        return;
+      }
 
-      button.onclick=()=>addNode(type);
+      grid.innerHTML = filtered.map((item, index) => `
+        <div class="media-item" data-media-index="${state.media.indexOf(item)}">
+          ${item.type === "video"
+            ? `<video src="${item.url}" muted></video><span class="media-badge">${getIcon("play")}</span>`
+            : `<img src="${item.url}" alt="${escapeHTML(item.name)}" />`
+          }
+        </div>
+      `).join("");
 
-      button.ondragstart=event=>{
-        event.dataTransfer.setData("component-type",type);
-      };
+      $$(".media-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const media = state.media[Number(item.dataset.mediaIndex)];
+          openMedia(media);
+        });
+      });
+    }
 
-      $("components").append(button);
+    function renderReels() {
+      const grid = $("#reelsGrid");
+      const videos = state.media.filter(item => item.type === "video");
+
+      if (!videos.length) {
+        grid.innerHTML = `
+          <div class="empty" style="grid-column:1/-1;">
+            <h3 style="margin-bottom:8px;">Reels пока нет</h3>
+            <p>Добавь видео в галерею, и они автоматически появятся здесь.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = videos.map(video => `
+        <article class="reel-card">
+          <video src="${video.url}" controls loop playsinline></video>
+          <div class="reel-overlay">
+            <h3>MiniOS Reel</h3>
+            <p>${escapeHTML(video.name)}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderFeed() {
+      const container = $("#feedList");
+
+      const galleryPosts = state.media.map(item => ({
+        type: item.type,
+        name: item.name,
+        url: item.url
+      }));
+
+      const posts = [
+        {
+          type: "default",
+          title: "Добро пожаловать в MiniOS",
+          text: "Это твоя личная цифровая лента. Здесь будут появляться твои материалы и подборки.",
+          url: null
+        },
+        ...galleryPosts
+      ];
+
+      if (!state.feedOrder.length || state.feedOrder.length !== posts.length) {
+        state.feedOrder = posts.map((_, index) => index).sort(() => Math.random() - .5);
+      }
+
+      const shuffled = state.feedOrder.map(index => posts[index]).filter(Boolean);
+
+      container.innerHTML = shuffled.map(post => {
+        const visual = post.url
+          ? post.type === "video"
+            ? `<video class="post-image" src="${post.url}" controls></video>`
+            : `<img class="post-image" src="${post.url}" alt="${escapeHTML(post.name)}" />`
+          : `
+            <div class="post-image" style="
+              min-height:330px;
+              display:grid;
+              place-items:center;
+              padding:30px;
+              background:
+                radial-gradient(circle at 20% 20%, rgba(162,109,255,.8), transparent 30%),
+                linear-gradient(135deg,#171b38,#0d101c);
+            ">
+              <strong style="font-size:34px; letter-spacing:-2px;">MiniOS</strong>
+            </div>
+          `;
+
+        return `
+          <article class="post">
+            <div class="post-head">
+              <div class="profile-mark"></div>
+              <div>
+                <strong>MiniOS Personal</strong>
+                <div class="muted" style="font-size:12px;">Только для тебя</div>
+              </div>
+              <button class="round-btn" style="margin-left:auto;">
+                ${getIcon("more")}
+              </button>
+            </div>
+
+            ${visual}
+
+            <div class="post-content">
+              <div class="post-actions">
+                <button class="round-btn">${getIcon("heart")}</button>
+                <button class="round-btn">${getIcon("spark")}</button>
+              </div>
+              <strong>${post.type === "default" ? "Твоя личная система готова" : escapeHTML(post.name)}</strong>
+              <p class="muted" style="margin-top:7px;">
+                ${post.type === "default"
+                  ? post.text
+                  : "Материал добавлен в личное пространство MiniOS."
+                }
+              </p>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openMedia(media) {
+      $("#modalContent").innerHTML = media.type === "video"
+        ? `<video src="${media.url}" controls autoplay></video>`
+        : `<img src="${media.url}" alt="${escapeHTML(media.name)}" />`;
+
+      $("#mediaModal").classList.add("open");
+    }
+
+    function closeModal() {
+      $("#mediaModal").classList.remove("open");
+      $("#modalContent").innerHTML = "";
+    }
+
+    $("#musicInput").addEventListener("change", event => {
+      [...event.target.files].forEach(file => {
+        state.tracks.push({
+          name: file.name,
+          url: URL.createObjectURL(file)
+        });
+      });
+
+      renderTracks();
+      addAssistantMessage(`Добавлено аудиофайлов: ${event.target.files.length}.`);
     });
-}
 
-function renderLayers(){
-  $("layers").innerHTML="";
+    $("#galleryInput").addEventListener("change", event => {
+      [...event.target.files].forEach(file => {
+        state.media.push({
+          name: file.name,
+          type: file.type.startsWith("video") ? "video" : "image",
+          url: URL.createObjectURL(file)
+        });
+      });
 
-  page().nodes.forEach(node=>{
-    const item=document.createElement("div");
-    item.className="layer"+(node.id===selectedId?" active":"");
-    item.textContent=
-      "⠿ "+(COMPONENTS[node.type]?.[1]||node.type)+
-      " — "+(node.text||node.title||node.src||"");
+      renderMedia();
+      renderReels();
+      renderFeed();
+      addAssistantMessage(`Добавлено файлов в галерею: ${event.target.files.length}.`);
+    });
 
-    item.onclick=()=>{
-      selectedId=node.id;
-      currentTab="content";
-      renderCanvas();
-      renderLayers();
-      renderInspector();
-    };
+    $$(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        $$(".tab").forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        state.galleryFilter = tab.dataset.galleryFilter;
+        renderMedia();
+      });
+    });
 
-    item.draggable=true;
+    $$("[data-go]").forEach(button => {
+      button.addEventListener("click", () => {
+        const destination = button.dataset.go;
 
-    item.ondragstart=event=>{
-      event.dataTransfer.setData("node-id",node.id);
-    };
+        if (destination === "assistant") {
+          openAssistant();
+        } else {
+          goTo(destination);
+        }
+      });
+    });
 
-    item.ondragover=event=>event.preventDefault();
+    $("#assistantTopBtn").addEventListener("click", openAssistant);
+    $("#assistantHeroBtn").addEventListener("click", openAssistant);
+    $("#assistantClose").addEventListener("click", closeAssistant);
 
-    item.ondrop=event=>{
+    $("#themeBtn").addEventListener("click", () => {
+      toggleTheme();
+    });
+
+    $("#assistantForm").addEventListener("submit", event => {
       event.preventDefault();
 
-      const draggedId=event.dataTransfer.getData("node-id");
-      const targetId=node.id;
+      const input = $("#assistantInput");
+      const command = input.value.trim();
 
-      moveNode(draggedId,targetId);
-    };
+      if (!command) return;
 
-    $("layers").append(item);
-  });
-}
+      addAssistantMessage(command, true);
 
-function addNode(type){
-  const node=createNode(type);
+      setTimeout(() => {
+        addAssistantMessage(assistantReply(command));
+      }, 350);
 
-  page().nodes.push(node);
-  selectedId=node.id;
-  currentTab="content";
+      input.value = "";
+    });
 
-  save();
-  render();
-  generateHTML();
-}
+    $$(".assistant-quick button").forEach(button => {
+      button.addEventListener("click", () => {
+        const command = button.dataset.command;
+        addAssistantMessage(command, true);
 
-function moveNode(draggedId,targetId){
-  if(!draggedId||draggedId===targetId)return;
-
-  changed(()=>{
-    const list=page().nodes;
-    const from=list.findIndex(x=>x.id===draggedId);
-    const to=list.findIndex(x=>x.id===targetId);
-
-    if(from<0||to<0)return;
-
-    const item=list.splice(from,1)[0];
-    list.splice(to,0,item);
-    selectedId=draggedId;
-  });
-}
-
-function renderCanvas(){
-  const currentPage=page();
-  const currentProject=project();
-
-  $("deviceFrame").className="device-frame "+device;
-
-  $("canvasInfo").textContent=
-    currentProject.name+" / "+currentPage.name+" / "+
-    ({
-      phone:"Телефон",
-      "tablet-portrait":"Планшет вертикально",
-      "tablet-landscape":"Планшет горизонтально",
-      desktop:"ПК"
-    }[device]);
-
-  const canvas=$("canvas");
-
-  canvas.innerHTML="";
-  canvas.style.minHeight="680px";
-  canvas.style.padding=currentPage.padding+"px";
-  canvas.style.maxWidth=currentPage.maxWidth+"px";
-  canvas.style.margin="0 auto";
-  canvas.style.display="grid";
-  canvas.style.gridTemplateColumns=
-    "repeat("+Math.max(1,Number(currentPage.columns)||1)+",minmax(0,1fr))";
-  canvas.style.gap=currentPage.gap+"px";
-  canvas.style.color=currentProject.theme.text||"#111111";
-  canvas.style.background=currentPage.background||"#ffffff";
-  canvas.style.backgroundImage=currentPage.backgroundImage
-    ?"url("+currentPage.backgroundImage+")"
-    :"none";
-  canvas.style.backgroundSize="cover";
-  canvas.style.backgroundPosition="center";
-
-  currentPage.nodes.forEach(node=>{
-    const wrapper=document.createElement("div");
-
-    wrapper.className="editor-node"+
-      (node.id===selectedId?" selected":"");
-
-    wrapper.dataset.label=COMPONENTS[node.type]?.[1]||node.type;
-
-    wrapper.style.width=node.width||"100%";
-    wrapper.style.minWidth=node.minWidth||"0";
-    wrapper.style.maxWidth=node.maxWidth||"100%";
-    wrapper.style.height=node.height||"auto";
-    wrapper.style.margin=node.margin||"0";
-    wrapper.style.opacity=node.opacity||"1";
-
-    const styleElement=elementStyle(node);
-
-    if(node.type==="text"||node.type==="heading"){
-      const tag=node.type==="heading"?"h1":"p";
-      const element=document.createElement(tag);
-
-      element.textContent=node.text;
-      applyStyle(element,styleElement);
-      element.style.whiteSpace="normal";
-      element.style.overflowWrap="anywhere";
-      element.style.wordBreak="break-word";
-      element.style.height="auto";
-      element.style.minHeight="0";
-      element.style.width=node.width==="auto"?"fit-content":node.width;
-      element.style.maxWidth="100%";
-      element.style.margin="0";
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="button"){
-      const element=document.createElement("button");
-
-      element.textContent=((node.icon||"")+" "+(node.text||"")).trim();
-      applyStyle(element,styleElement);
-      element.style.cursor="pointer";
-      element.style.width=node.width;
-      element.style.minHeight="0";
-
-      element.onclick=event=>{
-        event.stopPropagation();
-        runActions(node);
-      };
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="card"){
-      const element=document.createElement("div");
-
-      applyStyle(element,styleElement);
-
-      const title=document.createElement("h3");
-      title.textContent=node.title;
-      title.style.margin="0 0 8px";
-      title.style.wordBreak="break-word";
-
-      const description=document.createElement("p");
-      description.textContent=node.description;
-      description.style.margin="0";
-      description.style.whiteSpace="normal";
-      description.style.overflowWrap="anywhere";
-
-      element.append(title,description);
-      wrapper.append(element);
-    }
-
-    if(node.type==="image"){
-      const element=document.createElement("img");
-
-      element.src=node.src;
-      element.alt=node.alt||"Изображение";
-      element.style.display="block";
-      element.style.width="100%";
-      element.style.maxWidth="100%";
-      element.style.height=node.height==="auto"?"auto":node.height;
-      element.style.objectFit=node.objectFit||"cover";
-      element.style.borderRadius=node.radius||"0";
-      element.style.border=node.border||"0";
-      element.style.boxShadow=node.shadow||"none";
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="website"){
-      const element=document.createElement("iframe");
-
-      element.src=node.src;
-      element.loading="lazy";
-      element.style.display="block";
-      element.style.width="100%";
-      element.style.height=node.height==="auto"?"520px":node.height;
-      element.style.border=node.border||"1px solid #cccccc";
-      element.style.borderRadius=node.radius||"0";
-      element.style.background="#ffffff";
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="input"){
-      const element=document.createElement("input");
-
-      element.placeholder=node.placeholder;
-      element.type=node.inputType||"text";
-      applyStyle(element,styleElement);
-      element.style.width="100%";
-      element.style.height=node.height==="auto"?"42px":node.height;
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="textarea"){
-      const element=document.createElement("textarea");
-
-      element.placeholder=node.placeholder;
-      applyStyle(element,styleElement);
-      element.style.width="100%";
-      element.style.height=node.height==="auto"?"120px":node.height;
-      element.style.resize="vertical";
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="select"){
-      const element=document.createElement("select");
-
-      String(node.options||"").split("\n").forEach(optionText=>{
-        const option=document.createElement("option");
-        option.textContent=optionText;
-        element.append(option);
+        setTimeout(() => {
+          addAssistantMessage(assistantReply(command));
+        }, 350);
       });
-
-      applyStyle(element,styleElement);
-      element.style.width="100%";
-
-      wrapper.append(element);
-    }
-
-    if(node.type==="checkbox"){
-      const label=document.createElement("label");
-      const input=document.createElement("input");
-
-      input.type="checkbox";
-      input.style.accentColor=node.background||"#8b5cf6";
-
-      label.style.color=node.color;
-      label.style.fontSize=node.fontSize;
-      label.style.display="flex";
-      label.style.alignItems="center";
-      label.style.gap="8px";
-      label.append(input,document.createTextNode(node.text));
-
-      wrapper.append(label);
-    }
-
-    if(node.type==="table"){
-      const table=document.createElement("table");
-
-      table.style.width="100%";
-      table.style.borderCollapse="collapse";
-      table.style.color=node.color;
-      table.style.background=node.background||"transparent";
-      table.style.fontSize=node.fontSize;
-
-      node.table.forEach((row,rowIndex)=>{
-        const tr=document.createElement("tr");
-
-        row.forEach(value=>{
-          const cell=document.createElement(rowIndex===0?"th":"td");
-          cell.textContent=value;
-          cell.style.border=node.border||"1px solid #cccccc";
-          cell.style.padding=node.padding||"10px";
-          cell.style.textAlign="left";
-          cell.style.wordBreak="break-word";
-          tr.append(cell);
-        });
-
-        table.append(tr);
-      });
-
-      wrapper.append(table);
-    }
-
-    if(node.type==="video"){
-      const video=document.createElement("video");
-
-      video.controls=true;
-      video.src=node.src;
-      video.style.width="100%";
-      video.style.height=node.height==="auto"?"300px":node.height;
-      video.style.background="#000";
-      video.style.borderRadius=node.radius;
-
-      wrapper.append(video);
-    }
-
-    if(node.type==="divider"){
-      const line=document.createElement("div");
-
-      line.style.width="100%";
-      line.style.height=node.height==="auto"?"2px":node.height;
-      line.style.background=node.background||"#cccccc";
-      line.style.borderRadius=node.radius;
-
-      wrapper.append(line);
-    }
-
-    if(node.type==="spacer"){
-      wrapper.style.height=node.height==="auto"?"40px":node.height;
-      wrapper.style.border="1px dashed #999";
-      wrapper.style.opacity=".45";
-    }
-
-    if(node.type==="badge"){
-      const badge=document.createElement("span");
-
-      badge.textContent=node.text;
-      applyStyle(badge,styleElement);
-      badge.style.display="inline-block";
-      badge.style.width=node.width==="100%"?"100%":"fit-content";
-      badge.style.fontWeight=node.fontWeight||"700";
-
-      wrapper.append(badge);
-    }
-
-    if(node.type==="progress"){
-      const label=document.createElement("div");
-      label.textContent=node.text+" — "+node.progress+"%";
-      label.style.color=node.color;
-      label.style.marginBottom="6px";
-
-      const track=document.createElement("div");
-      track.style.height="10px";
-      track.style.overflow="hidden";
-      track.style.background="#dddddd";
-      track.style.borderRadius="20px";
-
-      const fill=document.createElement("div");
-      fill.style.height="100%";
-      fill.style.width=Math.max(0,Math.min(100,node.progress))+"%";
-      fill.style.background=node.background;
-      fill.style.borderRadius="20px";
-
-      track.append(fill);
-      wrapper.append(label,track);
-    }
-
-    if(node.type==="list"){
-      const list=document.createElement("ul");
-
-      String(node.items||"").split("\n").forEach(text=>{
-        const li=document.createElement("li");
-        li.textContent=text;
-        li.style.marginBottom="5px";
-        list.append(li);
-      });
-
-      list.style.color=node.color;
-      list.style.fontSize=node.fontSize;
-      wrapper.append(list);
-    }
-
-    if(node.type==="navbar"){
-      const nav=document.createElement("nav");
-
-      nav.style.display="flex";
-      nav.style.flexWrap="wrap";
-      nav.style.gap="7px";
-      nav.style.padding=node.padding;
-      nav.style.background=node.background;
-      nav.style.borderRadius=node.radius;
-
-      currentProject.pages.forEach(pageItem=>{
-        const button=document.createElement("button");
-
-        button.textContent=pageItem.name;
-        button.style.color=node.color;
-        button.style.background="transparent";
-        button.style.border="1px solid currentColor";
-        button.style.padding="7px 10px";
-
-        button.onclick=()=>{
-          pageId=pageItem.id;
-          selectedId="";
-          render();
-        };
-
-        nav.append(button);
-      });
-
-      wrapper.append(nav);
-    }
-
-    if(node.type==="form"){
-      const form=document.createElement("form");
-
-      form.style.display="grid";
-      form.style.gap="9px";
-      form.style.padding=node.padding;
-      form.style.background=node.background;
-      form.style.color=node.color;
-      form.style.borderRadius=node.radius;
-      form.style.boxShadow=node.shadow||"none";
-
-      const title=document.createElement("h3");
-      title.textContent=node.title;
-      title.style.margin="0";
-
-      const name=document.createElement("input");
-      name.placeholder="Имя";
-
-      const email=document.createElement("input");
-      email.type="email";
-      email.placeholder="Email";
-
-      const message=document.createElement("textarea");
-      message.placeholder="Сообщение";
-
-      const submit=document.createElement("button");
-      submit.type="submit";
-      submit.textContent="Отправить";
-      submit.style.background=project().theme.accent;
-      submit.style.color="#fff";
-
-      form.onsubmit=event=>{
-        event.preventDefault();
-        alert("Форма работает. Для реальной отправки нужен сервер или Supabase.");
-      };
-
-      form.append(title,name,email,message,submit);
-      wrapper.append(form);
-    }
-
-    wrapper.onclick=event=>{
-      if(event.target.tagName==="IFRAME")return;
-      selectedId=node.id;
-      currentTab="content";
-      renderCanvas();
-      renderLayers();
-      renderInspector();
-    };
-
-    canvas.append(wrapper);
-  });
-
-  canvas.ondragover=event=>event.preventDefault();
-
-  canvas.ondrop=event=>{
-    event.preventDefault();
-
-    const type=event.dataTransfer.getData("component-type");
-
-    if(type){
-      addNode(type);
-    }
-  };
-}
-
-function elementStyle(node){
-  return {
-    color:node.color,
-    background:node.background,
-    padding:node.padding,
-    borderRadius:node.radius,
-    border:node.border||"0",
-    boxShadow:node.shadow||"none",
-    fontFamily:node.fontFamily||"Inter,Arial,sans-serif",
-    fontSize:node.fontSize,
-    fontWeight:node.fontWeight||"400",
-    lineHeight:node.lineHeight||"1.4",
-    letterSpacing:node.letterSpacing||"normal",
-    textAlign:node.textAlign||"left",
-    opacity:node.opacity||"1"
-  };
-}
-
-function applyStyle(element,styles){
-  Object.entries(styles).forEach(([key,value])=>{
-    if(value!==undefined&&value!==null&&value!==""){
-      element.style[key]=value;
-    }
-  });
-
-  const textEffect=selectedNode()?.textEffect;
-
-  if(textEffect==="gradient"){
-    element.style.backgroundImage=
-      "linear-gradient(90deg,#ffffff,#c084fc,#8b5cf6)";
-    element.style.webkitBackgroundClip="text";
-    element.style.backgroundClip="text";
-    element.style.color="transparent";
-  }
-
-  if(textEffect==="glow"){
-    element.style.textShadow=
-      "0 0 5px currentColor,0 0 15px currentColor,0 0 35px currentColor";
-  }
-
-  if(textEffect==="outline"){
-    element.style.webkitTextStroke="1px currentColor";
-    element.style.color="transparent";
-  }
-
-  if(textEffect==="shadow"){
-    element.style.textShadow="0 7px 20px #0008";
-  }
-}
-
-function field(parent,label,value,callback,type="text",options={}){
-  const wrap=document.createElement("div");
-  wrap.className="field";
-
-  const title=document.createElement("label");
-  title.className="field-label";
-  title.textContent=label;
-
-  let input;
-
-  if(type==="textarea"){
-    input=document.createElement("textarea");
-    input.value=value??"";
-  }else if(type==="select"){
-    input=document.createElement("select");
-
-    Object.entries(options).forEach(([key,text])=>{
-      const option=document.createElement("option");
-      option.value=key;
-      option.textContent=text;
-      input.append(option);
     });
 
-    input.value=value??"";
-  }else if(type==="number"){
-    input=document.createElement("input");
-    input.type="number";
-    input.value=value??"";
-  }else{
-    input=document.createElement("input");
-    input.type=type;
-    input.value=value??"";
-  }
-
-  input.onchange=()=>{
-    callback(type==="number"?Number(input.value):input.value);
-    save();
-    renderCanvas();
-    renderInspector();
-    generateHTML();
-  };
-
-  wrap.append(title,input);
-  parent.append(wrap);
-  return input;
-}
-
-function colorField(parent,label,value,callback){
-  const wrap=document.createElement("div");
-  wrap.className="field";
-
-  const title=document.createElement("label");
-  title.className="field-label";
-  title.textContent=label;
-
-  const row=document.createElement("div");
-  row.className="color-row";
-
-  const picker=document.createElement("input");
-  picker.type="color";
-  picker.value=/^#[0-9a-f]{6}$/i.test(value||"")
-    ?value
-    :"#ffffff";
-
-  const text=document.createElement("input");
-  text.value=value||"";
-
-  function update(value){
-    callback(value);
-    save();
-    renderCanvas();
-    generateHTML();
-  }
-
-  picker.oninput=()=>{
-    text.value=picker.value;
-    update(picker.value);
-  };
-
-  text.onchange=()=>{
-    update(text.value);
-
-    if(/^#[0-9a-f]{6}$/i.test(text.value)){
-      picker.value=text.value;
-    }
-  };
-
-  row.append(picker,text);
-  wrap.append(title,row);
-  parent.append(wrap);
-}
-
-function group(parent,title){
-  const wrapper=document.createElement("div");
-  wrapper.className="group";
-
-  const heading=document.createElement("div");
-  heading.className="group-title";
-  heading.textContent=title;
-
-  wrapper.append(heading);
-  parent.append(wrapper);
-
-  return wrapper;
-}
-
-function renderInspector(){
-  const box=$("inspector");
-  box.innerHTML="";
-
-  const tabs=document.querySelectorAll("[data-tab]");
-
-  tabs.forEach(tab=>{
-    tab.classList.toggle("active",tab.dataset.tab===currentTab);
-  });
-
-  const node=selectedNode();
-
-  if(!node){
-    renderPageSettings(box);
-    return;
-  }
-
-  if(currentTab==="content")renderContent(box,node);
-  if(currentTab==="design")renderDesign(box,node);
-  if(currentTab==="layout")renderLayout(box,node);
-  if(currentTab==="actions")renderActions(box,node);
-}
-
-function renderPageSettings(box){
-  const title=document.createElement("h3");
-  title.textContent="Настройки страницы";
-  box.append(title);
-
-  const current=page();
-
-  field(box,"Название страницы",current.name,value=>{
-    current.name=value;
-  });
-
-  colorField(box,"Цвет фона",current.background,value=>{
-    current.background=value;
-    renderCanvas();
-  });
-
-  const imageButton=document.createElement("button");
-  imageButton.className="full";
-  imageButton.textContent="Загрузить фотографию фона";
-  imageButton.onclick=()=>{
-    imageTarget=current;
-    $("backgroundFile").click();
-  };
-  box.append(imageButton);
-
-  field(box,"Максимальная ширина",current.maxWidth,value=>{
-    current.maxWidth=value;
-  },"number");
-
-  field(box,"Количество колонок",current.columns,value=>{
-    current.columns=Math.max(1,Math.min(4,value));
-  },"number");
-
-  field(box,"Отступ страницы",current.padding,value=>{
-    current.padding=value;
-  },"number");
-
-  field(box,"Расстояние между элементами",current.gap,value=>{
-    current.gap=value;
-  },"number");
-
-  const home=document.createElement("label");
-  home.className="check-row";
-
-  const checkbox=document.createElement("input");
-  checkbox.type="checkbox";
-  checkbox.checked=project().home===current.id;
-
-  checkbox.onchange=()=>{
-    if(checkbox.checked){
-      project().home=current.id;
-      save();
-    }
-  };
-
-  home.append(checkbox,document.createTextNode("Стартовая страница"));
-  box.append(home);
-
-  const info=document.createElement("div");
-  info.className="info";
-  info.textContent=
-    "Текстовые элементы автоматически получают высоту по содержимому. "+
-    "Не устанавливай фиксированную высоту текста, если не хочешь обрезания.";
-  box.append(info);
-}
-
-function renderContent(box,node){
-  const title=document.createElement("h3");
-  title.textContent=COMPONENTS[node.type]?.[1]||node.type;
-  box.append(title);
-
-  if(["text","heading","button","badge","checkbox","progress"].includes(node.type)){
-    field(box,"Текст",node.text,value=>node.text=value,"textarea");
-  }
-
-  if(node.type==="button"){
-    field(box,"Иконка или emoji",node.icon||"",value=>node.icon=value);
-  }
-
-  if(node.type==="card"){
-    field(box,"Заголовок",node.title,value=>node.title=value);
-    field(box,"Описание",node.description,value=>node.description=value,"textarea");
-  }
-
-  if(node.type==="image"){
-    field(box,"Адрес изображения",node.src,value=>node.src=value);
-    field(box,"Описание изображения",node.alt,value=>node.alt=value);
-
-    const upload=document.createElement("button");
-    upload.textContent="Загрузить фото с компьютера";
-    upload.className="full";
-    upload.onclick=()=>{
-      imageTarget=node;
-      $("imageFile").click();
-    };
-    box.append(upload);
-  }
-
-  if(node.type==="website"){
-    field(box,"Адрес веб-сайта",node.src,value=>node.src=value);
-
-    const info=document.createElement("div");
-    info.className="info";
-    info.textContent=
-      "Сайт отображается в реальном времени через iframe. "+
-      "Некоторые сайты запрещают встраивание.";
-    box.append(info);
-  }
-
-  if(node.type==="input"){
-    field(box,"Подсказка",node.placeholder,value=>node.placeholder=value);
-
-    field(
-      box,
-      "Тип поля",
-      node.inputType||"text",
-      value=>node.inputType=value,
-      "select",
-      {
-        text:"Текст",
-        email:"Email",
-        number:"Число",
-        password:"Пароль",
-        date:"Дата",
-        tel:"Телефон"
-      }
-    );
-  }
-
-  if(node.type==="textarea"){
-    field(box,"Подсказка",node.placeholder,value=>node.placeholder=value);
-  }
-
-  if(node.type==="select"){
-    field(box,"Варианты, каждый с новой строки",node.options,value=>node.options=value,"textarea");
-  }
-
-  if(node.type==="table"){
-    renderTableEditor(box,node);
-  }
-
-  if(node.type==="video"){
-    field(box,"Прямая ссылка на видео",node.src,value=>node.src=value);
-  }
-
-  if(node.type==="list"){
-    field(box,"Пункты списка",node.items,value=>node.items=value,"textarea");
-  }
-
-  if(node.type==="progress"){
-    field(box,"Процент выполнения",node.progress,value=>{
-      node.progress=Math.max(0,Math.min(100,value));
-    },"number");
-  }
-
-  if(node.type==="form"){
-    field(box,"Заголовок формы",node.title,value=>node.title=value);
-    field(box,"Описание формы",node.description,value=>node.description=value,"textarea");
-  }
-
-  const actions=group(box,"Управление элементом");
-
-  const duplicate=document.createElement("button");
-  duplicate.className="full";
-  duplicate.textContent="Дублировать элемент";
-  duplicate.onclick=()=>{
-    const copy=JSON.parse(JSON.stringify(node));
-    copy.id=uid("node");
-
-    const index=page().nodes.findIndex(x=>x.id===node.id);
-    page().nodes.splice(index+1,0,copy);
-    selectedId=copy.id;
-
-    save();
-    render();
-  };
-  actions.append(duplicate);
-
-  const remove=document.createElement("button");
-  remove.className="danger full";
-  remove.textContent="Удалить элемент";
-  remove.onclick=()=>{
-    page().nodes=page().nodes.filter(x=>x.id!==node.id);
-    selectedId="";
-    save();
-    render();
-  };
-  actions.append(remove);
-}
-
-function renderDesign(box,node){
-  const title=document.createElement("h3");
-  title.textContent="Дизайн";
-  box.append(title);
-
-  colorField(box,"Цвет текста",node.color,value=>node.color=value);
-  colorField(box,"Фон элемента",node.background,value=>node.background=value);
-
-  field(box,"Шрифт",node.fontFamily,value=>node.fontFamily=value,"select",{
-    "Inter,Arial,sans-serif":"Inter",
-    "Arial,sans-serif":"Arial",
-    "Verdana,sans-serif":"Verdana",
-    "Georgia,serif":"Georgia",
-    "'Times New Roman',serif":"Times New Roman",
-    "'Trebuchet MS',sans-serif":"Trebuchet MS",
-    "'Courier New',monospace":"Courier New",
-    "Impact,sans-serif":"Impact",
-    "system-ui,sans-serif":"System UI"
-  });
-
-  field(box,"Размер текста",node.fontSize,value=>node.fontSize=value);
-  field(box,"Толщина текста",node.fontWeight,value=>node.fontWeight=value,"select",{
-    "300":"Тонкий",
-    "400":"Обычный",
-    "500":"Средний",
-    "600":"Полужирный",
-    "700":"Жирный",
-    "800":"Очень жирный",
-    "900":"Максимальный"
-  });
-
-  field(box,"Межстрочный интервал",node.lineHeight,value=>node.lineHeight=value);
-  field(box,"Расстояние между буквами",node.letterSpacing,value=>node.letterSpacing=value);
-
-  field(box,"Выравнивание",node.textAlign,value=>node.textAlign=value,"select",{
-    left:"Слева",
-    center:"По центру",
-    right:"Справа",
-    justify:"По ширине"
-  });
-
-  field(box,"Эффект текста",node.textEffect,value=>node.textEffect=value,"select",{
-    none:"Без эффекта",
-    gradient:"Градиент",
-    glow:"Свечение",
-    outline:"Обводка",
-    shadow:"Тень"
-  });
-
-  field(box,"Скругление",node.radius,value=>node.radius=value);
-  field(box,"Граница",node.border,value=>node.border=value);
-  field(box,"Тень",node.shadow,value=>node.shadow=value);
-  field(box,"Прозрачность",node.opacity,value=>node.opacity=value);
-
-  field(box,"Анимация",node.animation,value=>node.animation=value,"select",{
-    none:"Без анимации",
-    fade:"Появление",
-    slide:"Снизу вверх",
-    zoom:"Увеличение",
-    pulse:"Пульсация"
-  });
-}
-
-function renderLayout(box,node){
-  const title=document.createElement("h3");
-  title.textContent="Размер и адаптивность";
-  box.append(title);
-
-  const info=document.createElement("div");
-  info.className="info";
-  info.textContent=
-    "Автоматический режим лучше всего подходит для текста. "+
-    "Высота auto позволяет элементу увеличиваться вместе с содержимым.";
-  box.append(info);
-
-  field(box,"Ширина",node.width,value=>node.width=value);
-  field(box,"Минимальная ширина",node.minWidth,value=>node.minWidth=value);
-  field(box,"Максимальная ширина",node.maxWidth,value=>node.maxWidth=value);
-  field(box,"Высота",node.height,value=>node.height=value);
-  field(box,"Внутренние отступы",node.padding,value=>node.padding=value);
-  field(box,"Внешний отступ",node.margin,value=>node.margin=value);
-
-  const adaptive=group(box,"Видимость на устройствах");
-
-  ["phone","tablet-portrait","tablet-landscape","desktop"].forEach(type=>{
-    const row=document.createElement("label");
-    row.className="check-row";
-
-    const checkbox=document.createElement("input");
-    checkbox.type="checkbox";
-    checkbox.checked=node.visible?.[type]!==false;
-
-    checkbox.onchange=()=>{
-      node.visible=node.visible||{};
-      node.visible[type]=checkbox.checked;
-      save();
-      renderCanvas();
-      generateHTML();
-    };
-
-    const labels={
-      phone:"Телефон",
-      "tablet-portrait":"Планшет вертикально",
-      "tablet-landscape":"Планшет горизонтально",
-      desktop:"ПК"
-    };
-
-    row.append(checkbox,document.createTextNode(labels[type]));
-    adaptive.append(row);
-  });
-
-  const responsive=group(box,"Разные размеры по устройствам");
-
-  ["phone","tablet-portrait","tablet-landscape","desktop"].forEach(type=>{
-    const button=document.createElement("button");
-    button.className="full small";
-    button.textContent="Настроить: "+({
-      phone:"Телефон",
-      "tablet-portrait":"Планшет вертикально",
-      "tablet-landscape":"Планшет горизонтально",
-      desktop:"ПК"
-    }[type]);
-
-    button.onclick=()=>{
-      alert(
-        "В этой версии основные настройки адаптивности автоматически "+
-        "пересчитываются по размеру экрана. Элемент не выходит за границы "+
-        "благодаря max-width:100%, overflow-wrap и auto-высоте."
-      );
-    };
-
-    responsive.append(button);
-  });
-}
-
-function renderTableEditor(box,node){
-  const title=document.createElement("div");
-  title.className="group-title";
-  title.textContent="Редактор таблицы";
-  box.append(title);
-
-  node.table.forEach((row,rowIndex)=>{
-    row.forEach((value,columnIndex)=>{
-      field(
-        box,
-        "Строка "+(rowIndex+1)+", колонка "+(columnIndex+1),
-        value,
-        newValue=>{
-          node.table[rowIndex][columnIndex]=newValue;
-        }
-      );
-    });
-  });
-
-  const addRow=document.createElement("button");
-  addRow.className="full";
-  addRow.textContent="＋ Добавить строку";
-  addRow.onclick=()=>{
-    node.table.push(node.table[0].map(()=> "Новая ячейка"));
-    save();
-    render();
-  };
-  box.append(addRow);
-
-  const addColumn=document.createElement("button");
-  addColumn.className="full";
-  addColumn.textContent="＋ Добавить колонку";
-  addColumn.onclick=()=>{
-    node.table.forEach(row=>row.push("Новая ячейка"));
-    save();
-    render();
-  };
-  box.append(addColumn);
-}
-
-function renderActions(box,node){
-  const title=document.createElement("h3");
-  title.textContent="Действия";
-  box.append(title);
-
-  const info=document.createElement("div");
-  info.className="info";
-  info.textContent=
-    "Добавляй несколько действий. Они будут выполняться по порядку.";
-  box.append(info);
-
-  if(node.type!=="button"){
-    const addAction=document.createElement("button");
-    addAction.className="primary full";
-    addAction.textContent="＋ Добавить действие";
-    addAction.onclick=()=>{
-      alert("События можно назначать кнопкам. Добавь кнопку и открой вкладку Действия.");
-    };
-    box.append(addAction);
-    return;
-  }
-
-  node.actions=node.actions||[];
-
-  const mainAction=group(box,"Основное действие");
-
-  renderActionEditor(mainAction,node.action,()=>{
-    save();
-    renderCanvas();
-    generateHTML();
-  });
-
-  const chain=group(box,"Цепочка действий");
-
-  node.actions.forEach((action,index)=>{
-    const card=document.createElement("div");
-    card.className="action-card";
-
-    const header=document.createElement("div");
-    header.className="action-card-header";
-
-    const strong=document.createElement("strong");
-    strong.textContent="Действие "+(index+1);
-
-    const remove=document.createElement("button");
-    remove.className="danger small";
-    remove.textContent="×";
-    remove.onclick=()=>{
-      node.actions.splice(index,1);
-      save();
-      renderInspector();
-      generateHTML();
-    };
-
-    header.append(strong,remove);
-    card.append(header);
-
-    renderActionEditor(card,action,()=>{
-      save();
-      renderCanvas();
-      generateHTML();
+    $("#shuffleFeedBtn").addEventListener("click", () => {
+      state.feedOrder = [];
+      renderFeed();
     });
 
-    chain.append(card);
-  });
+    $("#modalClose").addEventListener("click", closeModal);
 
-  const add=document.createElement("button");
-  add.className="primary full";
-  add.textContent="＋ Добавить действие";
-  add.onclick=()=>{
-    node.actions.push({
-      type:"notice",
-      message:"Новое действие"
-    });
-    save();
-    renderInspector();
-    generateHTML();
-  };
-
-  chain.append(add);
-}
-
-function renderActionEditor(parent,action,onChange){
-  action=action||{type:"none"};
-
-  field(parent,"Тип действия",action.type,value=>{
-    action.type=value;
-    onChange();
-  },"select",{
-    none:"Ничего",
-    page:"Перейти на страницу",
-    back:"Вернуться назад",
-    link:"Открыть веб-сайт",
-    notice:"Показать уведомление",
-    modal:"Открыть окно",
-    top:"Прокрутить наверх",
-    hide:"Скрыть элемент",
-    reload:"Обновить приложение"
-  });
-
-  if(action.type==="page"){
-    const pages={};
-
-    project().pages.forEach(item=>{
-      pages[item.id]=item.name;
+    $("#mediaModal").addEventListener("click", event => {
+      if (event.target.id === "mediaModal") closeModal();
     });
 
-    field(parent,"Страница",action.page,value=>{
-      action.page=value;
-      onChange();
-    },"select",pages);
-  }
-
-  if(action.type==="link"){
-    field(parent,"Адрес ссылки",action.url,value=>{
-      action.url=value;
-      onChange();
+    $("#darkModeSwitch").addEventListener("change", event => {
+      toggleTheme(event.target.checked);
     });
-  }
 
-  if(action.type==="notice"||action.type==="modal"){
-    field(parent,"Текст сообщения",action.message,value=>{
-      action.message=value;
-      onChange();
-    },"textarea");
-  }
-}
-
-function runActions(node){
-  const list=[
-    node.action,
-    ...(node.actions||[])
-  ].filter(action=>action&&action.type);
-
-  list.forEach(action=>{
-    if(action.type==="none")return;
-
-    if(action.type==="page"){
-      if(project().pages.some(item=>item.id===action.page)){
-        pageId=action.page;
-        selectedId="";
-        render();
-      }
-    }
-
-    if(action.type==="back"){
-      history.back();
-    }
-
-    if(action.type==="link"){
-      if(action.url){
-        window.open(action.url,"_blank","noopener,noreferrer");
-      }
-    }
-
-    if(action.type==="notice"){
-      alert(action.message||"Готово");
-    }
-
-    if(action.type==="modal"){
-      alert(action.message||"Сообщение");
-    }
-
-    if(action.type==="top"){
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
-
-    if(action.type==="reload"){
-      render();
-    }
-
-    if(action.type==="hide"){
-      const selected=document.querySelector(".editor-node.selected");
-      if(selected)selected.style.display="none";
-    }
-  });
-}
-
-function escapeHTML(value){
-  return String(value??"")
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;")
-    .replaceAll('"',"&quot;")
-    .replaceAll("'","&#039;");
-}
-
-function jsSafe(value){
-  return JSON.stringify(value)
-    .replace(/</g,"\\u003c")
-    .replace(/\u2028/g,"\\u2028")
-    .replace(/\u2029/g,"\\u2029");
-}
-
-function generateHTML(){
-  const data=JSON.parse(JSON.stringify(project()));
-
-  const html=`<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="theme-color" content="#090a0f">
-<title>${escapeHTML(data.name)}</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;font-family:Arial,sans-serif}
-body{overflow-x:hidden}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-img,video,iframe{max-width:100%}
-.app{width:100%;min-height:100dvh}
-.page{width:100%;min-height:100dvh;margin:auto;display:grid;align-content:start}
-.node{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
-.auto-text{width:max-content;max-width:100%;height:auto;min-height:0;white-space:normal;overflow-wrap:anywhere}
-</style>
-</head>
-<body>
-<div id="app"></div>
-<script>
-const project=${jsSafe(data)};
-let currentPage=project.home;
-
-function esc(value){
- return String(value??"")
-  .replaceAll("&","&amp;")
-  .replaceAll("<","&lt;")
-  .replaceAll(">","&gt;")
-  .replaceAll('"',"&quot;")
-  .replaceAll("'","&#039;");
-}
-
-function runAction(action){
- if(!action||action.type==="none")return;
-
- if(action.type==="page"){
-  currentPage=action.page;
-  render();
- }
-
- if(action.type==="back"){
-  history.back();
- }
-
- if(action.type==="link"&&action.url){
-  window.open(action.url,"_blank","noopener,noreferrer");
- }
-
- if(action.type==="notice"){
-  alert(action.message||"Готово");
- }
-
- if(action.type==="modal"){
-  alert(action.message||"Сообщение");
- }
-
- if(action.type==="top"){
-  window.scrollTo({top:0,behavior:"smooth"});
- }
-
- if(action.type==="reload"){
-  render();
- }
-}
-
-function runActions(item){
- const actions=[item.action,...(item.actions||[])];
- actions.forEach(runAction);
-}
-
-function styleNode(item,element){
- element.style.color=item.color||"";
- element.style.background=item.background||"";
- element.style.padding=item.padding||"";
- element.style.borderRadius=item.radius||"";
- element.style.border=item.border||"";
- element.style.boxShadow=item.shadow||"";
- element.style.fontFamily=item.fontFamily||"Arial,sans-serif";
- element.style.fontSize=item.fontSize||"";
- element.style.fontWeight=item.fontWeight||"";
- element.style.lineHeight=item.lineHeight||"1.4";
- element.style.letterSpacing=item.letterSpacing||"";
- element.style.textAlign=item.textAlign||"left";
- element.style.opacity=item.opacity||"1";
- element.style.width=item.width||"100%";
- element.style.maxWidth=item.maxWidth||"100%";
- element.style.minWidth=item.minWidth||"0";
-
- if(item.textEffect==="gradient"){
-  element.style.backgroundImage="linear-gradient(90deg,#fff,#c084fc,#8b5cf6)";
-  element.style.webkitBackgroundClip="text";
-  element.style.backgroundClip="text";
-  element.style.color="transparent";
- }
-
- if(item.textEffect==="glow"){
-  element.style.textShadow="0 0 5px currentColor,0 0 18px currentColor";
- }
-
- if(item.textEffect==="outline"){
-  element.style.webkitTextStroke="1px currentColor";
-  element.style.color="transparent";
- }
-
- if(item.textEffect==="shadow"){
-  element.style.textShadow="0 7px 20px #0008";
- }
-}
-
-function render(){
- const page=project.pages.find(item=>item.id===currentPage)
-  ||project.pages[0];
-
- const app=document.getElementById("app");
-
- app.innerHTML="";
- app.style.background=page.background||"#fff";
- app.style.color=project.theme?.text||"#111";
- app.style.backgroundImage=page.backgroundImage
-  ? "url("+page.backgroundImage+")":"none";
- app.style.backgroundSize="cover";
- app.style.backgroundPosition="center";
-
- const box=document.createElement("div");
- box.className="page";
- box.style.maxWidth=(page.maxWidth||1150)+"px";
- box.style.padding=(page.padding||28)+"px";
- box.style.gap=(page.gap||18)+"px";
- box.style.gridTemplateColumns=
-  "repeat("+Math.max(1,Number(page.columns)||1)+",minmax(0,1fr))";
-
- page.nodes.forEach(item=>{
-  const wrap=document.createElement("div");
-  wrap.className="node";
-  wrap.style.width=item.width||"100%";
-  wrap.style.maxWidth=item.maxWidth||"100%";
-  wrap.style.minWidth=item.minWidth||"0";
-  wrap.style.height=item.height||"auto";
-  wrap.style.margin=item.margin||"0";
-  wrap.style.opacity=item.opacity||"1";
-
-  if(item.type==="text"||item.type==="heading"){
-   const element=document.createElement(item.type==="heading"?"h1":"p");
-   element.textContent=item.text||"";
-   styleNode(item,element);
-   element.style.height="auto";
-   element.style.minHeight="0";
-   element.style.whiteSpace="normal";
-   element.style.overflowWrap="anywhere";
-   element.style.wordBreak="break-word";
-   element.style.margin="0";
-   wrap.append(element);
-  }
-
-  if(item.type==="button"){
-   const button=document.createElement("button");
-   button.textContent=((item.icon||"")+" "+(item.text||"")).trim();
-   styleNode(item,button);
-   button.onclick=()=>runActions(item);
-   wrap.append(button);
-  }
-
-  if(item.type==="card"){
-   const card=document.createElement("div");
-   styleNode(item,card);
-   const title=document.createElement("h3");
-   title.textContent=item.title||"";
-   title.style.margin="0 0 8px";
-   const text=document.createElement("p");
-   text.textContent=item.description||"";
-   text.style.margin="0";
-   card.append(title,text);
-   wrap.append(card);
-  }
-
-  if(item.type==="image"){
-   const image=document.createElement("img");
-   image.src=item.src||"";
-   image.alt=item.alt||"";
-   image.style.width="100%";
-   image.style.height=item.height==="auto"?"auto":item.height;
-   image.style.objectFit=item.objectFit||"cover";
-   image.style.borderRadius=item.radius||"0";
-   image.style.border=item.border||"0";
-   wrap.append(image);
-  }
-
-  if(item.type==="website"){
-   const frame=document.createElement("iframe");
-   frame.src=item.src||"";
-   frame.style.width="100%";
-   frame.style.height=item.height==="auto"?"520px":item.height;
-   frame.style.border=item.border||"1px solid #ccc";
-   frame.style.borderRadius=item.radius||"0";
-   wrap.append(frame);
-  }
-
-  if(item.type==="input"){
-   const input=document.createElement("input");
-   input.placeholder=item.placeholder||"";
-   input.type=item.inputType||"text";
-   styleNode(item,input);
-   input.style.width="100%";
-   wrap.append(input);
-  }
-
-  if(item.type==="textarea"){
-   const textarea=document.createElement("textarea");
-   textarea.placeholder=item.placeholder||"";
-   styleNode(item,textarea);
-   textarea.style.width="100%";
-   textarea.style.height=item.height==="auto"?"120px":item.height;
-   wrap.append(textarea);
-  }
-
-  if(item.type==="select"){
-   const select=document.createElement("select");
-   String(item.options||"").split("\\n").forEach(value=>{
-    const option=document.createElement("option");
-    option.textContent=value;
-    select.append(option);
-   });
-   styleNode(item,select);
-   select.style.width="100%";
-   wrap.append(select);
-  }
-
-  if(item.type==="checkbox"){
-   const label=document.createElement("label");
-   const input=document.createElement("input");
-   input.type="checkbox";
-   input.style.accentColor=item.background||"#8b5cf6";
-   label.style.color=item.color;
-   label.style.fontSize=item.fontSize;
-   label.style.display="flex";
-   label.style.alignItems="center";
-   label.style.gap="8px";
-   label.append(input,document.createTextNode(item.text||""));
-   wrap.append(label);
-  }
-
-  if(item.type==="table"){
-   const table=document.createElement("table");
-   table.style.width="100%";
-   table.style.borderCollapse="collapse";
-   table.style.color=item.color;
-   table.style.background=item.background||"transparent";
-   item.table.forEach((row,index)=>{
-    const tr=document.createElement("tr");
-    row.forEach(value=>{
-     const cell=document.createElement(index===0?"th":"td");
-     cell.textContent=value;
-     cell.style.padding=item.padding||"10px";
-     cell.style.border=item.border||"1px solid #ccc";
-     cell.style.textAlign="left";
-     cell.style.wordBreak="break-word";
-     tr.append(cell);
+    $("#assistantAutoSwitch").addEventListener("change", event => {
+      localStorage.setItem("minios-assistant-auto", event.target.checked ? "1" : "0");
     });
-    table.append(tr);
-   });
-   wrap.append(table);
-  }
 
-  if(item.type==="video"){
-   const video=document.createElement("video");
-   video.controls=true;
-   video.src=item.src||"";
-   video.style.width="100%";
-   video.style.height=item.height==="auto"?"300px":item.height;
-   video.style.background="#000";
-   video.style.borderRadius=item.radius||"0";
-   wrap.append(video);
-  }
+    $("#clearDataBtn").addEventListener("click", () => {
+      state.media.forEach(item => URL.revokeObjectURL(item.url));
+      state.tracks.forEach(track => URL.revokeObjectURL(track.url));
 
-  if(item.type==="divider"){
-   const line=document.createElement("div");
-   line.style.width="100%";
-   line.style.height=item.height==="auto"?"2px":item.height;
-   line.style.background=item.background||"#ccc";
-   wrap.append(line);
-  }
+      state.media = [];
+      state.tracks = [];
+      state.feedOrder = [];
 
-  if(item.type==="spacer"){
-   wrap.style.height=item.height==="auto"?"40px":item.height;
-  }
+      localStorage.clear();
 
-  if(item.type==="badge"){
-   const badge=document.createElement("span");
-   badge.textContent=item.text||"";
-   styleNode(item,badge);
-   badge.style.display="inline-block";
-   badge.style.width=item.width==="100%"?"100%":"fit-content";
-   wrap.append(badge);
-  }
+      renderTracks();
+      renderMedia();
+      renderReels();
+      renderFeed();
 
-  if(item.type==="progress"){
-   const label=document.createElement("div");
-   label.textContent=(item.text||"Прогресс")+" — "+item.progress+"%";
-   label.style.color=item.color;
-   const track=document.createElement("div");
-   track.style.height="10px";
-   track.style.background="#ddd";
-   track.style.borderRadius="20px";
-   const fill=document.createElement("div");
-   fill.style.width=Math.max(0,Math.min(100,item.progress))+"%";
-   fill.style.height="100%";
-   fill.style.background=item.background||"#8b5cf6";
-   fill.style.borderRadius="20px";
-   track.append(fill);
-   wrap.append(label,track);
-  }
+      addAssistantMessage("Локальные данные MiniOS очищены.");
+    });
 
-  if(item.type==="list"){
-   const list=document.createElement("ul");
-   String(item.items||"").split("\\n").forEach(value=>{
-    const li=document.createElement("li");
-    li.textContent=value;
-    list.append(li);
-   });
-   list.style.color=item.color;
-   list.style.fontSize=item.fontSize;
-   wrap.append(list);
-  }
+    function init() {
+      const savedTheme = localStorage.getItem("minios-theme");
+      const autoAssistant = localStorage.getItem("minios-assistant-auto");
 
-  if(item.type==="navbar"){
-   const nav=document.createElement("nav");
-   nav.style.display="flex";
-   nav.style.flexWrap="wrap";
-   nav.style.gap="7px";
-   nav.style.padding=item.padding;
-   nav.style.background=item.background;
-   nav.style.borderRadius=item.radius;
-
-   project.pages.forEach(target=>{
-    const button=document.createElement("button");
-    button.textContent=target.name;
-    button.style.color=item.color;
-    button.style.background="transparent";
-    button.style.border="1px solid currentColor";
-    button.onclick=()=>{
-     currentPage=target.id;
-     render();
-    };
-    nav.append(button);
-   });
-
-   wrap.append(nav);
-  }
-
-  if(item.type==="form"){
-   const form=document.createElement("form");
-   form.style.display="grid";
-   form.style.gap="9px";
-   form.style.padding=item.padding;
-   form.style.background=item.background;
-   form.style.color=item.color;
-   form.style.borderRadius=item.radius;
-
-   const title=document.createElement("h3");
-   title.textContent=item.title||"Форма";
-
-   const name=document.createElement("input");
-   name.placeholder="Имя";
-
-   const email=document.createElement("input");
-   email.type="email";
-   email.placeholder="Email";
-
-   const message=document.createElement("textarea");
-   message.placeholder="Сообщение";
-
-   const submit=document.createElement("button");
-   submit.type="submit";
-   submit.textContent="Отправить";
-   submit.style.background=project.theme.accent||"#8b5cf6";
-   submit.style.color="#fff";
-
-   form.onsubmit=event=>{
-    event.preventDefault();
-    alert("Форма отправлена в демонстрационном режиме.");
-   };
-
-   form.append(title,name,email,message,submit);
-   wrap.append(form);
-  }
-
-  box.append(wrap);
- });
-
- app.append(box);
-}
-
-render();
-<\/script>
-</body>
-</html>`;
-
-  $("codeOutput").value=html;
-  return html;
-}
-
-function downloadFile(content,name,type){
-  const blob=new Blob([content],{type});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  link.href=url;
-  link.download=name;
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-
-function showCode(){
-  generateHTML();
-  $("codeWindow").classList.remove("hidden");
-}
-
-function showPreview(){
-  $("previewFrame").srcdoc=generateHTML();
-  $("previewWindow").classList.remove("hidden");
-}
-
-function checkProject(){
-  const result=$("checkResult");
-  result.innerHTML="";
-
-  const warnings=[];
-  const current=project();
-
-  current.pages.forEach(item=>{
-    item.nodes.forEach(node=>{
-      if(node.type==="button"&&(!node.action||node.action.type==="none")){
-        warnings.push("У кнопки «"+(node.text||"Без названия")+"» нет действия.");
+      if (savedTheme === "light") {
+        document.body.classList.add("light");
+        $("#darkModeSwitch").checked = false;
       }
 
-      if(node.type==="website"&&!node.src){
-        warnings.push("У веб-сайта не указан адрес.");
+      if (autoAssistant !== "0") {
+        setTimeout(openAssistant, 1500);
+        $("#assistantAutoSwitch").checked = true;
+      } else {
+        $("#assistantAutoSwitch").checked = false;
       }
 
-      if((node.type==="image"||node.type==="video")&&!node.src){
-        warnings.push("У медиаэлемента нет ссылки или файла.");
-      }
-
-      if((node.type==="text"||node.type==="heading")&&node.height!=="auto"){
-        warnings.push("У текста установлен фиксированный размер высоты.");
-      }
-    });
-  });
-
-  const good=document.createElement("div");
-  good.className="error-item ok";
-  good.textContent=
-    "✓ Адаптивная ширина и автоматический перенос текста включены.";
-  result.append(good);
-
-  const good2=document.createElement("div");
-  good2.className="error-item ok";
-  good2.textContent=
-    "✓ Поддерживаются телефон, планшет вертикально, планшет горизонтально и ПК.";
-  result.append(good2);
-
-  if(!warnings.length){
-    const done=document.createElement("div");
-    done.className="error-item ok";
-    done.textContent="✓ Ошибок не найдено.";
-    result.append(done);
-  }else{
-    warnings.forEach(warning=>{
-      const item=document.createElement("div");
-      item.className="error-item warning";
-      item.textContent="⚠ "+warning;
-      result.append(item);
-    });
-  }
-
-  $("checkWindow").classList.remove("hidden");
-}
-
-function createTemplate(){
-  const answer=prompt(
-    "Выбери шаблон:\n1 — Лендинг\n2 — Магазин\n3 — Личный кабинет",
-    "1"
-  );
-
-  if(!["1","2","3"].includes(answer))return;
-
-  const name=prompt("Название приложения",project().name);
-
-  if(name===null)return;
-
-  changed(()=>{
-    project().name=name||project().name;
-
-    const home=createPage(answer==="3"?"Кабинет":"Главная");
-    const second=createPage(answer==="2"?"Каталог":answer==="3"?"Настройки":"Контакты");
-
-    const nav=createNode("navbar");
-
-    const badge=createNode("badge");
-    badge.text="СОЗДАНО В NEONFORGE";
-
-    const heading=createNode("heading");
-    heading.text=answer==="1"
-      ?"Большие идеи начинаются здесь."
-      :answer==="2"
-      ?"Твой новый магазин."
-      :"С возвращением!";
-
-    const text=createNode("text");
-    text.text=name||"Твоё приложение";
-    text.color="#777777";
-
-    const button=createNode("button");
-    button.text=answer==="2"?"Открыть каталог":answer==="3"?"Настройки":"Связаться";
-    button.action={
-      type:"page",
-      page:second.id
-    };
-
-    home.nodes=[nav,badge,heading,text,button];
-
-    if(answer==="1"){
-      ["Современный дизайн","Адаптивность","Полный контроль"].forEach(title=>{
-        const card=createNode("card");
-        card.title=title;
-        card.description="Измени этот блок под своё приложение.";
-        home.nodes.push(card);
-      });
-
-      second.nodes=[
-        createNode("navbar"),
-        createNode("form"),
-        createNode("accordion")
-      ];
+      renderTracks();
+      renderMedia();
+      renderReels();
+      renderFeed();
     }
 
-    if(answer==="2"){
-      second.columns=2;
-      second.nodes=[createNode("navbar")];
-
-      ["Товар 1","Товар 2","Товар 3","Товар 4"].forEach(title=>{
-        const card=createNode("card");
-        card.title=title;
-        card.description="Описание товара и его стоимость.";
-
-        const buy=createNode("button");
-        buy.text="Подробнее";
-        buy.action={
-          type:"modal",
-          message:"Демонстрационная карточка товара."
-        };
-
-        second.nodes.push(card,buy);
-      });
-    }
-
-    if(answer==="3"){
-      const progress=createNode("progress");
-      progress.text="Заполнение профиля";
-      progress.progress=75;
-
-      const input=createNode("input");
-      input.placeholder="Email пользователя";
-      input.inputType="email";
-
-      const checkbox=createNode("checkbox");
-      checkbox.text="Получать уведомления";
-
-      second.nodes=[
-        createNode("navbar"),
-        progress,
-        input,
-        checkbox,
-        createNode("button")
-      ];
-    }
-
-    project().pages=[home,second];
-    project().home=home.id;
-    pageId=home.id;
-    selectedId="";
-  });
-}
-
-$("startButton").onclick=()=>{
-  const name=$("userName").value.trim();
-
-  if(!name){
-    alert("Введи имя");
-    return;
-  }
-
-  localStorage.setItem("neonforge_name",name);
-  $("loginWindow").classList.add("hidden");
-
-  if(!database.projects.length){
-    database.projects=[createProject("Моё приложение")];
-  }
-
-  projectId=database.projects[0].id;
-  pageId=project().pages[0].id;
-  save();
-  render();
-  generateHTML();
-  toast("Приложение создано, HTML-код готовится автоматически");
-};
-
-$("userName").onkeydown=event=>{
-  if(event.key==="Enter")$("startButton").click();
-};
-
-$("projectSelect").onchange=event=>{
-  projectId=event.target.value;
-  pageId=project().pages[0].id;
-  selectedId="";
-  undoStack=[];
-  redoStack=[];
-  render();
-  generateHTML();
-};
-
-$("newProject").onclick=()=>{
-  const name=prompt("Название проекта","Новое приложение");
-
-  if(!name)return;
-
-  const newProject=createProject(name);
-  database.projects.push(newProject);
-
-  projectId=newProject.id;
-  pageId=newProject.pages[0].id;
-  selectedId="";
-
-  save();
-  render();
-  generateHTML();
-};
-
-$("duplicateProject").onclick=()=>{
-  const copy=JSON.parse(JSON.stringify(project()));
-  copy.id=uid("project");
-  copy.name+=" — копия";
-
-  database.projects.push(copy);
-  projectId=copy.id;
-  pageId=copy.pages[0].id;
-  selectedId="";
-
-  save();
-  render();
-  generateHTML();
-};
-
-$("removeProject").onclick=()=>{
-  if(!confirm("Удалить текущий проект?"))return;
-
-  database.projects=database.projects.filter(x=>x.id!==projectId);
-
-  if(!database.projects.length){
-    database.projects.push(createProject("Моё приложение"));
-  }
-
-  projectId=database.projects[0].id;
-  pageId=project().pages[0].id;
-  selectedId="";
-
-  save();
-  render();
-  generateHTML();
-};
-
-$("addPage").onclick=()=>{
-  const name=prompt("Название новой страницы","Новая страница");
-
-  if(!name)return;
-
-  const newPage=createPage(name);
-  project().pages.push(newPage);
-
-  pageId=newPage.id;
-  selectedId="";
-
-  save();
-  render();
-  generateHTML();
-};
-
-$("componentSearch").oninput=renderComponents;
-
-document.querySelectorAll("[data-device]").forEach(button=>{
-  button.onclick=()=>{
-    device=button.dataset.device;
-
-    document.querySelectorAll("[data-device]").forEach(item=>{
-      item.classList.toggle(
-        "active",
-        item.dataset.device===device
-      );
-    });
-
-    renderCanvas();
-  };
-});
-
-document.querySelectorAll("[data-tab]").forEach(button=>{
-  button.onclick=()=>{
-    currentTab=button.dataset.tab;
-    renderInspector();
-  };
-});
-
-$("propertiesButton").onclick=()=>{
-  document.body.classList.toggle("show-properties");
-};
-
-$("undo").onclick=undo;
-$("redo").onclick=redo;
-$("viewCode").onclick=showCode;
-$("preview").onclick=showPreview;
-$("checkProject").onclick=checkProject;
-$("templateButton").onclick=createTemplate;
-
-$("download").onclick=()=>{
-  downloadFile(
-    generateHTML(),
-    (project().name||"application")+".html",
-    "text/html;charset=utf-8"
-  );
-};
-
-$("closeCode").onclick=()=>{
-  $("codeWindow").classList.add("hidden");
-};
-
-$("closePreview").onclick=()=>{
-  $("previewWindow").classList.add("hidden");
-  $("previewFrame").srcdoc="";
-};
-
-$("closeCheck").onclick=()=>{
-  $("checkWindow").classList.add("hidden");
-};
-
-$("copyCode").onclick=async()=>{
-  try{
-    await navigator.clipboard.writeText($("codeOutput").value);
-    toast("HTML-код скопирован");
-  }catch{
-    $("codeOutput").select();
-    document.execCommand("copy");
-    toast("HTML-код скопирован");
-  }
-};
-
-$("downloadCode").onclick=()=>{
-  downloadFile(
-    $("codeOutput").value,
-    (project().name||"application")+".html",
-    "text/html;charset=utf-8"
-  );
-};
-
-$("exportJson").onclick=()=>{
-  downloadFile(
-    JSON.stringify(project(),null,2),
-    "neonforge-project.json",
-    "application/json"
-  );
-};
-
-$("importJson").onclick=()=>{
-  $("importFile").click();
-};
-
-$("importFile").onchange=async event=>{
-  const file=event.target.files[0];
-
-  if(!file)return;
-
-  try{
-    const imported=JSON.parse(await file.text());
-
-    if(!Array.isArray(imported.pages)||!imported.pages.length){
-      throw new Error("Нет страниц");
-    }
-
-    imported.id=uid("project");
-    imported.name=(imported.name||"Импортированный проект")+" — импорт";
-
-    database.projects.push(imported);
-    projectId=imported.id;
-    pageId=imported.pages[0].id;
-    selectedId="";
-
-    save();
-    render();
-    generateHTML();
-    toast("Проект импортирован");
-  }catch{
-    alert("Не удалось импортировать проект");
-  }
-
-  event.target.value="";
-};
-
-$("imageFile").onchange=event=>{
-  const file=event.target.files[0];
-
-  if(!file||!imageTarget)return;
-
-  if(file.size>3000000){
-    alert("Выбери изображение размером до 3 МБ");
-    return;
-  }
-
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-    imageTarget.src=reader.result;
-    imageTarget.backgroundImage=reader.result;
-    save();
-    renderCanvas();
-    renderInspector();
-    generateHTML();
-  };
-
-  reader.readAsDataURL(file);
-};
-
-$("backgroundFile").onchange=event=>{
-  const file=event.target.files[0];
-
-  if(!file||!imageTarget)return;
-
-  if(file.size>5000000){
-    alert("Выбери фотографию размером до 5 МБ");
-    return;
-  }
-
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-    imageTarget.backgroundImage=reader.result;
-    save();
-    renderCanvas();
-    renderInspector();
-    generateHTML();
-  };
-
-  reader.readAsDataURL(file);
-};
-
-document.addEventListener("keydown",event=>{
-  const editing=["INPUT","TEXTAREA","SELECT"].includes(event.target.tagName);
-  const modifier=event.ctrlKey||event.metaKey;
-
-  if(editing)return;
-
-  if(modifier&&event.key.toLowerCase()==="z"){
-    event.preventDefault();
-    event.shiftKey?redo():undo();
-  }
-
-  if(modifier&&event.key.toLowerCase()==="y"){
-    event.preventDefault();
-    redo();
-  }
-
-  if(event.key==="Delete"&&selectedNode()){
-    event.preventDefault();
-
-    page().nodes=page().nodes.filter(
-      item=>item.id!==selectedId
-    );
-
-    selectedId="";
-    save();
-    render();
-    generateHTML();
-  }
-
-  if(modifier&&event.key.toLowerCase()==="s"){
-    event.preventDefault();
-    save();
-    toast("Проект сохранён");
-  }
-
-  if(event.key==="Escape"){
-    $("codeWindow").classList.add("hidden");
-    $("previewWindow").classList.add("hidden");
-    $("checkWindow").classList.add("hidden");
-  }
-});
-
-try{
-  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
-
-  if(saved&&Array.isArray(saved.projects)){
-    database=saved;
-  }
-}catch{}
-
-if(!database.projects.length){
-  database.projects=[createProject("Моё приложение")];
-}
-
-projectId=database.projects[0].id;
-pageId=project().pages[0].id;
-
-render();
-generateHTML();
-
-if(localStorage.getItem("neonforge_name")){
-  $("loginWindow").classList.add("hidden");
-}
-</script>
-
+    init();
+  </script>
 </body>
 </html>
