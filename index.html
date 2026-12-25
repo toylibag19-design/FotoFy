@@ -2,37 +2,57 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080a10">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a12">
   <title>MiniOS</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
-      --bg: #080a10;
-      --panel: rgba(20, 24, 36, .88);
-      --panel-2: #151a28;
-      --text: #f7f8fc;
-      --muted: #9299ad;
-      --line: rgba(255,255,255,.1);
+      --bg: #090a12;
+      --panel: rgba(22, 25, 39, .9);
+      --panel-solid: #171a29;
+      --text: #f8f9ff;
+      --muted: #9299ae;
+      --line: rgba(255,255,255,.11);
       --accent: #7564ff;
-      --accent-2: #a86eff;
-      --green: #39d99a;
-      --red: #ff6380;
-      --yellow: #ffc861;
-      --radius: 22px;
-      --shadow: 0 25px 80px rgba(0,0,0,.4);
+      --accent-2: #ac6dff;
+      --success: #38d99b;
+      --danger: #ff607d;
+      --shadow: 0 24px 80px rgba(0,0,0,.4);
+      --radius: 24px;
+      --font-scale: 1;
     }
 
-    body.light {
-      --bg: #f1f3f8;
-      --panel: rgba(255,255,255,.9);
-      --panel-2: #fff;
-      --text: #151824;
-      --muted: #737b8d;
+    body[data-theme="blue"] {
+      --accent: #3d8cff;
+      --accent-2: #5ac8fa;
+    }
+
+    body[data-theme="green"] {
+      --accent: #18b887;
+      --accent-2: #8be28b;
+    }
+
+    body[data-theme="red"] {
+      --accent: #ff4d6d;
+      --accent-2: #ff9a5c;
+    }
+
+    body[data-theme="gold"] {
+      --accent: #d9972f;
+      --accent-2: #ffe28a;
+    }
+
+    body[data-theme="white"] {
+      --bg: #eef1f7;
+      --panel: rgba(255,255,255,.92);
+      --panel-solid: #ffffff;
+      --text: #171a24;
+      --muted: #70788b;
       --line: rgba(20,25,40,.12);
-      --shadow: 0 20px 60px rgba(36,45,70,.16);
+      --shadow: 0 20px 60px rgba(35,45,75,.16);
     }
 
     * {
@@ -41,14 +61,20 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
+      overflow-x: hidden;
       color: var(--text);
       background:
-        radial-gradient(circle at 0 0, rgba(117,100,255,.23), transparent 30%),
-        radial-gradient(circle at 100% 10%, rgba(168,110,255,.16), transparent 28%),
+        radial-gradient(circle at 0 0, color-mix(in srgb, var(--accent) 25%, transparent), transparent 31%),
+        radial-gradient(circle at 100% 10%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 28%),
         var(--bg);
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .35s ease, color .35s ease;
     }
 
     button,
@@ -67,30 +93,41 @@
     }
 
     .icon {
-      width: 19px;
-      height: 19px;
+      width: 20px;
+      height: 20px;
       fill: none;
       stroke: currentColor;
       stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
+      flex: 0 0 auto;
     }
+
+    .glass {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    /* INTRO */
 
     .splash {
       position: fixed;
       inset: 0;
-      z-index: 999;
+      z-index: 9999;
       display: grid;
       place-items: center;
       background: #07080d;
-      animation: splashOut .7s 1.3s forwards;
+      animation: splashOut .65s 1.3s forwards;
     }
 
-    .splash-logo {
+    .splash-inner {
       display: flex;
       align-items: center;
-      gap: 12px;
-      animation: logoIn 1.3s cubic-bezier(.2,.8,.2,1) forwards;
+      gap: 13px;
+      animation: splashMove 1.3s cubic-bezier(.2,.8,.2,1) forwards;
     }
 
     .logo {
@@ -99,15 +136,16 @@
       display: grid;
       place-items: center;
       border-radius: 16px;
+      color: #fff;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 60px rgba(117,100,255,.7);
+      box-shadow: 0 0 55px color-mix(in srgb, var(--accent) 75%, transparent);
     }
 
     .logo::after {
       content: "";
       width: 18px;
       height: 18px;
-      border: 3px solid #fff;
+      border: 3px solid white;
       border-radius: 6px;
       transform: rotate(45deg);
     }
@@ -119,11 +157,11 @@
       letter-spacing: -3px;
     }
 
-    @keyframes logoIn {
+    @keyframes splashMove {
       0% { opacity: 0; transform: scale(.7); }
-      35% { opacity: 1; transform: scale(1.06); }
+      30% { opacity: 1; transform: scale(1.05); }
       70% { transform: scale(1); }
-      100% { opacity: 0; transform: translateY(-40vh) scale(.42); }
+      100% { opacity: 0; transform: translateY(-38vh) scale(.43); }
     }
 
     @keyframes splashOut {
@@ -134,7 +172,9 @@
       }
     }
 
-    .auth {
+    /* AUTH */
+
+    .auth-screen {
       min-height: 100vh;
       display: grid;
       place-items: center;
@@ -148,14 +188,6 @@
       gap: 22px;
     }
 
-    .glass {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      backdrop-filter: blur(20px);
-      box-shadow: var(--shadow);
-    }
-
     .intro {
       min-height: 560px;
       padding: clamp(26px, 6vw, 60px);
@@ -166,23 +198,20 @@
       position: relative;
     }
 
-    .intro::after {
-      content: "";
-      position: absolute;
-      width: 350px;
-      height: 350px;
-      right: -120px;
-      bottom: -130px;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 50%;
-      box-shadow: 0 0 0 35px rgba(255,255,255,.03), 0 0 0 70px rgba(255,255,255,.02);
+    .intro h1 {
+      max-width: 620px;
+      margin: 22px 0;
+      font-size: clamp(42px, 6vw, 74px);
+      line-height: 1.04;
+      letter-spacing: -4px;
+      overflow-wrap: anywhere;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
     }
 
@@ -204,9 +233,9 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #ae9fff;
+      color: color-mix(in srgb, var(--accent) 70%, white);
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 850;
       letter-spacing: 1.5px;
       text-transform: uppercase;
     }
@@ -215,45 +244,48 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 14px var(--green);
-    }
-
-    h1 {
-      max-width: 620px;
-      margin: 20px 0;
-      font-size: clamp(42px, 6vw, 74px);
-      line-height: .94;
-      letter-spacing: -5px;
+      background: var(--success);
+      box-shadow: 0 0 15px var(--success);
     }
 
     .muted {
       color: var(--muted);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .feature-grid,
-    .tool-grid,
-    .stat-grid {
+    .tools-grid,
+    .stats-grid {
       display: grid;
       gap: 12px;
     }
 
     .feature-grid {
       grid-template-columns: repeat(3, 1fr);
-      margin-top: 28px;
+      margin-top: 30px;
     }
 
     .feature {
-      padding: 14px;
+      padding: 15px;
       border: 1px solid var(--line);
-      border-radius: 17px;
+      border-radius: 18px;
       background: rgba(255,255,255,.04);
+    }
+
+    .feature-icon,
+    .tool-icon {
+      width: 41px;
+      height: 41px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
 
     .feature strong {
       display: block;
-      margin-top: 13px;
+      margin-top: 14px;
       font-size: 13px;
     }
 
@@ -261,17 +293,7 @@
       margin-top: 5px;
       color: var(--muted);
       font-size: 12px;
-    }
-
-    .feature-icon,
-    .tool-icon {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      border-radius: 13px;
-      color: white;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      line-height: 1.4;
     }
 
     .auth-card {
@@ -296,12 +318,12 @@
     }
 
     .tab {
-      height: 41px;
+      height: 42px;
       color: var(--muted);
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       background: transparent;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .tab.active {
@@ -321,7 +343,7 @@
 
     .field label {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 750;
     }
 
     input,
@@ -332,26 +354,27 @@
       outline: none;
       border: 1px solid var(--line);
       border-radius: 13px;
-      background: var(--panel-2);
+      background: var(--panel-solid);
+      transition: border .25s, box-shadow .25s;
     }
 
     input,
     select {
-      height: 48px;
+      min-height: 49px;
       padding: 0 13px;
     }
 
     textarea {
-      min-height: 100px;
-      resize: vertical;
+      min-height: 105px;
       padding: 13px;
+      resize: vertical;
     }
 
     input:focus,
     textarea:focus,
     select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(117,100,255,.14);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
     }
 
     .password {
@@ -359,7 +382,7 @@
     }
 
     .password input {
-      padding-right: 48px;
+      padding-right: 50px;
     }
 
     .password button {
@@ -388,14 +411,14 @@
       padding: 0 15px;
       border-radius: 13px;
       font-weight: 800;
-      transition: .25s;
+      transition: transform .25s, filter .25s;
     }
 
     .primary {
-      color: white;
+      color: #fff;
       border: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 10px 25px rgba(117,100,255,.24);
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent);
     }
 
     .secondary {
@@ -405,36 +428,38 @@
     }
 
     .danger {
-      color: white;
+      color: #fff;
       border: 0;
-      background: var(--red);
+      background: var(--danger);
     }
 
     .primary:hover,
     .secondary:hover,
     .danger:hover {
       transform: translateY(-2px);
+      filter: brightness(1.08);
     }
 
     .message {
       min-height: 20px;
       color: var(--muted);
       font-size: 13px;
+      line-height: 1.45;
     }
 
     .message.error {
-      color: var(--red);
+      color: var(--danger);
     }
 
     .message.success {
-      color: var(--green);
+      color: var(--success);
     }
 
-    /* App */
+    /* APP */
 
-    .app {
+    .app-screen {
       min-height: 100vh;
-      padding: 16px 16px 100px;
+      padding: 16px 16px 105px;
     }
 
     .app-shell {
@@ -444,52 +469,58 @@
 
     .topbar {
       position: sticky;
-      top: 12px;
-      z-index: 20;
-      display: flex;
+      top: 10px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 14px;
+      gap: 15px;
+      padding: 12px 15px;
     }
 
-    .user-info {
+    .account-box {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 10px;
       min-width: 0;
     }
 
     .avatar {
-      width: 39px;
-      height: 39px;
+      width: 40px;
+      height: 40px;
       display: grid;
       place-items: center;
       flex: 0 0 auto;
-      color: white;
+      color: #fff;
       border-radius: 13px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      font-weight: 800;
+      font-weight: 850;
     }
 
-    .user-email {
-      max-width: 220px;
+    .account-text {
+      min-width: 0;
+      text-align: right;
+    }
+
+    .account-name {
+      max-width: 240px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .role {
+    .account-role {
       display: inline-flex;
-      margin-top: 3px;
-      padding: 3px 7px;
-      color: var(--green);
-      border: 1px solid rgba(57,217,154,.3);
+      margin-top: 4px;
+      padding: 3px 8px;
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
       border-radius: 7px;
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 850;
       text-transform: uppercase;
     }
 
@@ -507,35 +538,106 @@
     }
 
     @keyframes pageIn {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(13px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .hero {
-      padding: clamp(25px, 6vw, 55px);
-      min-height: 260px;
+      min-height: 300px;
+      padding: clamp(25px, 6vw, 58px);
       overflow: hidden;
       position: relative;
       background:
-        linear-gradient(125deg, rgba(117,100,255,.25), transparent 54%),
+        linear-gradient(125deg, color-mix(in srgb, var(--accent) 28%, transparent), transparent 55%),
         var(--panel);
     }
 
     .hero h2 {
-      max-width: 700px;
-      margin: 17px 0 12px;
-      font-size: clamp(36px, 6vw, 68px);
-      line-height: .95;
+      max-width: 750px;
+      margin: 20px 0 16px;
+      font-size: clamp(38px, 6vw, 70px);
+      line-height: 1.04;
       letter-spacing: -4px;
+      overflow-wrap: anywhere;
     }
 
-    .stat-grid {
+    .assistant-widget {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 116px;
+      padding: 20px;
+      margin-top: 20px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+      border-radius: 22px;
+      background:
+        linear-gradient(110deg, color-mix(in srgb, var(--accent) 25%, transparent), transparent),
+        var(--panel-solid);
+      animation: widgetPulse 4s ease-in-out infinite;
+    }
+
+    .assistant-widget::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -60px;
+      top: -80px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 25px color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    @keyframes widgetPulse {
+      50% {
+        box-shadow: 0 0 35px color-mix(in srgb, var(--accent) 16%, transparent);
+      }
+    }
+
+    .assistant-widget-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .assistant-widget h3 {
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .assistant-widget p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .assistant-widget-button {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #fff;
+      border-radius: 19px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 35%, transparent);
+      transition: transform .25s;
+    }
+
+    .assistant-widget-button:hover {
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    .stats-grid {
       grid-template-columns: repeat(4, 1fr);
       margin-top: 14px;
     }
 
     .stat {
-      padding: 17px;
+      padding: 18px;
     }
 
     .stat span {
@@ -545,30 +647,31 @@
 
     .stat strong {
       display: block;
-      margin-top: 7px;
+      margin-top: 8px;
       font-size: 24px;
+      overflow-wrap: anywhere;
     }
 
-    .tool-grid {
+    .tools-grid {
       grid-template-columns: repeat(4, 1fr);
       margin-top: 14px;
     }
 
     .tool {
-      min-height: 135px;
-      padding: 17px;
+      min-height: 137px;
+      padding: 18px;
       text-align: left;
       color: var(--text);
-      transition: .25s;
+      transition: transform .25s, border .25s;
     }
 
     .tool:hover {
-      transform: translateY(-4px);
-      border-color: rgba(117,100,255,.65);
+      transform: translateY(-5px);
+      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
     }
 
-    .tool .tool-icon {
-      margin-bottom: 17px;
+    .tool-icon {
+      margin-bottom: 18px;
     }
 
     .tool strong {
@@ -577,21 +680,22 @@
     }
 
     .tool p {
-      margin-top: 5px;
+      margin-top: 6px;
       color: var(--muted);
       font-size: 12px;
+      line-height: 1.4;
     }
 
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 15px;
     }
 
     .section-head h2 {
-      font-size: 27px;
+      font-size: 28px;
       letter-spacing: -1px;
     }
 
@@ -606,33 +710,19 @@
       margin-bottom: 14px;
     }
 
-    .post-form {
-      display: grid;
-      gap: 10px;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 9px;
-      align-items: center;
-    }
-
-    .feed-list,
-    .track-list,
-    .admin-list {
+    .post-list,
+    .track-list {
       display: grid;
       gap: 12px;
     }
 
     .post,
-    .track,
-    .admin-row {
-      padding: 15px;
+    .track {
+      padding: 16px;
     }
 
     .post-head,
-    .track,
-    .admin-row {
+    .track {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -643,10 +733,10 @@
       margin-bottom: 12px;
     }
 
-    .post-body {
-      color: var(--text);
+    .post-text {
       line-height: 1.6;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .post-meta {
@@ -655,23 +745,15 @@
       font-size: 11px;
     }
 
-    .privacy {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
     .track-cover {
-      width: 52px;
-      height: 52px;
+      width: 53px;
+      height: 53px;
       display: grid;
       place-items: center;
       flex: 0 0 auto;
-      color: white;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #303a62, var(--accent));
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #303b69, var(--accent));
     }
 
     .track-info {
@@ -693,75 +775,91 @@
       font-size: 12px;
     }
 
-    .file-grid {
+    .media-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
     }
 
-    .file-card {
+    .media-card {
       position: relative;
       aspect-ratio: 1;
       overflow: hidden;
       border: 1px solid var(--line);
-      border-radius: 17px;
-      background: var(--panel-2);
+      border-radius: 18px;
+      background: var(--panel-solid);
     }
 
-    .file-card img,
-    .file-card video {
+    .media-card img,
+    .media-card video {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .file-type {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      width: 30px;
-      height: 30px;
-      display: grid;
-      place-items: center;
-      color: white;
-      border-radius: 10px;
-      background: rgba(0,0,0,.55);
-    }
-
-    .admin-row {
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-
-    .admin-user {
-      min-width: 190px;
-      flex: 1;
-    }
-
-    .admin-user strong,
-    .admin-user span {
-      display: block;
-    }
-
-    .admin-user span {
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
     .empty {
-      padding: 35px 18px;
+      padding: 38px 18px;
       color: var(--muted);
       text-align: center;
       border: 1px dashed var(--line);
-      border-radius: 17px;
+      border-radius: 18px;
+      grid-column: 1 / -1;
     }
+
+    /* SETTINGS */
+
+    .settings-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .setting {
+      padding: 18px;
+    }
+
+    .setting-title {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .theme-button {
+      min-height: 66px;
+      padding: 8px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-solid);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .theme-button.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .theme-color {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 6px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--theme-a), var(--theme-b));
+    }
+
+    /* BOTTOM NAV */
 
     .bottom-nav {
       position: fixed;
       left: 50%;
       bottom: 12px;
-      z-index: 30;
+      z-index: 40;
       display: flex;
       gap: 5px;
       width: min(700px, calc(100vw - 24px));
@@ -786,9 +884,11 @@
 
     .nav-button.active,
     .nav-button:hover {
-      color: white;
+      color: #fff;
       background: var(--accent);
     }
+
+    /* ASSISTANT */
 
     .assistant {
       position: fixed;
@@ -797,17 +897,24 @@
       display: none;
       flex-direction: column;
       background: var(--bg);
+      animation: assistantIn .3s ease both;
     }
 
     .assistant.open {
       display: flex;
     }
 
+    @keyframes assistantIn {
+      from { opacity: 0; transform: scale(.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
     .assistant-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 17px;
+      gap: 15px;
+      padding: 16px;
       border-bottom: 1px solid var(--line);
       background: var(--panel);
     }
@@ -821,23 +928,24 @@
     .assistant-body {
       width: min(850px, 100%);
       flex: 1;
-      overflow: auto;
+      overflow-y: auto;
       margin: auto;
-      padding: 25px 17px 15px;
+      padding: 25px 17px;
     }
 
-    .message-bubble {
-      max-width: min(680px, 90%);
+    .bubble {
+      max-width: min(700px, 90%);
       padding: 12px 14px;
       margin-bottom: 10px;
       border-radius: 15px 15px 15px 4px;
-      background: var(--panel-2);
+      background: var(--panel-solid);
       line-height: 1.55;
+      overflow-wrap: anywhere;
     }
 
-    .message-bubble.user {
+    .bubble.user {
       margin-left: auto;
-      color: white;
+      color: #fff;
       border-radius: 15px 15px 4px 15px;
       background: var(--accent);
     }
@@ -848,7 +956,7 @@
       margin: auto;
     }
 
-    .assistant-tools {
+    .quick-row {
       display: flex;
       gap: 7px;
       overflow-x: auto;
@@ -883,14 +991,14 @@
         min-height: auto;
       }
 
-      .tool-grid,
-      .stat-grid {
+      .tools-grid,
+      .stats-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     @media (max-width: 560px) {
-      .auth {
+      .auth-screen {
         padding: 10px;
       }
 
@@ -900,6 +1008,7 @@
 
       .intro h1 {
         font-size: 48px;
+        letter-spacing: -2px;
       }
 
       .feature-grid {
@@ -924,16 +1033,38 @@
         padding: 20px;
       }
 
-      .user-email {
-        max-width: 120px;
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: stretch;
       }
 
-      .bottom-nav span {
-        display: none;
+      .account-box {
+        justify-content: flex-start;
       }
 
-      .file-grid {
+      .account-text {
+        text-align: left;
+      }
+
+      .account-name {
+        max-width: calc(100vw - 120px);
+      }
+
+      .hero h2 {
+        font-size: 43px;
+        letter-spacing: -2px;
+      }
+
+      .media-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+
+      .theme-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .nav-button span {
+        display: none;
       }
 
       .section-head {
@@ -944,16 +1075,17 @@
   </style>
 </head>
 
-<body>
+<body data-theme="purple">
 
   <div class="splash">
-    <div class="splash-logo">
+    <div class="splash-inner">
       <div class="logo"></div>
       <strong class="splash-title">MiniOS</strong>
     </div>
   </div>
 
-  <section class="auth" id="authScreen">
+  <!-- Вход -->
+  <section class="auth-screen" id="authScreen">
     <div class="auth-layout">
       <div class="intro glass">
         <div>
@@ -970,39 +1102,39 @@
           <h1>Твой второй цифровой мир.</h1>
 
           <p class="muted">
-            Личное пространство для музыки, галереи, публикаций,
-            Reels и виртуального помощника.
+            Музыка, галерея, Reels, личная лента и помощник
+            в одном аккуратном пространстве.
           </p>
         </div>
 
         <div class="feature-grid">
           <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#lock"></use></svg>
+              <svg class="icon"><use href="#i-lock"></use></svg>
             </div>
             <div>
               <strong>Личный доступ</strong>
-              <p>Каждый пользователь видит свой аккаунт.</p>
+              <p>Пользователи отделены друг от друга.</p>
             </div>
           </div>
 
           <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#cloud"></use></svg>
+              <svg class="icon"><use href="#i-cloud"></use></svg>
             </div>
             <div>
-              <strong>Сессия сохраняется</strong>
-              <p>Не нужно входить после каждого запуска.</p>
+              <strong>Сохранение входа</strong>
+              <p>Сессия сохраняется автоматически.</p>
             </div>
           </div>
 
           <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#spark"></use></svg>
+              <svg class="icon"><use href="#i-spark"></use></svg>
             </div>
             <div>
-              <strong>Расширяемая система</strong>
-              <p>Роли, админ-панель и дополнительные модули.</p>
+              <strong>Nova Assistant</strong>
+              <p>Полноэкранный помощник MiniOS.</p>
             </div>
           </div>
         </div>
@@ -1010,7 +1142,7 @@
 
       <div class="auth-card glass">
         <h2 id="authTitle">Вход в MiniOS</h2>
-        <p class="muted" id="authSubtitle">Войди в своё личное пространство.</p>
+        <p class="muted" id="authSubtitle">Войди в своё пространство.</p>
 
         <div class="tabs">
           <button class="tab active" id="loginTab">Войти</button>
@@ -1028,51 +1160,49 @@
             <div class="password">
               <input id="password" type="password" minlength="6" required>
               <button type="button" id="showPassword">
-                <svg class="icon"><use href="#eye"></use></svg>
+                <svg class="icon"><use href="#i-eye"></use></svg>
               </button>
             </div>
           </div>
 
-          <div class="field hidden" id="confirmWrap">
+          <div class="field hidden" id="confirmField">
             <label>Повтори пароль</label>
             <input id="confirmPassword" type="password" minlength="6">
           </div>
 
           <div class="message" id="authMessage"></div>
 
-          <button class="primary" id="authSubmit" type="submit">
+          <button class="primary" type="submit" id="authSubmit">
             Войти в MiniOS
-            <svg class="icon"><use href="#arrow"></use></svg>
+            <svg class="icon"><use href="#i-arrow"></use></svg>
           </button>
         </form>
 
         <p class="muted" style="margin-top:18px;font-size:11px;text-align:center">
-          Подтверждение email не используется.
+          Подтверждение почты не используется.
         </p>
       </div>
     </div>
   </section>
 
-  <section class="app hidden" id="appScreen">
+  <!-- Приложение -->
+  <section class="app-screen hidden" id="appScreen">
     <div class="app-shell">
+
       <header class="topbar glass">
         <div class="brand">
           <div class="logo"></div>
           <span>MiniOS</span>
         </div>
 
-        <div class="user-info">
+        <div class="account-box">
           <div class="avatar" id="avatar">M</div>
-          <div>
-            <div class="user-email" id="userEmail"></div>
-            <div class="role" id="userRole"></div>
+
+          <div class="account-text">
+            <div class="account-name" id="accountName"></div>
+            <div class="account-role" id="accountRole"></div>
           </div>
         </div>
-
-        <button class="secondary" id="logoutButton">
-          <svg class="icon"><use href="#logout"></use></svg>
-          <span>Выйти</span>
-        </button>
       </header>
 
       <main>
@@ -1089,9 +1219,20 @@
               Твоя персональная цифровая система с музыкой,
               галереей, лентой, Reels и помощником.
             </p>
+
+            <div class="assistant-widget">
+              <div class="assistant-widget-copy">
+                <h3>Nova Assistant</h3>
+                <p>Задай вопрос или попроси меня открыть любой раздел.</p>
+              </div>
+
+              <button class="assistant-widget-button" id="openAssistant">
+                <svg class="icon"><use href="#i-spark"></use></svg>
+              </button>
+            </div>
           </div>
 
-          <div class="stat-grid">
+          <div class="stats-grid">
             <div class="stat glass">
               <span>Роль</span>
               <strong id="homeRole">user</strong>
@@ -1099,7 +1240,7 @@
 
             <div class="stat glass">
               <span>ID аккаунта</span>
-              <strong id="homeAccountId" style="font-size:15px">—</strong>
+              <strong id="homeAccountId">—</strong>
             </div>
 
             <div class="stat glass">
@@ -1113,47 +1254,41 @@
             </div>
           </div>
 
-          <div class="tool-grid">
+          <div class="tools-grid">
             <button class="tool glass" data-page="feed">
-              <div class="tool-icon"><svg class="icon"><use href="#layout"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-layout"></use></svg></div>
               <strong>Лента</strong>
-              <p>Публикации и личные записи.</p>
+              <p>Публикации и записи.</p>
             </button>
 
             <button class="tool glass" data-page="music">
-              <div class="tool-icon"><svg class="icon"><use href="#music"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-music"></use></svg></div>
               <strong>Музыка</strong>
               <p>Треки и звуки с устройства.</p>
             </button>
 
             <button class="tool glass" data-page="gallery">
-              <div class="tool-icon"><svg class="icon"><use href="#image"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-image"></use></svg></div>
               <strong>Галерея</strong>
-              <p>Фото и видео пользователя.</p>
-            </button>
-
-            <button class="tool glass" id="openAssistant">
-              <div class="tool-icon"><svg class="icon"><use href="#spark"></use></svg></div>
-              <strong>Помощник</strong>
-              <p>Полноэкранный AI-интерфейс.</p>
+              <p>Фото и видео.</p>
             </button>
 
             <button class="tool glass" data-page="reels">
-              <div class="tool-icon"><svg class="icon"><use href="#play"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-play"></use></svg></div>
               <strong>Reels</strong>
               <p>Отдельные короткие видео.</p>
             </button>
 
             <button class="tool glass" data-page="settings">
-              <div class="tool-icon"><svg class="icon"><use href="#settings"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-settings"></use></svg></div>
               <strong>Настройки</strong>
-              <p>Тема, профиль и параметры.</p>
+              <p>Профиль, темы и выход.</p>
             </button>
 
             <button class="tool glass admin-only hidden" data-page="admin">
-              <div class="tool-icon"><svg class="icon"><use href="#shield"></use></svg></div>
+              <div class="tool-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
               <strong>Админ-панель</strong>
-              <p>Пользователи и управление системой.</p>
+              <p>Пользователи и роли.</p>
             </button>
           </div>
         </section>
@@ -1162,23 +1297,23 @@
           <div class="section-head">
             <div>
               <h2>Лента</h2>
-              <p>Публикации с настройкой приватности.</p>
+              <p>Твои публикации и публичный контент.</p>
             </div>
           </div>
 
           <div class="panel glass">
-            <form class="post-form" id="postForm">
-              <textarea id="postText" placeholder="Что нового?"></textarea>
+            <form id="postForm" class="form">
+              <textarea id="postText" placeholder="Напиши публикацию..."></textarea>
 
-              <div class="form-row">
+              <div style="display:flex;gap:9px">
                 <select id="postVisibility">
                   <option value="private">Только я</option>
-                  <option value="public">Публичная публикация</option>
+                  <option value="public">Публичная</option>
                 </select>
 
                 <button class="primary" type="submit">
                   Опубликовать
-                  <svg class="icon"><use href="#send"></use></svg>
+                  <svg class="icon"><use href="#i-send"></use></svg>
                 </button>
               </div>
 
@@ -1186,24 +1321,29 @@
             </form>
           </div>
 
-          <div class="feed-list" id="feedList"></div>
+          <div class="post-list" id="postList"></div>
         </section>
 
         <section class="page" id="musicPage">
           <div class="section-head">
             <div>
               <h2>Музыка</h2>
-              <p>Добавляй песни, звуки и аудиофайлы.</p>
+              <p>Добавляй песни и звуки с телефона или через Files.</p>
             </div>
 
-            <label class="primary">
-              Добавить файлы
-              <input id="musicInput" type="file" accept="audio/*" multiple hidden>
+            <label class="primary file-button">
+              Добавить музыку
+              <input
+                id="musicInput"
+                type="file"
+                accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg"
+                multiple
+              >
             </label>
           </div>
 
           <div class="panel glass">
-            <audio id="audioPlayer" controls style="width:100%"></audio>
+            <audio id="audioPlayer" controls preload="metadata" style="width:100%"></audio>
           </div>
 
           <div class="track-list" id="trackList"></div>
@@ -1213,64 +1353,109 @@
           <div class="section-head">
             <div>
               <h2>Галерея</h2>
-              <p>Фото и видео, загруженные в галерею.</p>
+              <p>Фото и видео, добавленные именно в галерею.</p>
             </div>
 
-            <label class="primary">
-              Добавить файлы
-              <input id="galleryInput" type="file" accept="image/*,video/*" multiple hidden>
+            <label class="primary file-button">
+              Добавить фото или видео
+              <input
+                id="galleryInput"
+                type="file"
+                accept="image/*,video/*"
+                multiple
+              >
             </label>
           </div>
 
-          <div class="file-grid" id="galleryGrid"></div>
+          <div class="media-grid" id="galleryGrid"></div>
         </section>
 
         <section class="page" id="reelsPage">
           <div class="section-head">
             <div>
               <h2>Reels</h2>
-              <p>Только видео, добавленные именно в Reels.</p>
+              <p>Отдельная коллекция коротких видео.</p>
             </div>
 
-            <label class="primary">
-              Добавить видео
-              <input id="reelsInput" type="file" accept="video/*" multiple hidden>
+            <label class="primary file-button">
+              Добавить Reels
+              <input
+                id="reelsInput"
+                type="file"
+                accept="video/*,.mp4,.mov,.m4v,.webm"
+                multiple
+              >
             </label>
           </div>
 
-          <div class="file-grid" id="reelsGrid"></div>
+          <div class="media-grid" id="reelsGrid"></div>
         </section>
 
         <section class="page" id="settingsPage">
           <div class="section-head">
             <div>
               <h2>Настройки</h2>
-              <p>Параметры твоего пространства.</p>
+              <p>Профиль, темы и выход из аккаунта.</p>
             </div>
           </div>
 
-          <div class="panel glass">
+          <div class="setting glass">
+            <div class="setting-title">Профиль</div>
+
             <div class="field">
               <label>Имя профиля</label>
-              <input id="displayName" placeholder="Твоё имя">
+              <input id="displayName" placeholder="Введи своё имя">
             </div>
 
             <button class="primary" id="saveProfile" style="margin-top:12px">
-              Сохранить профиль
+              Сохранить имя
             </button>
 
             <div class="message" id="profileMessage" style="margin-top:10px"></div>
           </div>
 
-          <div class="panel glass">
-            <div class="section-head">
-              <div>
-                <h3>Тема оформления</h3>
-                <p>Выбери внешний вид MiniOS.</p>
-              </div>
+          <div class="setting glass">
+            <div class="setting-title">Темы оформления</div>
 
-              <button class="secondary" id="themeButton">Сменить тему</button>
+            <div class="theme-grid">
+              <button class="theme-button" data-theme-choice="purple">
+                <div class="theme-color" style="--theme-a:#7564ff;--theme-b:#ac6dff"></div>
+                Purple
+              </button>
+
+              <button class="theme-button" data-theme-choice="blue">
+                <div class="theme-color" style="--theme-a:#3d8cff;--theme-b:#5ac8fa"></div>
+                Blue
+              </button>
+
+              <button class="theme-button" data-theme-choice="green">
+                <div class="theme-color" style="--theme-a:#18b887;--theme-b:#8be28b"></div>
+                Green
+              </button>
+
+              <button class="theme-button" data-theme-choice="red">
+                <div class="theme-color" style="--theme-a:#ff4d6d;--theme-b:#ff9a5c"></div>
+                Red
+              </button>
+
+              <button class="theme-button" data-theme-choice="gold">
+                <div class="theme-color" style="--theme-a:#d9972f;--theme-b:#ffe28a"></div>
+                Gold
+              </button>
+
+              <button class="theme-button" data-theme-choice="white">
+                <div class="theme-color" style="--theme-a:#ffffff;--theme-b:#b8c5e8"></div>
+                White
+              </button>
             </div>
+          </div>
+
+          <div class="setting glass">
+            <div class="setting-title">Аккаунт</div>
+
+            <button class="danger" id="logoutButton">
+              Выйти из аккаунта
+            </button>
           </div>
         </section>
 
@@ -1278,29 +1463,31 @@
           <div class="section-head">
             <div>
               <h2>Админ-панель</h2>
-              <p>Доступна только администраторам и владельцу.</p>
+              <p>Изменять роли может только owner.</p>
             </div>
           </div>
 
-          <div class="panel glass admin-only">
-            <h3>Выдать или забрать админку</h3>
-            <p class="muted" style="margin:6px 0 12px">
-              Только владелец может менять роли пользователей.
-            </p>
-
-            <div class="form-row">
+          <div class="panel glass">
+            <div class="field">
+              <label>ID аккаунта пользователя</label>
               <input id="targetAccountId" placeholder="MINI-XXXXXXXXXX">
+            </div>
+
+            <div style="display:flex;gap:9px;margin-top:12px">
               <select id="targetRole">
                 <option value="admin">Выдать admin</option>
                 <option value="user">Забрать admin</option>
               </select>
-              <button class="primary" id="changeRoleButton">Применить</button>
+
+              <button class="primary" id="changeRoleButton">
+                Применить
+              </button>
             </div>
 
             <div class="message" id="adminMessage" style="margin-top:10px"></div>
           </div>
 
-          <div class="admin-list" id="adminList"></div>
+          <div class="post-list" id="adminList"></div>
         </section>
       </main>
     </div>
@@ -1308,159 +1495,155 @@
 
   <nav class="bottom-nav glass hidden" id="bottomNav">
     <button class="nav-button active" data-page="home">
-      <svg class="icon"><use href="#home"></use></svg>
+      <svg class="icon"><use href="#i-home"></use></svg>
       <span>Главная</span>
     </button>
 
     <button class="nav-button" data-page="feed">
-      <svg class="icon"><use href="#layout"></use></svg>
+      <svg class="icon"><use href="#i-layout"></use></svg>
       <span>Лента</span>
     </button>
 
     <button class="nav-button" data-page="music">
-      <svg class="icon"><use href="#music"></use></svg>
+      <svg class="icon"><use href="#i-music"></use></svg>
       <span>Музыка</span>
     </button>
 
     <button class="nav-button" data-page="gallery">
-      <svg class="icon"><use href="#image"></use></svg>
+      <svg class="icon"><use href="#i-image"></use></svg>
       <span>Галерея</span>
     </button>
 
     <button class="nav-button" data-page="settings">
-      <svg class="icon"><use href="#settings"></use></svg>
-      <span>Ещё</span>
+      <svg class="icon"><use href="#i-settings"></use></svg>
+      <span>Настройки</span>
     </button>
   </nav>
 
+  <!-- Помощник -->
   <section class="assistant" id="assistant">
     <header class="assistant-head">
       <div class="assistant-title">
         <div class="avatar">N</div>
+
         <div>
           <strong>Nova Assistant</strong>
-          <div class="muted" style="font-size:11px">Персонаж: Nova</div>
+          <div class="muted" id="characterLabel" style="font-size:11px">
+            Персонаж: Nova
+          </div>
         </div>
       </div>
 
-      <div class="form-row">
+      <div style="display:flex;gap:8px">
         <button class="secondary" id="clearChat">Очистить чат</button>
         <button class="secondary" id="closeAssistant">
-          <svg class="icon"><use href="#close"></use></svg>
+          <svg class="icon"><use href="#i-close"></use></svg>
         </button>
       </div>
     </header>
 
     <div class="assistant-body" id="assistantBody">
-      <div class="message-bubble">
-        Привет. Я Nova Assistant. Могу открывать разделы MiniOS и помогать управлять приложением.
+      <div class="bubble">
+        Привет. Я Nova Assistant. Могу отвечать на вопросы и управлять MiniOS.
       </div>
     </div>
 
     <div class="assistant-bottom">
-      <div class="assistant-tools">
+      <div class="quick-row">
         <button class="quick" data-command="Открой музыку">Открыть музыку</button>
         <button class="quick" data-command="Открой галерею">Открыть галерею</button>
         <button class="quick" data-command="Открой Reels">Открыть Reels</button>
-        <button class="quick" data-command="Стань киберпанк-детективом">Стань персонажем</button>
+        <button class="quick" data-command="Стань киберпанк-детективом">Сменить персонажа</button>
       </div>
 
       <form class="assistant-form" id="assistantForm">
-        <input id="assistantInput" placeholder="Напиши команду или вопрос">
+        <input id="assistantInput" placeholder="Напиши вопрос или команду">
         <button class="primary" type="submit">
-          <svg class="icon"><use href="#send"></use></svg>
+          <svg class="icon"><use href="#i-send"></use></svg>
         </button>
       </form>
     </div>
   </section>
 
+  <!-- SVG -->
   <svg width="0" height="0" style="position:absolute">
-    <symbol id="home" viewBox="0 0 24 24">
+    <symbol id="i-home" viewBox="0 0 24 24">
       <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 19.8z"/>
       <path d="M9 21v-6h6v6"/>
     </symbol>
 
-    <symbol id="layout" viewBox="0 0 24 24">
+    <symbol id="i-layout" viewBox="0 0 24 24">
       <rect x="3" y="3" width="7" height="7" rx="1"/>
       <rect x="14" y="3" width="7" height="7" rx="1"/>
       <rect x="3" y="14" width="7" height="7" rx="1"/>
       <rect x="14" y="14" width="7" height="7" rx="1"/>
     </symbol>
 
-    <symbol id="music" viewBox="0 0 24 24">
+    <symbol id="i-music" viewBox="0 0 24 24">
       <path d="M9 18V5l11-2v13"/>
       <circle cx="6" cy="18" r="3"/>
       <circle cx="17" cy="16" r="3"/>
     </symbol>
 
-    <symbol id="image" viewBox="0 0 24 24">
+    <symbol id="i-image" viewBox="0 0 24 24">
       <rect x="3" y="4" width="18" height="16" rx="2"/>
       <circle cx="8.5" cy="9" r="1.5"/>
       <path d="m3 17 5-5 4 4 3-3 6 6"/>
     </symbol>
 
-    <symbol id="play" viewBox="0 0 24 24">
+    <symbol id="i-play" viewBox="0 0 24 24">
       <rect x="4" y="3" width="16" height="18" rx="3"/>
       <path d="m10 8 5 4-5 4z"/>
     </symbol>
 
-    <symbol id="settings" viewBox="0 0 24 24">
+    <symbol id="i-settings" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="3"/>
       <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 1.5-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.1v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.5-1.5.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.1h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.5-1.5.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V6h2.1v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.5 1.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14h-.2a1.7 1.7 0 0 0-1.6 1z"/>
     </symbol>
 
-    <symbol id="shield" viewBox="0 0 24 24">
+    <symbol id="i-shield" viewBox="0 0 24 24">
       <path d="M12 3 20 6v5c0 5-3.3 8.4-8 10-4.7-1.6-8-5-8-10V6z"/>
       <path d="m9 12 2 2 4-4"/>
     </symbol>
 
-    <symbol id="spark" viewBox="0 0 24 24">
+    <symbol id="i-spark" viewBox="0 0 24 24">
       <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/>
       <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>
     </symbol>
 
-    <symbol id="lock" viewBox="0 0 24 24">
+    <symbol id="i-lock" viewBox="0 0 24 24">
       <rect x="4" y="10" width="16" height="11" rx="2"/>
       <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
     </symbol>
 
-    <symbol id="cloud" viewBox="0 0 24 24">
+    <symbol id="i-cloud" viewBox="0 0 24 24">
       <path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z"/>
     </symbol>
 
-    <symbol id="eye" viewBox="0 0 24 24">
+    <symbol id="i-eye" viewBox="0 0 24 24">
       <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/>
       <circle cx="12" cy="12" r="2.5"/>
     </symbol>
 
-    <symbol id="arrow" viewBox="0 0 24 24">
+    <symbol id="i-arrow" viewBox="0 0 24 24">
       <path d="M5 12h14"/>
       <path d="m13 6 6 6-6 6"/>
     </symbol>
 
-    <symbol id="logout" viewBox="0 0 24 24">
-      <path d="M10 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/>
-      <path d="m14 8 4 4-4 4"/>
-      <path d="M8 12h10"/>
-    </symbol>
-
-    <symbol id="send" viewBox="0 0 24 24">
+    <symbol id="i-send" viewBox="0 0 24 24">
       <path d="m4 4 16 8-16 8 3-8z"/>
       <path d="M7 12h13"/>
     </symbol>
 
-    <symbol id="close" viewBox="0 0 24 24">
+    <symbol id="i-close" viewBox="0 0 24 24">
       <path d="m6 6 12 12"/>
       <path d="m18 6-12 12"/>
     </symbol>
   </svg>
 
   <script>
-    const SUPABASE_URL =
-      "https://zxviqnwlzihunajbaful.supabase.co";
-
-    const SUPABASE_KEY =
-      "sb_publishable_sb47TyjzC9V6w0l3XMI_VA_iPPq577I";
+    const SUPABASE_URL = "https://zxviqnwlzihunajbaful.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_sb47TyjzC9V6w0l3XMI_VA_iPPq577I";
 
     const db = window.supabase.createClient(
       SUPABASE_URL,
@@ -1474,19 +1657,35 @@
       }
     );
 
+    /*
+      Если позже появится свой AI backend,
+      укажи его адрес здесь.
+      Не вставляй сюда секретный AI-ключ.
+    */
+    const AI_ENDPOINT = "";
+
     let currentUser = null;
-    let currentProfile = null;
+    let profile = null;
     let authMode = "login";
     let tracks = [];
     let galleryFiles = [];
     let reelsFiles = [];
 
-    const $ = (id) => document.getElementById(id);
-    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const $ = id => document.getElementById(id);
+    const $$ = selector => [...document.querySelectorAll(selector)];
 
-    function message(element, text, type = "") {
+    function setMessage(element, text, type = "") {
       element.textContent = text;
       element.className = `message ${type}`;
+    }
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
     }
 
     function setAuthMode(mode) {
@@ -1495,93 +1694,82 @@
 
       $("loginTab").classList.toggle("active", !register);
       $("registerTab").classList.toggle("active", register);
-      $("confirmWrap").classList.toggle("hidden", !register);
+      $("confirmField").classList.toggle("hidden", !register);
 
       $("authTitle").textContent = register
         ? "Создание аккаунта"
         : "Вход в MiniOS";
 
       $("authSubtitle").textContent = register
-        ? "Создай личное пространство MiniOS."
-        : "Войди в своё личное пространство.";
+        ? "Создай своё пространство."
+        : "Войди в своё пространство.";
 
       $("authSubmit").innerHTML = register
-        ? `Создать аккаунт <svg class="icon"><use href="#arrow"></use></svg>`
-        : `Войти в MiniOS <svg class="icon"><use href="#arrow"></use></svg>`;
+        ? `Создать аккаунт <svg class="icon"><use href="#i-arrow"></use></svg>`
+        : `Войти в MiniOS <svg class="icon"><use href="#i-arrow"></use></svg>`;
 
-      message($("authMessage"), "");
+      setMessage($("authMessage"), "");
     }
 
     async function loadProfile() {
       const { data, error } = await db
         .from("profiles")
-        .select("id,email,account_id,role,display_name,avatar_url,created_at")
+        .select("id,email,account_id,role,display_name,avatar_url")
         .eq("id", currentUser.id)
         .single();
 
-      if (error) {
-        throw error;
-      }
-
-      currentProfile = data;
+      if (error) throw error;
+      profile = data;
     }
 
-    function showApp() {
+    function openApp() {
       $("authScreen").classList.add("hidden");
       $("appScreen").classList.remove("hidden");
       $("bottomNav").classList.remove("hidden");
 
-      const email = currentProfile.email || currentUser.email || "";
-      const role = currentProfile.role || "user";
+      const name = profile.display_name || profile.email || currentUser.email;
 
-      $("userEmail").textContent = email;
-      $("userRole").textContent = role;
-      $("avatar").textContent = email.charAt(0).toUpperCase();
+      $("accountName").textContent = name;
+      $("accountRole").textContent = profile.role;
+      $("avatar").textContent = name.charAt(0).toUpperCase();
 
-      $("homeRole").textContent = role;
-      $("homeAccountId").textContent = currentProfile.account_id || "—";
+      $("homeRole").textContent = profile.role;
+      $("homeAccountId").textContent = profile.account_id || "—";
+      $("displayName").value = profile.display_name || "";
+
+      const canAdmin = ["admin", "owner"].includes(profile.role);
 
       $$(".admin-only").forEach(element => {
-        const allowed = role === "admin" || role === "owner";
-        element.classList.toggle("hidden", !allowed);
+        element.classList.toggle("hidden", !canAdmin);
       });
 
-      $("displayName").value = currentProfile.display_name || "";
-
-      if (role === "admin" || role === "owner") {
-        loadAdminUsers();
-      }
-
       loadPosts();
-      updateCounters();
+      loadAdminUsers();
+      updateCounts();
     }
 
-    function showAuth() {
+    function openAuth() {
       $("appScreen").classList.add("hidden");
       $("bottomNav").classList.add("hidden");
       $("authScreen").classList.remove("hidden");
     }
 
-    async function register(email, password) {
-      const { data, error } = await db.auth.signUp({
-        email,
-        password
-      });
-
+    async function signUp(email, password) {
+      const { data, error } = await db.auth.signUp({ email, password });
       if (error) throw error;
 
       if (!data.session) {
         throw new Error(
-          "Регистрация создана, но Supabase требует подтверждение email. Отключи Confirm email в Authentication → Providers → Email."
+          "Supabase всё ещё требует подтверждение email. Отключи Confirm email в настройках Email Provider."
         );
       }
 
       currentUser = data.user;
       await loadProfile();
-      showApp();
+      openApp();
     }
 
-    async function login(email, password) {
+    async function signIn(email, password) {
       const { data, error } = await db.auth.signInWithPassword({
         email,
         password
@@ -1591,10 +1779,10 @@
 
       currentUser = data.user;
       await loadProfile();
-      showApp();
+      openApp();
     }
 
-    $("authForm").addEventListener("submit", async (event) => {
+    $("authForm").addEventListener("submit", async event => {
       event.preventDefault();
 
       const email = $("email").value.trim();
@@ -1602,38 +1790,30 @@
       const confirm = $("confirmPassword").value;
 
       if (password.length < 6) {
-        message($("authMessage"), "Пароль должен содержать минимум 6 символов.", "error");
+        setMessage($("authMessage"), "Пароль должен содержать минимум 6 символов.", "error");
         return;
       }
 
       if (authMode === "register" && password !== confirm) {
-        message($("authMessage"), "Пароли не совпадают.", "error");
+        setMessage($("authMessage"), "Пароли не совпадают.", "error");
         return;
       }
 
       $("authSubmit").disabled = true;
-      message($("authMessage"), "Проверяем данные...");
+      setMessage($("authMessage"), "Проверяем данные...");
 
       try {
         if (authMode === "register") {
-          await register(email, password);
+          await signUp(email, password);
         } else {
-          await login(email, password);
+          await signIn(email, password);
         }
       } catch (error) {
-        console.error(error);
-
-        let text = error.message || "Произошла ошибка.";
-
-        if (text.toLowerCase().includes("invalid login credentials")) {
-          text = "Неверный email или пароль.";
-        }
-
-        if (text.toLowerCase().includes("already registered")) {
-          text = "Этот email уже зарегистрирован.";
-        }
-
-        message($("authMessage"), text, "error");
+        setMessage(
+          $("authMessage"),
+          error.message || "Произошла ошибка.",
+          "error"
+        );
       } finally {
         $("authSubmit").disabled = false;
       }
@@ -1650,8 +1830,8 @@
     $("logoutButton").addEventListener("click", async () => {
       await db.auth.signOut();
       currentUser = null;
-      currentProfile = null;
-      showAuth();
+      profile = null;
+      openAuth();
       $("authForm").reset();
       setAuthMode("login");
     });
@@ -1675,29 +1855,27 @@
       button.addEventListener("click", () => openPage(button.dataset.page));
     });
 
-    function updateCounters() {
+    function updateCounts() {
       $("musicCount").textContent = tracks.length;
-      $("fileCount").textContent = galleryFiles.length + reelsFiles.length;
+      $("fileCount").textContent =
+        galleryFiles.length + reelsFiles.length;
     }
 
     function renderTracks() {
       if (!tracks.length) {
-        $("trackList").innerHTML = `
-          <div class="empty">
-            Музыкальных файлов пока нет.
-          </div>
-        `;
+        $("trackList").innerHTML =
+          `<div class="empty">Музыкальных файлов пока нет.</div>`;
         return;
       }
 
       $("trackList").innerHTML = tracks.map((track, index) => `
         <div class="track glass">
           <div class="track-cover">
-            <svg class="icon"><use href="#music"></use></svg>
+            <svg class="icon"><use href="#i-music"></use></svg>
           </div>
 
           <div class="track-info">
-            <strong>${escapeHtml(track.name)}</strong>
+            <strong>${escapeHTML(track.name)}</strong>
             <span>Локальный аудиофайл</span>
           </div>
 
@@ -1716,77 +1894,80 @@
       });
     }
 
-    function renderFiles(files, target) {
+    function renderMedia(files, targetId) {
       if (!files.length) {
-        $(target).innerHTML = `
-          <div class="empty" style="grid-column:1/-1">
-            Файлов пока нет.
-          </div>
-        `;
+        $(targetId).innerHTML =
+          `<div class="empty">Файлов пока нет.</div>`;
         return;
       }
 
-      $(target).innerHTML = files.map(file => {
-        const isVideo = file.type.startsWith("video");
+      $(targetId).innerHTML = files.map(file => {
+        const video = file.type.startsWith("video");
 
         return `
-          <div class="file-card">
+          <div class="media-card">
             ${
-              isVideo
-                ? `<video src="${file.url}" controls></video>`
-                : `<img src="${file.url}" alt="${escapeHtml(file.name)}">`
+              video
+                ? `<video src="${file.url}" controls playsinline></video>`
+                : `<img src="${file.url}" alt="${escapeHTML(file.name)}">`
             }
-
-            <div class="file-type">
-              <svg class="icon">
-                <use href="#${isVideo ? "play" : "image"}"></use>
-              </svg>
-            </div>
           </div>
         `;
       }).join("");
     }
 
-    $("musicInput").addEventListener("change", (event) => {
-      for (const file of event.target.files) {
-        tracks.push({
-          name: file.name,
-          type: file.type,
-          url: URL.createObjectURL(file)
-        });
-      }
+    function readFiles(input, callback) {
+      const files = [...input.files];
 
-      renderTracks();
-      updateCounters();
-      event.target.value = "";
+      if (!files.length) return;
+
+      callback(files);
+      input.value = "";
+    }
+
+    $("musicInput").addEventListener("change", event => {
+      readFiles(event.target, files => {
+        files.forEach(file => {
+          tracks.push({
+            name: file.name,
+            type: file.type,
+            url: URL.createObjectURL(file)
+          });
+        });
+
+        renderTracks();
+        updateCounts();
+      });
     });
 
-    $("galleryInput").addEventListener("change", (event) => {
-      for (const file of event.target.files) {
-        galleryFiles.push({
-          name: file.name,
-          type: file.type,
-          url: URL.createObjectURL(file)
+    $("galleryInput").addEventListener("change", event => {
+      readFiles(event.target, files => {
+        files.forEach(file => {
+          galleryFiles.push({
+            name: file.name,
+            type: file.type,
+            url: URL.createObjectURL(file)
+          });
         });
-      }
 
-      renderFiles(galleryFiles, "galleryGrid");
-      updateCounters();
-      event.target.value = "";
+        renderMedia(galleryFiles, "galleryGrid");
+        updateCounts();
+      });
     });
 
-    $("reelsInput").addEventListener("change", (event) => {
-      for (const file of event.target.files) {
-        reelsFiles.push({
-          name: file.name,
-          type: file.type,
-          url: URL.createObjectURL(file)
+    $("reelsInput").addEventListener("change", event => {
+      readFiles(event.target, files => {
+        files.forEach(file => {
+          reelsFiles.push({
+            name: file.name,
+            type: file.type,
+            url: URL.createObjectURL(file)
+          });
         });
-      }
 
-      renderFiles(reelsFiles, "reelsGrid");
-      updateCounters();
-      event.target.value = "";
+        renderMedia(reelsFiles, "reelsGrid");
+        updateCounts();
+      });
     });
 
     async function loadPosts() {
@@ -1797,33 +1978,32 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        $("feedList").innerHTML = `
-          <div class="empty">
-            Таблица публикаций ещё не создана в Supabase.
-            <br><br>
-            Выполни SQL из инструкции под кодом.
-          </div>
-        `;
+        $("postList").innerHTML =
+          `<div class="empty">Таблица posts ещё не создана.</div>`;
         return;
       }
 
       if (!data.length) {
-        $("feedList").innerHTML = `
-          <div class="empty">Публикаций пока нет.</div>
-        `;
+        $("postList").innerHTML =
+          `<div class="empty">Публикаций пока нет.</div>`;
         return;
       }
 
-      $("feedList").innerHTML = data.map(post => `
+      $("postList").innerHTML = data.map(post => `
         <article class="post glass">
           <div class="post-head">
-            <strong>${post.user_id === currentUser.id ? "Твоя публикация" : "Публичная публикация"}</strong>
-            <span class="privacy">
+            <strong>
+              ${post.user_id === currentUser.id
+                ? "Твоя публикация"
+                : "Публичная публикация"}
+            </strong>
+
+            <span class="muted" style="font-size:11px">
               ${post.visibility === "public" ? "Публичная" : "Приватная"}
             </span>
           </div>
 
-          <div class="post-body">${escapeHtml(post.text)}</div>
+          <div class="post-text">${escapeHTML(post.text)}</div>
 
           <div class="post-meta">
             ${new Date(post.created_at).toLocaleString("ru-RU")}
@@ -1832,75 +2012,103 @@
       `).join("");
     }
 
-    $("postForm").addEventListener("submit", async (event) => {
+    $("postForm").addEventListener("submit", async event => {
       event.preventDefault();
 
       const text = $("postText").value.trim();
       const visibility = $("postVisibility").value;
 
       if (!text) {
-        message($("postMessage"), "Напиши текст публикации.", "error");
+        setMessage($("postMessage"), "Напиши текст публикации.", "error");
         return;
       }
 
-      const { error } = await db
-        .from("posts")
-        .insert({
-          user_id: currentUser.id,
-          text,
-          visibility
-        });
+      const { error } = await db.from("posts").insert({
+        user_id: currentUser.id,
+        text,
+        visibility
+      });
 
       if (error) {
-        message($("postMessage"), error.message, "error");
+        setMessage($("postMessage"), error.message, "error");
         return;
       }
 
       $("postText").value = "";
-      message($("postMessage"), "Публикация создана.", "success");
+      setMessage($("postMessage"), "Публикация создана.", "success");
       loadPosts();
     });
 
+    $("saveProfile").addEventListener("click", async () => {
+      const name = $("displayName").value.trim();
+
+      if (!name) {
+        setMessage($("profileMessage"), "Введи имя.", "error");
+        return;
+      }
+
+      const { data, error } = await db.rpc("update_my_profile", {
+        new_display_name: name
+      });
+
+      if (error) {
+        setMessage($("profileMessage"), error.message, "error");
+        return;
+      }
+
+      profile = data;
+      $("accountName").textContent = name;
+      $("avatar").textContent = name.charAt(0).toUpperCase();
+
+      setMessage($("profileMessage"), "Имя сохранено.", "success");
+    });
+
+    $$("[data-theme-choice]").forEach(button => {
+      button.addEventListener("click", () => {
+        const theme = button.dataset.themeChoice;
+
+        document.body.dataset.theme = theme;
+        localStorage.setItem("minios-theme", theme);
+
+        $$("[data-theme-choice]").forEach(item => {
+          item.classList.toggle(
+            "active",
+            item.dataset.themeChoice === theme
+          );
+        });
+      });
+    });
+
     async function loadAdminUsers() {
-      if (!currentProfile) return;
-      if (!["admin", "owner"].includes(currentProfile.role)) return;
+      if (!profile || !["admin", "owner"].includes(profile.role)) return;
 
       const { data, error } = await db
         .from("profiles")
-        .select("id,email,account_id,role,display_name,created_at")
+        .select("email,account_id,role,display_name,created_at")
         .order("created_at", { ascending: false });
 
       if (error) {
-        $("adminList").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+        $("adminList").innerHTML =
+          `<div class="empty">${escapeHTML(error.message)}</div>`;
         return;
       }
 
       $("adminList").innerHTML = data.map(user => `
-        <div class="admin-row glass">
-          <div class="admin-user">
-            <strong>${escapeHtml(user.display_name || user.email || "Без имени")}</strong>
-            <span>${escapeHtml(user.email || "")}</span>
-            <span>${escapeHtml(user.account_id || "")} · ${escapeHtml(user.role)}</span>
+        <div class="post glass">
+          <strong>${escapeHTML(user.display_name || user.email || "Без имени")}</strong>
+          <div class="muted" style="font-size:12px;margin-top:5px">
+            ${escapeHTML(user.email || "")}
           </div>
-
-          <button class="secondary copy-id" data-id="${escapeHtml(user.account_id || "")}">
-            Скопировать ID
-          </button>
+          <div class="muted" style="font-size:12px;margin-top:5px">
+            ${escapeHTML(user.account_id || "")} · ${escapeHTML(user.role)}
+          </div>
         </div>
       `).join("");
-
-      $$(".copy-id").forEach(button => {
-        button.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(button.dataset.id);
-          button.textContent = "Скопировано";
-          setTimeout(() => button.textContent = "Скопировать ID", 1200);
-        });
-      });
     }
 
     $("changeRoleButton").addEventListener("click", async () => {
-      if (currentProfile.role !== "owner") {
-        message($("adminMessage"), "Только owner может менять роли.", "error");
+      if (profile.role !== "owner") {
+        setMessage($("adminMessage"), "Только owner может менять роли.", "error");
         return;
       }
 
@@ -1908,7 +2116,7 @@
       const role = $("targetRole").value;
 
       if (!accountId) {
-        message($("adminMessage"), "Введи ID аккаунта.", "error");
+        setMessage($("adminMessage"), "Введи ID аккаунта.", "error");
         return;
       }
 
@@ -1918,38 +2126,13 @@
       });
 
       if (error) {
-        message($("adminMessage"), error.message, "error");
+        setMessage($("adminMessage"), error.message, "error");
         return;
       }
 
-      message($("adminMessage"), "Роль пользователя изменена.", "success");
+      setMessage($("adminMessage"), "Роль изменена.", "success");
       $("targetAccountId").value = "";
       loadAdminUsers();
-    });
-
-    $("saveProfile").addEventListener("click", async () => {
-      const name = $("displayName").value.trim();
-
-      const { error } = await db.rpc("update_my_profile", {
-        new_display_name: name,
-        new_avatar_url: null
-      });
-
-      if (error) {
-        message($("profileMessage"), error.message, "error");
-        return;
-      }
-
-      currentProfile.display_name = name;
-      message($("profileMessage"), "Профиль сохранён.", "success");
-    });
-
-    $("themeButton").addEventListener("click", () => {
-      document.body.classList.toggle("light");
-      localStorage.setItem(
-        "minios-theme",
-        document.body.classList.contains("light") ? "light" : "dark"
-      );
     });
 
     function openAssistant() {
@@ -1965,14 +2148,50 @@
 
     $("clearChat").addEventListener("click", () => {
       $("assistantBody").innerHTML = `
-        <div class="message-bubble">
-          Чат очищен. Можешь начать новый диалог.
+        <div class="bubble">
+          Чат очищен. Начни новый разговор.
         </div>
       `;
     });
 
-    function assistantAnswer(command) {
-      const value = command.toLowerCase();
+    function addBubble(text, user = false) {
+      const bubble = document.createElement("div");
+      bubble.className = `bubble${user ? " user" : ""}`;
+      bubble.textContent = text;
+      $("assistantBody").appendChild(bubble);
+      $("assistantBody").scrollTop = $("assistantBody").scrollHeight;
+    }
+
+    async function askAI(text) {
+      if (!AI_ENDPOINT) {
+        return localAssistant(text);
+      }
+
+      try {
+        const response = await fetch(AI_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: text,
+            character: $("characterLabel").textContent
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("AI endpoint error");
+        }
+
+        const data = await response.json();
+        return data.reply || "AI не вернул ответ.";
+      } catch {
+        return "Не удалось связаться с AI-сервисом. Проверь backend.";
+      }
+    }
+
+    function localAssistant(text) {
+      const value = text.toLowerCase();
 
       if (value.includes("музык")) {
         closeAssistant();
@@ -1998,40 +2217,26 @@
         return "Открываю ленту.";
       }
 
-      if (value.includes("админ")) {
-        if (["admin", "owner"].includes(currentProfile.role)) {
-          closeAssistant();
-          openPage("admin");
-          return "Открываю админ-панель.";
-        }
-
-        return "У тебя нет доступа к админ-панели.";
+      if (value.includes("настрой")) {
+        closeAssistant();
+        openPage("settings");
+        return "Открываю настройки.";
       }
 
       if (value.startsWith("стань ")) {
-        const character = command.slice(6).trim();
-        document.querySelector(".assistant-title .muted").textContent =
-          `Персонаж: ${character}`;
-
-        return `Хорошо. Теперь я общаюсь в стиле персонажа «${character}».`;
+        const character = text.slice(6).trim();
+        $("characterLabel").textContent = `Персонаж: ${character}`;
+        return `Готово. Теперь я общаюсь в образе «${character}».`;
       }
 
       if (value.includes("кто ты")) {
-        return "Я Nova Assistant внутри MiniOS. Могу открывать разделы и выполнять команды интерфейса.";
+        return "Я Nova Assistant — помощник MiniOS. Я могу отвечать на вопросы, открывать разделы и выполнять команды.";
       }
 
-      return "Я работаю в локальном режиме интерфейса. Попробуй попросить открыть музыку, галерею, ленту, Reels или админ-панель.";
+      return "Я готов помочь. Подключи AI_ENDPOINT, чтобы получать полноценные ответы на любые вопросы через нейросеть.";
     }
 
-    function addAssistantMessage(text, user = false) {
-      const element = document.createElement("div");
-      element.className = `message-bubble${user ? " user" : ""}`;
-      element.textContent = text;
-      $("assistantBody").appendChild(element);
-      $("assistantBody").scrollTop = $("assistantBody").scrollHeight;
-    }
-
-    $("assistantForm").addEventListener("submit", (event) => {
+    $("assistantForm").addEventListener("submit", async event => {
       event.preventDefault();
 
       const input = $("assistantInput");
@@ -2039,38 +2244,36 @@
 
       if (!text) return;
 
-      addAssistantMessage(text, true);
+      addBubble(text, true);
       input.value = "";
 
-      setTimeout(() => {
-        addAssistantMessage(assistantAnswer(text));
-      }, 250);
+      addBubble("Печатаю ответ...");
+
+      const last = $("assistantBody").lastElementChild;
+      const answer = await askAI(text);
+
+      last.remove();
+      addBubble(answer);
     });
 
     $$(".quick").forEach(button => {
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
         const text = button.dataset.command;
-        addAssistantMessage(text, true);
 
-        setTimeout(() => {
-          addAssistantMessage(assistantAnswer(text));
-        }, 250);
+        addBubble(text, true);
+        addBubble("Печатаю ответ...");
+
+        const last = $("assistantBody").lastElementChild;
+        const answer = await askAI(text);
+
+        last.remove();
+        addBubble(answer);
       });
     });
 
-    function escapeHtml(value) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
     async function init() {
-      if (localStorage.getItem("minios-theme") === "light") {
-        document.body.classList.add("light");
-      }
+      const savedTheme = localStorage.getItem("minios-theme") || "purple";
+      document.body.dataset.theme = savedTheme;
 
       const {
         data: { session }
@@ -2081,19 +2284,19 @@
 
         try {
           await loadProfile();
-          showApp();
+          openApp();
         } catch (error) {
           console.error(error);
-          showAuth();
+          openAuth();
         }
       } else {
-        showAuth();
+        openAuth();
       }
 
       renderTracks();
-      renderFiles(galleryFiles, "galleryGrid");
-      renderFiles(reelsFiles, "reelsGrid");
-      updateCounters();
+      renderMedia(galleryFiles, "galleryGrid");
+      renderMedia(reelsFiles, "reelsGrid");
+      updateCounts();
     }
 
     db.auth.onAuthStateChange(async (event, session) => {
@@ -2102,7 +2305,7 @@
 
         try {
           await loadProfile();
-          showApp();
+          openApp();
         } catch (error) {
           console.error(error);
         }
@@ -2110,8 +2313,8 @@
 
       if (!session) {
         currentUser = null;
-        currentProfile = null;
-        showAuth();
+        profile = null;
+        openAuth();
       }
     });
 
