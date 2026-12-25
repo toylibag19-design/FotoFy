@@ -1,26 +1,38 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090a10" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a10">
   <title>MiniOS</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
-      --bg: #080910;
-      --card: rgba(21, 24, 36, .88);
-      --card-soft: #151824;
-      --text: #f8f9ff;
-      --muted: #969caf;
+      --bg: #080a10;
+      --panel: rgba(20, 24, 36, .88);
+      --panel-2: #151a28;
+      --text: #f7f8fc;
+      --muted: #9299ad;
       --line: rgba(255,255,255,.1);
-      --accent: #7661ff;
-      --accent-2: #aa6bff;
-      --green: #3cdaa0;
-      --red: #ff637d;
-      --shadow: 0 25px 90px rgba(0,0,0,.42);
+      --accent: #7564ff;
+      --accent-2: #a86eff;
+      --green: #39d99a;
+      --red: #ff6380;
+      --yellow: #ffc861;
+      --radius: 22px;
+      --shadow: 0 25px 80px rgba(0,0,0,.4);
+    }
+
+    body.light {
+      --bg: #f1f3f8;
+      --panel: rgba(255,255,255,.9);
+      --panel-2: #fff;
+      --text: #151824;
+      --muted: #737b8d;
+      --line: rgba(20,25,40,.12);
+      --shadow: 0 20px 60px rgba(36,45,70,.16);
     }
 
     * {
@@ -33,14 +45,16 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 0% 0%, rgba(118,97,255,.28), transparent 30%),
-        radial-gradient(circle at 100% 15%, rgba(170,107,255,.2), transparent 27%),
+        radial-gradient(circle at 0 0, rgba(117,100,255,.23), transparent 30%),
+        radial-gradient(circle at 100% 10%, rgba(168,110,255,.16), transparent 28%),
         var(--bg);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     button,
-    input {
+    input,
+    textarea,
+    select {
       font: inherit;
     }
 
@@ -62,73 +76,57 @@
       stroke-linejoin: round;
     }
 
-    /* Intro */
-
     .splash {
       position: fixed;
       inset: 0;
-      z-index: 1000;
+      z-index: 999;
       display: grid;
       place-items: center;
       background: #07080d;
-      animation: splashHide .7s 1.3s forwards;
+      animation: splashOut .7s 1.3s forwards;
     }
 
-    .splash-content {
+    .splash-logo {
       display: flex;
       align-items: center;
-      gap: 13px;
-      animation: logoAnimation 1.3s cubic-bezier(.2,.8,.2,1) forwards;
+      gap: 12px;
+      animation: logoIn 1.3s cubic-bezier(.2,.8,.2,1) forwards;
     }
 
-    .logo-mark {
+    .logo {
       width: 48px;
       height: 48px;
       display: grid;
       place-items: center;
       border-radius: 16px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 60px rgba(118,97,255,.7);
+      box-shadow: 0 0 60px rgba(117,100,255,.7);
     }
 
-    .logo-mark::after {
+    .logo::after {
       content: "";
       width: 18px;
       height: 18px;
-      border: 3px solid white;
+      border: 3px solid #fff;
       border-radius: 6px;
       transform: rotate(45deg);
     }
 
     .splash-title {
-      color: white;
+      color: #fff;
       font-size: 48px;
       font-weight: 850;
       letter-spacing: -3px;
     }
 
-    @keyframes logoAnimation {
-      0% {
-        opacity: 0;
-        transform: scale(.7);
-      }
-
-      30% {
-        opacity: 1;
-        transform: scale(1.06);
-      }
-
-      70% {
-        transform: scale(1);
-      }
-
-      100% {
-        opacity: 0;
-        transform: translateY(-38vh) scale(.42);
-      }
+    @keyframes logoIn {
+      0% { opacity: 0; transform: scale(.7); }
+      35% { opacity: 1; transform: scale(1.06); }
+      70% { transform: scale(1); }
+      100% { opacity: 0; transform: translateY(-40vh) scale(.42); }
     }
 
-    @keyframes splashHide {
+    @keyframes splashOut {
       to {
         opacity: 0;
         visibility: hidden;
@@ -136,75 +134,66 @@
       }
     }
 
-    /* Auth */
-
-    .auth-screen {
+    .auth {
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 20px;
+      padding: 18px;
     }
 
     .auth-layout {
       width: min(1050px, 100%);
       display: grid;
-      grid-template-columns: 1fr 420px;
-      gap: 24px;
-      align-items: stretch;
+      grid-template-columns: 1fr 410px;
+      gap: 22px;
     }
 
-    .intro-panel,
-    .auth-card,
-    .app-card,
-    .stat-card,
-    .tool-card {
+    .glass {
       border: 1px solid var(--line);
-      background: var(--card);
-      backdrop-filter: blur(22px);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
     }
 
-    .intro-panel {
-      min-height: 570px;
-      position: relative;
-      overflow: hidden;
+    .intro {
+      min-height: 560px;
+      padding: clamp(26px, 6vw, 60px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(28px, 6vw, 65px);
-      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
     }
 
-    .intro-panel::after {
+    .intro::after {
       content: "";
       position: absolute;
-      width: 370px;
-      height: 370px;
+      width: 350px;
+      height: 350px;
       right: -120px;
-      bottom: -145px;
-      border: 1px solid rgba(255,255,255,.13);
+      bottom: -130px;
+      border: 1px solid rgba(255,255,255,.14);
       border-radius: 50%;
-      box-shadow:
-        0 0 0 35px rgba(255,255,255,.03),
-        0 0 0 70px rgba(255,255,255,.02);
+      box-shadow: 0 0 0 35px rgba(255,255,255,.03), 0 0 0 70px rgba(255,255,255,.02);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-size: 21px;
+      gap: 10px;
+      font-size: 20px;
       font-weight: 800;
     }
 
-    .brand .logo-mark {
+    .brand .logo {
       width: 34px;
       height: 34px;
       border-radius: 11px;
       box-shadow: none;
     }
 
-    .brand .logo-mark::after {
+    .brand .logo::after {
       width: 12px;
       height: 12px;
       border-width: 2px;
@@ -215,14 +204,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #ad9fff;
-      font-size: 12px;
+      color: #ae9fff;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
     }
 
-    .status-dot {
+    .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -231,32 +220,47 @@
     }
 
     h1 {
-      max-width: 580px;
+      max-width: 620px;
       margin: 20px 0;
-      font-size: clamp(42px, 6vw, 76px);
+      font-size: clamp(42px, 6vw, 74px);
       line-height: .94;
       letter-spacing: -5px;
     }
 
-    .intro-text {
-      max-width: 530px;
+    .muted {
       color: var(--muted);
-      font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.55;
+    }
+
+    .feature-grid,
+    .tool-grid,
+    .stat-grid {
+      display: grid;
+      gap: 12px;
     }
 
     .feature-grid {
-      display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
       margin-top: 28px;
     }
 
-    .feature-card {
-      padding: 15px;
+    .feature {
+      padding: 14px;
       border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(255,255,255,.045);
+      border-radius: 17px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .feature strong {
+      display: block;
+      margin-top: 13px;
+      font-size: 13px;
+    }
+
+    .feature p {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .feature-icon,
@@ -270,68 +274,44 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
 
-    .feature-card strong {
-      display: block;
-      margin-top: 15px;
-      font-size: 13px;
-    }
-
-    .feature-card p {
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
     .auth-card {
       align-self: center;
-      padding: 28px;
-      border-radius: 26px;
+      padding: 27px;
     }
 
-    .auth-heading {
-      margin-bottom: 22px;
-    }
-
-    .auth-heading h2 {
+    .auth-card h2 {
       margin-bottom: 8px;
       font-size: 29px;
-      letter-spacing: -1.5px;
+      letter-spacing: -1px;
     }
 
-    .auth-heading p {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .auth-tabs {
+    .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 22px;
+      gap: 5px;
       padding: 5px;
-      border-radius: 15px;
-      background: rgba(255,255,255,.055);
+      margin: 22px 0;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
     }
 
-    .auth-tab {
-      height: 42px;
-      border: 0;
-      border-radius: 11px;
+    .tab {
+      height: 41px;
       color: var(--muted);
+      border: 0;
+      border-radius: 10px;
       background: transparent;
       font-weight: 700;
     }
 
-    .auth-tab.active {
-      color: white;
+    .tab.active {
+      color: #fff;
       background: var(--accent);
     }
 
     .form {
       display: grid;
-      gap: 14px;
+      gap: 13px;
     }
 
     .field {
@@ -340,42 +320,54 @@
     }
 
     .field label {
-      color: #cdd0da;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .field input {
+    input,
+    textarea,
+    select {
       width: 100%;
-      height: 49px;
-      padding: 0 14px;
-      outline: none;
       color: var(--text);
+      outline: none;
       border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #10121a;
-      transition: .25s;
+      border-radius: 13px;
+      background: var(--panel-2);
     }
 
-    .field input:focus {
+    input,
+    select {
+      height: 48px;
+      padding: 0 13px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      padding: 13px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(118,97,255,.15);
+      box-shadow: 0 0 0 4px rgba(117,100,255,.14);
     }
 
-    .password-wrap {
+    .password {
       position: relative;
     }
 
-    .password-wrap input {
-      padding-right: 50px;
+    .password input {
+      padding-right: 48px;
     }
 
-    .password-toggle {
+    .password button {
       position: absolute;
       top: 50%;
-      right: 9px;
-      width: 33px;
-      height: 33px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
       display: grid;
       place-items: center;
       color: var(--muted);
@@ -385,34 +377,42 @@
       transform: translateY(-50%);
     }
 
-    .main-button,
-    .secondary-button {
-      min-height: 49px;
+    .primary,
+    .secondary,
+    .danger {
+      min-height: 45px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 0 17px;
-      border-radius: 14px;
+      gap: 8px;
+      padding: 0 15px;
+      border-radius: 13px;
       font-weight: 800;
       transition: .25s;
     }
 
-    .main-button {
+    .primary {
       color: white;
       border: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 13px 28px rgba(118,97,255,.28);
+      box-shadow: 0 10px 25px rgba(117,100,255,.24);
     }
 
-    .secondary-button {
+    .secondary {
       color: var(--text);
       border: 1px solid var(--line);
       background: transparent;
     }
 
-    .main-button:hover,
-    .secondary-button:hover {
+    .danger {
+      color: white;
+      border: 0;
+      background: var(--red);
+    }
+
+    .primary:hover,
+    .secondary:hover,
+    .danger:hover {
       transform: translateY(-2px);
     }
 
@@ -420,7 +420,6 @@
       min-height: 20px;
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.45;
     }
 
     .message.error {
@@ -431,171 +430,448 @@
       color: var(--green);
     }
 
-    .auth-footer {
-      margin-top: 20px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
     /* App */
 
-    .app-screen {
+    .app {
       min-height: 100vh;
-      padding: 18px;
+      padding: 16px 16px 100px;
     }
 
     .app-shell {
       width: min(1180px, 100%);
-      margin: 0 auto;
+      margin: auto;
     }
 
-    .app-topbar {
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 13px 15px;
-      border: 1px solid var(--line);
-      border-radius: 21px;
-      background: var(--card);
-      backdrop-filter: blur(20px);
-      box-shadow: var(--shadow);
+      gap: 14px;
+      padding: 12px 14px;
     }
 
     .user-info {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .user-avatar {
-      width: 40px;
-      height: 40px;
+    .avatar {
+      width: 39px;
+      height: 39px;
       display: grid;
       place-items: center;
       flex: 0 0 auto;
-      border-radius: 13px;
       color: white;
+      border-radius: 13px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       font-weight: 800;
     }
 
     .user-email {
+      max-width: 220px;
       overflow: hidden;
-      max-width: 230px;
       text-overflow: ellipsis;
       white-space: nowrap;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .user-label {
+    .role {
+      display: inline-flex;
       margin-top: 3px;
-      color: var(--muted);
-      font-size: 11px;
+      padding: 3px 7px;
+      color: var(--green);
+      border: 1px solid rgba(57,217,154,.3);
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
     }
 
-    .app-content {
-      padding: 30px 0 100px;
+    main {
+      padding-top: 25px;
     }
 
-    .app-card {
-      position: relative;
-      min-height: 280px;
-      overflow: hidden;
+    .page {
+      display: none;
+      animation: pageIn .35s ease both;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
       padding: clamp(25px, 6vw, 55px);
-      border-radius: 26px;
+      min-height: 260px;
+      overflow: hidden;
+      position: relative;
       background:
-        linear-gradient(125deg, rgba(118,97,255,.26), transparent 52%),
-        var(--card);
+        linear-gradient(125deg, rgba(117,100,255,.25), transparent 54%),
+        var(--panel);
     }
 
-    .app-card h2 {
-      max-width: 720px;
-      margin: 18px 0 12px;
-      font-size: clamp(35px, 6vw, 68px);
+    .hero h2 {
+      max-width: 700px;
+      margin: 17px 0 12px;
+      font-size: clamp(36px, 6vw, 68px);
       line-height: .95;
       letter-spacing: -4px;
     }
 
-    .app-card p {
-      max-width: 600px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .stats {
-      display: grid;
+    .stat-grid {
       grid-template-columns: repeat(4, 1fr);
-      gap: 13px;
-      margin-top: 18px;
+      margin-top: 14px;
     }
 
-    .stat-card {
-      padding: 19px;
-      border-radius: 19px;
+    .stat {
+      padding: 17px;
     }
 
-    .stat-card span {
-      display: block;
+    .stat span {
       color: var(--muted);
       font-size: 12px;
     }
 
-    .stat-card strong {
+    .stat strong {
       display: block;
-      margin-top: 8px;
-      font-size: 25px;
+      margin-top: 7px;
+      font-size: 24px;
     }
 
-    .stat-card small {
-      color: var(--green);
-    }
-
-    .tools {
-      display: grid;
+    .tool-grid {
       grid-template-columns: repeat(4, 1fr);
-      gap: 13px;
-      margin-top: 22px;
+      margin-top: 14px;
     }
 
-    .tool-card {
+    .tool {
       min-height: 135px;
-      padding: 18px;
+      padding: 17px;
       text-align: left;
       color: var(--text);
-      border-radius: 19px;
       transition: .25s;
     }
 
-    .tool-card:hover {
+    .tool:hover {
       transform: translateY(-4px);
-      border-color: rgba(118,97,255,.7);
+      border-color: rgba(117,100,255,.65);
     }
 
-    .tool-card .tool-icon {
-      margin-bottom: 18px;
+    .tool .tool-icon {
+      margin-bottom: 17px;
     }
 
-    .tool-card strong {
+    .tool strong {
       display: block;
       font-size: 15px;
     }
 
-    .tool-card p {
+    .tool p {
       margin-top: 5px;
       color: var(--muted);
       font-size: 12px;
     }
 
-    .app-footer {
-      margin-top: 30px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .section-head h2 {
+      font-size: 27px;
+      letter-spacing: -1px;
+    }
+
+    .section-head p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .post-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .feed-list,
+    .track-list,
+    .admin-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .post,
+    .track,
+    .admin-row {
+      padding: 15px;
+    }
+
+    .post-head,
+    .track,
+    .admin-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .post-head {
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .post-body {
+      color: var(--text);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .post-meta {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .track-cover {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: white;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #303a62, var(--accent));
+    }
+
+    .track-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-info strong,
+    .track-info span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .track-info span {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .file-card {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--panel-2);
+    }
+
+    .file-card img,
+    .file-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .file-type {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 10px;
+      background: rgba(0,0,0,.55);
+    }
+
+    .admin-row {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .admin-user {
+      min-width: 190px;
+      flex: 1;
+    }
+
+    .admin-user strong,
+    .admin-user span {
+      display: block;
+    }
+
+    .admin-user span {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .empty {
+      padding: 35px 18px;
       color: var(--muted);
       text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 17px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      z-index: 30;
+      display: flex;
+      gap: 5px;
+      width: min(700px, calc(100vw - 24px));
+      padding: 7px;
+      transform: translateX(-50%);
+    }
+
+    .nav-button {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 6px;
+      color: var(--muted);
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-button.active,
+    .nav-button:hover {
+      color: white;
+      background: var(--accent);
+    }
+
+    .assistant {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .assistant.open {
+      display: flex;
+    }
+
+    .assistant-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 17px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .assistant-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .assistant-body {
+      width: min(850px, 100%);
+      flex: 1;
+      overflow: auto;
+      margin: auto;
+      padding: 25px 17px 15px;
+    }
+
+    .message-bubble {
+      max-width: min(680px, 90%);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 15px 15px 15px 4px;
+      background: var(--panel-2);
+      line-height: 1.55;
+    }
+
+    .message-bubble.user {
+      margin-left: auto;
+      color: white;
+      border-radius: 15px 15px 4px 15px;
+      background: var(--accent);
+    }
+
+    .assistant-bottom {
+      width: min(850px, 100%);
+      padding: 12px 17px 18px;
+      margin: auto;
+    }
+
+    .assistant-tools {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      margin-bottom: 9px;
+    }
+
+    .quick {
+      padding: 8px 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
       font-size: 12px;
+    }
+
+    .assistant-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .assistant-form input {
+      flex: 1;
     }
 
     @media (max-width: 850px) {
@@ -603,27 +879,26 @@
         grid-template-columns: 1fr;
       }
 
-      .intro-panel {
+      .intro {
         min-height: auto;
       }
 
-      .stats,
-      .tools {
+      .tool-grid,
+      .stat-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     @media (max-width: 560px) {
-      .auth-screen,
-      .app-screen {
-        padding: 12px;
+      .auth {
+        padding: 10px;
       }
 
-      .intro-panel {
-        padding: 28px 22px;
+      .intro {
+        padding: 26px 20px;
       }
 
-      .intro-panel h1 {
+      .intro h1 {
         font-size: 48px;
       }
 
@@ -631,34 +906,39 @@
         grid-template-columns: 1fr;
       }
 
-      .feature-card {
+      .feature {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
 
-      .feature-card strong {
+      .feature strong {
         margin-top: 0;
       }
 
-      .feature-card p {
+      .feature p {
         margin-top: 3px;
       }
 
       .auth-card {
-        padding: 21px;
+        padding: 20px;
       }
 
       .user-email {
-        max-width: 130px;
+        max-width: 120px;
       }
 
-      .app-topbar .secondary-button {
-        padding: 0 11px;
-      }
-
-      .app-topbar .secondary-button span {
+      .bottom-nav span {
         display: none;
+      }
+
+      .file-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
       }
     }
   </style>
@@ -667,300 +947,511 @@
 <body>
 
   <div class="splash">
-    <div class="splash-content">
-      <div class="logo-mark"></div>
-      <div class="splash-title">MiniOS</div>
+    <div class="splash-logo">
+      <div class="logo"></div>
+      <strong class="splash-title">MiniOS</strong>
     </div>
   </div>
 
-  <!-- Страница входа -->
-  <section class="auth-screen" id="authScreen">
+  <section class="auth" id="authScreen">
     <div class="auth-layout">
-
-      <div class="intro-panel">
+      <div class="intro glass">
         <div>
           <div class="brand">
-            <div class="logo-mark"></div>
+            <div class="logo"></div>
             <span>MiniOS</span>
           </div>
 
-          <div class="eyebrow" style="margin-top:70px;">
-            <span class="status-dot"></span>
+          <div class="eyebrow" style="margin-top:65px">
+            <span class="dot"></span>
             Personal digital space
           </div>
 
           <h1>Твой второй цифровой мир.</h1>
 
-          <p class="intro-text">
-            Создай личный аккаунт MiniOS и получи собственное пространство
-            для музыки, галереи, видео, Reels и виртуального помощника.
+          <p class="muted">
+            Личное пространство для музыки, галереи, публикаций,
+            Reels и виртуального помощника.
           </p>
         </div>
 
         <div class="feature-grid">
-          <div class="feature-card">
+          <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#i-lock"></use></svg>
+              <svg class="icon"><use href="#lock"></use></svg>
             </div>
             <div>
               <strong>Личный доступ</strong>
-              <p>Твои данные отделены от других пользователей.</p>
+              <p>Каждый пользователь видит свой аккаунт.</p>
             </div>
           </div>
 
-          <div class="feature-card">
+          <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#i-cloud"></use></svg>
+              <svg class="icon"><use href="#cloud"></use></svg>
             </div>
             <div>
               <strong>Сессия сохраняется</strong>
-              <p>Не нужно входить заново после перезагрузки.</p>
+              <p>Не нужно входить после каждого запуска.</p>
             </div>
           </div>
 
-          <div class="feature-card">
+          <div class="feature">
             <div class="feature-icon">
-              <svg class="icon"><use href="#i-spark"></use></svg>
+              <svg class="icon"><use href="#spark"></use></svg>
             </div>
             <div>
-              <strong>Nova Assistant</strong>
-              <p>Персональный помощник внутри MiniOS.</p>
+              <strong>Расширяемая система</strong>
+              <p>Роли, админ-панель и дополнительные модули.</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="auth-card">
-        <div class="auth-heading">
-          <h2 id="authTitle">Вход в MiniOS</h2>
-          <p id="authSubtitle">Войди в своё личное пространство.</p>
-        </div>
+      <div class="auth-card glass">
+        <h2 id="authTitle">Вход в MiniOS</h2>
+        <p class="muted" id="authSubtitle">Войди в своё личное пространство.</p>
 
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="loginTab">Войти</button>
-          <button class="auth-tab" id="registerTab">Регистрация</button>
+        <div class="tabs">
+          <button class="tab active" id="loginTab">Войти</button>
+          <button class="tab" id="registerTab">Регистрация</button>
         </div>
 
         <form class="form" id="authForm">
           <div class="field">
-            <label for="email">Электронная почта</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="name@example.com"
-              autocomplete="email"
-              required
-            />
+            <label>Email</label>
+            <input id="email" type="email" autocomplete="email" required>
           </div>
 
           <div class="field">
-            <label for="password">Пароль</label>
-
-            <div class="password-wrap">
-              <input
-                id="password"
-                type="password"
-                placeholder="Минимум 6 символов"
-                autocomplete="current-password"
-                minlength="6"
-                required
-              />
-
-              <button
-                class="password-toggle"
-                type="button"
-                id="passwordToggle"
-                aria-label="Показать пароль"
-              >
-                <svg class="icon"><use href="#i-eye"></use></svg>
+            <label>Пароль</label>
+            <div class="password">
+              <input id="password" type="password" minlength="6" required>
+              <button type="button" id="showPassword">
+                <svg class="icon"><use href="#eye"></use></svg>
               </button>
             </div>
           </div>
 
-          <div class="field hidden" id="confirmField">
-            <label for="confirmPassword">Повтори пароль</label>
-            <input
-              id="confirmPassword"
-              type="password"
-              placeholder="Повтори пароль"
-              autocomplete="new-password"
-              minlength="6"
-            />
+          <div class="field hidden" id="confirmWrap">
+            <label>Повтори пароль</label>
+            <input id="confirmPassword" type="password" minlength="6">
           </div>
 
           <div class="message" id="authMessage"></div>
 
-          <button class="main-button" type="submit" id="submitButton">
+          <button class="primary" id="authSubmit" type="submit">
             Войти в MiniOS
-            <svg class="icon"><use href="#i-arrow"></use></svg>
+            <svg class="icon"><use href="#arrow"></use></svg>
           </button>
         </form>
 
-        <div class="auth-footer">
-          Регистрация выполняется без подтверждения почты.
-          Используй настоящий пароль и не передавай его другим людям.
-        </div>
+        <p class="muted" style="margin-top:18px;font-size:11px;text-align:center">
+          Подтверждение email не используется.
+        </p>
       </div>
-
     </div>
   </section>
 
-  <!-- Приложение после входа -->
-  <section class="app-screen hidden" id="appScreen">
+  <section class="app hidden" id="appScreen">
     <div class="app-shell">
-
-      <header class="app-topbar">
+      <header class="topbar glass">
         <div class="brand">
-          <div class="logo-mark"></div>
+          <div class="logo"></div>
           <span>MiniOS</span>
         </div>
 
         <div class="user-info">
-          <div class="user-avatar" id="userAvatar">M</div>
-
+          <div class="avatar" id="avatar">M</div>
           <div>
-            <div class="user-email" id="userEmail">user@example.com</div>
-            <div class="user-label">Личное пространство</div>
+            <div class="user-email" id="userEmail"></div>
+            <div class="role" id="userRole"></div>
           </div>
         </div>
 
-        <button class="secondary-button" id="logoutButton">
-          <svg class="icon"><use href="#i-logout"></use></svg>
+        <button class="secondary" id="logoutButton">
+          <svg class="icon"><use href="#logout"></use></svg>
           <span>Выйти</span>
         </button>
       </header>
 
-      <main class="app-content">
+      <main>
+        <section class="page active" id="homePage">
+          <div class="hero glass">
+            <div class="eyebrow">
+              <span class="dot"></span>
+              Система готова
+            </div>
 
-        <section class="app-card">
-          <div class="eyebrow">
-            <span class="status-dot"></span>
-            Система готова
+            <h2>Добро пожаловать в MiniOS.</h2>
+
+            <p class="muted">
+              Твоя персональная цифровая система с музыкой,
+              галереей, лентой, Reels и помощником.
+            </p>
           </div>
 
-          <h2>Добро пожаловать в MiniOS.</h2>
+          <div class="stat-grid">
+            <div class="stat glass">
+              <span>Роль</span>
+              <strong id="homeRole">user</strong>
+            </div>
 
-          <p>
-            Ты вошёл в личное пространство. Здесь будут находиться твои музыка,
-            галерея, Reels, настройки, лента и виртуальный помощник.
-          </p>
+            <div class="stat glass">
+              <span>ID аккаунта</span>
+              <strong id="homeAccountId" style="font-size:15px">—</strong>
+            </div>
+
+            <div class="stat glass">
+              <span>Музыка</span>
+              <strong id="musicCount">0</strong>
+            </div>
+
+            <div class="stat glass">
+              <span>Файлы</span>
+              <strong id="fileCount">0</strong>
+            </div>
+          </div>
+
+          <div class="tool-grid">
+            <button class="tool glass" data-page="feed">
+              <div class="tool-icon"><svg class="icon"><use href="#layout"></use></svg></div>
+              <strong>Лента</strong>
+              <p>Публикации и личные записи.</p>
+            </button>
+
+            <button class="tool glass" data-page="music">
+              <div class="tool-icon"><svg class="icon"><use href="#music"></use></svg></div>
+              <strong>Музыка</strong>
+              <p>Треки и звуки с устройства.</p>
+            </button>
+
+            <button class="tool glass" data-page="gallery">
+              <div class="tool-icon"><svg class="icon"><use href="#image"></use></svg></div>
+              <strong>Галерея</strong>
+              <p>Фото и видео пользователя.</p>
+            </button>
+
+            <button class="tool glass" id="openAssistant">
+              <div class="tool-icon"><svg class="icon"><use href="#spark"></use></svg></div>
+              <strong>Помощник</strong>
+              <p>Полноэкранный AI-интерфейс.</p>
+            </button>
+
+            <button class="tool glass" data-page="reels">
+              <div class="tool-icon"><svg class="icon"><use href="#play"></use></svg></div>
+              <strong>Reels</strong>
+              <p>Отдельные короткие видео.</p>
+            </button>
+
+            <button class="tool glass" data-page="settings">
+              <div class="tool-icon"><svg class="icon"><use href="#settings"></use></svg></div>
+              <strong>Настройки</strong>
+              <p>Тема, профиль и параметры.</p>
+            </button>
+
+            <button class="tool glass admin-only hidden" data-page="admin">
+              <div class="tool-icon"><svg class="icon"><use href="#shield"></use></svg></div>
+              <strong>Админ-панель</strong>
+              <p>Пользователи и управление системой.</p>
+            </button>
+          </div>
         </section>
 
-        <section class="stats">
-          <div class="stat-card">
-            <span>Аккаунт</span>
-            <strong>Активен</strong>
-            <small>Сессия сохранена</small>
+        <section class="page" id="feedPage">
+          <div class="section-head">
+            <div>
+              <h2>Лента</h2>
+              <p>Публикации с настройкой приватности.</p>
+            </div>
           </div>
 
-          <div class="stat-card">
-            <span>Музыка</span>
-            <strong>0</strong>
-            <small>локальных треков</small>
+          <div class="panel glass">
+            <form class="post-form" id="postForm">
+              <textarea id="postText" placeholder="Что нового?"></textarea>
+
+              <div class="form-row">
+                <select id="postVisibility">
+                  <option value="private">Только я</option>
+                  <option value="public">Публичная публикация</option>
+                </select>
+
+                <button class="primary" type="submit">
+                  Опубликовать
+                  <svg class="icon"><use href="#send"></use></svg>
+                </button>
+              </div>
+
+              <div class="message" id="postMessage"></div>
+            </form>
           </div>
 
-          <div class="stat-card">
-            <span>Галерея</span>
-            <strong>0</strong>
-            <small>локальных файлов</small>
+          <div class="feed-list" id="feedList"></div>
+        </section>
+
+        <section class="page" id="musicPage">
+          <div class="section-head">
+            <div>
+              <h2>Музыка</h2>
+              <p>Добавляй песни, звуки и аудиофайлы.</p>
+            </div>
+
+            <label class="primary">
+              Добавить файлы
+              <input id="musicInput" type="file" accept="audio/*" multiple hidden>
+            </label>
           </div>
 
-          <div class="stat-card">
-            <span>Помощник</span>
-            <strong>Nova</strong>
-            <small>готов к работе</small>
+          <div class="panel glass">
+            <audio id="audioPlayer" controls style="width:100%"></audio>
+          </div>
+
+          <div class="track-list" id="trackList"></div>
+        </section>
+
+        <section class="page" id="galleryPage">
+          <div class="section-head">
+            <div>
+              <h2>Галерея</h2>
+              <p>Фото и видео, загруженные в галерею.</p>
+            </div>
+
+            <label class="primary">
+              Добавить файлы
+              <input id="galleryInput" type="file" accept="image/*,video/*" multiple hidden>
+            </label>
+          </div>
+
+          <div class="file-grid" id="galleryGrid"></div>
+        </section>
+
+        <section class="page" id="reelsPage">
+          <div class="section-head">
+            <div>
+              <h2>Reels</h2>
+              <p>Только видео, добавленные именно в Reels.</p>
+            </div>
+
+            <label class="primary">
+              Добавить видео
+              <input id="reelsInput" type="file" accept="video/*" multiple hidden>
+            </label>
+          </div>
+
+          <div class="file-grid" id="reelsGrid"></div>
+        </section>
+
+        <section class="page" id="settingsPage">
+          <div class="section-head">
+            <div>
+              <h2>Настройки</h2>
+              <p>Параметры твоего пространства.</p>
+            </div>
+          </div>
+
+          <div class="panel glass">
+            <div class="field">
+              <label>Имя профиля</label>
+              <input id="displayName" placeholder="Твоё имя">
+            </div>
+
+            <button class="primary" id="saveProfile" style="margin-top:12px">
+              Сохранить профиль
+            </button>
+
+            <div class="message" id="profileMessage" style="margin-top:10px"></div>
+          </div>
+
+          <div class="panel glass">
+            <div class="section-head">
+              <div>
+                <h3>Тема оформления</h3>
+                <p>Выбери внешний вид MiniOS.</p>
+              </div>
+
+              <button class="secondary" id="themeButton">Сменить тему</button>
+            </div>
           </div>
         </section>
 
-        <section class="tools">
-          <button class="tool-card">
-            <div class="tool-icon">
-              <svg class="icon"><use href="#i-music"></use></svg>
+        <section class="page" id="adminPage">
+          <div class="section-head">
+            <div>
+              <h2>Админ-панель</h2>
+              <p>Доступна только администраторам и владельцу.</p>
             </div>
-            <strong>Музыка</strong>
-            <p>Треки, звуки, плейлисты и импорт файлов.</p>
-          </button>
+          </div>
 
-          <button class="tool-card">
-            <div class="tool-icon">
-              <svg class="icon"><use href="#i-image"></use></svg>
-            </div>
-            <strong>Галерея</strong>
-            <p>Фото и видео только в твоём пространстве.</p>
-          </button>
+          <div class="panel glass admin-only">
+            <h3>Выдать или забрать админку</h3>
+            <p class="muted" style="margin:6px 0 12px">
+              Только владелец может менять роли пользователей.
+            </p>
 
-          <button class="tool-card">
-            <div class="tool-icon">
-              <svg class="icon"><use href="#i-play"></use></svg>
+            <div class="form-row">
+              <input id="targetAccountId" placeholder="MINI-XXXXXXXXXX">
+              <select id="targetRole">
+                <option value="admin">Выдать admin</option>
+                <option value="user">Забрать admin</option>
+              </select>
+              <button class="primary" id="changeRoleButton">Применить</button>
             </div>
-            <strong>Reels</strong>
-            <p>Отдельная лента коротких видео.</p>
-          </button>
 
-          <button class="tool-card">
-            <div class="tool-icon">
-              <svg class="icon"><use href="#i-spark"></use></svg>
-            </div>
-            <strong>Nova Assistant</strong>
-            <p>Помощник и управление MiniOS командами.</p>
-          </button>
+            <div class="message" id="adminMessage" style="margin-top:10px"></div>
+          </div>
+
+          <div class="admin-list" id="adminList"></div>
         </section>
-
-        <div class="app-footer">
-          MiniOS account session is active.
-        </div>
-
       </main>
     </div>
   </section>
 
-  <!-- SVG-иконки -->
+  <nav class="bottom-nav glass hidden" id="bottomNav">
+    <button class="nav-button active" data-page="home">
+      <svg class="icon"><use href="#home"></use></svg>
+      <span>Главная</span>
+    </button>
+
+    <button class="nav-button" data-page="feed">
+      <svg class="icon"><use href="#layout"></use></svg>
+      <span>Лента</span>
+    </button>
+
+    <button class="nav-button" data-page="music">
+      <svg class="icon"><use href="#music"></use></svg>
+      <span>Музыка</span>
+    </button>
+
+    <button class="nav-button" data-page="gallery">
+      <svg class="icon"><use href="#image"></use></svg>
+      <span>Галерея</span>
+    </button>
+
+    <button class="nav-button" data-page="settings">
+      <svg class="icon"><use href="#settings"></use></svg>
+      <span>Ещё</span>
+    </button>
+  </nav>
+
+  <section class="assistant" id="assistant">
+    <header class="assistant-head">
+      <div class="assistant-title">
+        <div class="avatar">N</div>
+        <div>
+          <strong>Nova Assistant</strong>
+          <div class="muted" style="font-size:11px">Персонаж: Nova</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <button class="secondary" id="clearChat">Очистить чат</button>
+        <button class="secondary" id="closeAssistant">
+          <svg class="icon"><use href="#close"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="assistant-body" id="assistantBody">
+      <div class="message-bubble">
+        Привет. Я Nova Assistant. Могу открывать разделы MiniOS и помогать управлять приложением.
+      </div>
+    </div>
+
+    <div class="assistant-bottom">
+      <div class="assistant-tools">
+        <button class="quick" data-command="Открой музыку">Открыть музыку</button>
+        <button class="quick" data-command="Открой галерею">Открыть галерею</button>
+        <button class="quick" data-command="Открой Reels">Открыть Reels</button>
+        <button class="quick" data-command="Стань киберпанк-детективом">Стань персонажем</button>
+      </div>
+
+      <form class="assistant-form" id="assistantForm">
+        <input id="assistantInput" placeholder="Напиши команду или вопрос">
+        <button class="primary" type="submit">
+          <svg class="icon"><use href="#send"></use></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
   <svg width="0" height="0" style="position:absolute">
-    <symbol id="i-arrow" viewBox="0 0 24 24">
-      <path d="M5 12h14"/>
-      <path d="m13 6 6 6-6 6"/>
+    <symbol id="home" viewBox="0 0 24 24">
+      <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 19.8z"/>
+      <path d="M9 21v-6h6v6"/>
     </symbol>
 
-    <symbol id="i-eye" viewBox="0 0 24 24">
-      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/>
-      <circle cx="12" cy="12" r="2.5"/>
+    <symbol id="layout" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
     </symbol>
 
-    <symbol id="i-lock" viewBox="0 0 24 24">
-      <rect x="4" y="10" width="16" height="11" rx="2"/>
-      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-    </symbol>
-
-    <symbol id="i-cloud" viewBox="0 0 24 24">
-      <path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z"/>
-    </symbol>
-
-    <symbol id="i-spark" viewBox="0 0 24 24">
-      <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/>
-      <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>
-    </symbol>
-
-    <symbol id="i-logout" viewBox="0 0 24 24">
-      <path d="M10 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/>
-      <path d="m14 8 4 4-4 4"/>
-      <path d="M8 12h10"/>
-    </symbol>
-
-    <symbol id="i-music" viewBox="0 0 24 24">
+    <symbol id="music" viewBox="0 0 24 24">
       <path d="M9 18V5l11-2v13"/>
       <circle cx="6" cy="18" r="3"/>
       <circle cx="17" cy="16" r="3"/>
     </symbol>
 
-    <symbol id="i-image" viewBox="0 0 24 24">
+    <symbol id="image" viewBox="0 0 24 24">
       <rect x="3" y="4" width="18" height="16" rx="2"/>
       <circle cx="8.5" cy="9" r="1.5"/>
       <path d="m3 17 5-5 4 4 3-3 6 6"/>
     </symbol>
 
-    <symbol id="i-play" viewBox="0 0 24 24">
+    <symbol id="play" viewBox="0 0 24 24">
       <rect x="4" y="3" width="16" height="18" rx="3"/>
       <path d="m10 8 5 4-5 4z"/>
+    </symbol>
+
+    <symbol id="settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 1.5-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.1v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.5-1.5.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.1h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.5-1.5.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V6h2.1v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.5 1.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14h-.2a1.7 1.7 0 0 0-1.6 1z"/>
+    </symbol>
+
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 3 20 6v5c0 5-3.3 8.4-8 10-4.7-1.6-8-5-8-10V6z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+
+    <symbol id="spark" viewBox="0 0 24 24">
+      <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/>
+      <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>
+    </symbol>
+
+    <symbol id="lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2"/>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+
+    <symbol id="cloud" viewBox="0 0 24 24">
+      <path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z"/>
+    </symbol>
+
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/>
+      <circle cx="12" cy="12" r="2.5"/>
+    </symbol>
+
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </symbol>
+
+    <symbol id="logout" viewBox="0 0 24 24">
+      <path d="M10 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5"/>
+      <path d="m14 8 4 4-4 4"/>
+      <path d="M8 12h10"/>
+    </symbol>
+
+    <symbol id="send" viewBox="0 0 24 24">
+      <path d="m4 4 16 8-16 8 3-8z"/>
+      <path d="M7 12h13"/>
+    </symbol>
+
+    <symbol id="close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12"/>
+      <path d="m18 6-12 12"/>
     </symbol>
   </svg>
 
@@ -968,12 +1459,12 @@
     const SUPABASE_URL =
       "https://zxviqnwlzihunajbaful.supabase.co";
 
-    const SUPABASE_PUBLISHABLE_KEY =
+    const SUPABASE_KEY =
       "sb_publishable_sb47TyjzC9V6w0l3XMI_VA_iPPq577I";
 
-    const supabaseClient = window.supabase.createClient(
+    const db = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
+      SUPABASE_KEY,
       {
         auth: {
           persistSession: true,
@@ -983,220 +1474,646 @@
       }
     );
 
+    let currentUser = null;
+    let currentProfile = null;
     let authMode = "login";
+    let tracks = [];
+    let galleryFiles = [];
+    let reelsFiles = [];
 
-    const authScreen = document.getElementById("authScreen");
-    const appScreen = document.getElementById("appScreen");
-    const authForm = document.getElementById("authForm");
-    const authTitle = document.getElementById("authTitle");
-    const authSubtitle = document.getElementById("authSubtitle");
-    const authMessage = document.getElementById("authMessage");
-    const submitButton = document.getElementById("submitButton");
-    const confirmField = document.getElementById("confirmField");
-    const confirmPassword = document.getElementById("confirmPassword");
-    const loginTab = document.getElementById("loginTab");
-    const registerTab = document.getElementById("registerTab");
-    const password = document.getElementById("password");
-    const passwordToggle = document.getElementById("passwordToggle");
+    const $ = (id) => document.getElementById(id);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-    function showMessage(text, type = "") {
-      authMessage.textContent = text;
-      authMessage.className = `message ${type}`;
+    function message(element, text, type = "") {
+      element.textContent = text;
+      element.className = `message ${type}`;
     }
 
     function setAuthMode(mode) {
       authMode = mode;
-
       const register = mode === "register";
 
-      loginTab.classList.toggle("active", !register);
-      registerTab.classList.toggle("active", register);
-      confirmField.classList.toggle("hidden", !register);
+      $("loginTab").classList.toggle("active", !register);
+      $("registerTab").classList.toggle("active", register);
+      $("confirmWrap").classList.toggle("hidden", !register);
 
-      authTitle.textContent = register
+      $("authTitle").textContent = register
         ? "Создание аккаунта"
         : "Вход в MiniOS";
 
-      authSubtitle.textContent = register
+      $("authSubtitle").textContent = register
         ? "Создай личное пространство MiniOS."
         : "Войди в своё личное пространство.";
 
-      submitButton.innerHTML = register
-        ? `Создать аккаунт
-           <svg class="icon"><use href="#i-arrow"></use></svg>`
-        : `Войти в MiniOS
-           <svg class="icon"><use href="#i-arrow"></use></svg>`;
+      $("authSubmit").innerHTML = register
+        ? `Создать аккаунт <svg class="icon"><use href="#arrow"></use></svg>`
+        : `Войти в MiniOS <svg class="icon"><use href="#arrow"></use></svg>`;
 
-      password.setAttribute(
-        "autocomplete",
-        register ? "new-password" : "current-password"
-      );
-
-      showMessage("");
+      message($("authMessage"), "");
     }
 
-    function openApp(user) {
-      const email = user?.email || "user@example.com";
+    async function loadProfile() {
+      const { data, error } = await db
+        .from("profiles")
+        .select("id,email,account_id,role,display_name,avatar_url,created_at")
+        .eq("id", currentUser.id)
+        .single();
 
-      document.getElementById("userEmail").textContent = email;
-      document.getElementById("userAvatar").textContent =
-        email.charAt(0).toUpperCase();
+      if (error) {
+        throw error;
+      }
 
-      authScreen.classList.add("hidden");
-      appScreen.classList.remove("hidden");
+      currentProfile = data;
     }
 
-    function openAuth() {
-      appScreen.classList.add("hidden");
-      authScreen.classList.remove("hidden");
-    }
+    function showApp() {
+      $("authScreen").classList.add("hidden");
+      $("appScreen").classList.remove("hidden");
+      $("bottomNav").classList.remove("hidden");
 
-    async function registerUser(email, passwordValue) {
-      /*
-        Важно:
-        emailRedirectTo специально отсутствует.
-        При отключённом Confirm Email регистрация сразу создаёт сессию.
-      */
+      const email = currentProfile.email || currentUser.email || "";
+      const role = currentProfile.role || "user";
 
-      const { data, error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: passwordValue
+      $("userEmail").textContent = email;
+      $("userRole").textContent = role;
+      $("avatar").textContent = email.charAt(0).toUpperCase();
+
+      $("homeRole").textContent = role;
+      $("homeAccountId").textContent = currentProfile.account_id || "—";
+
+      $$(".admin-only").forEach(element => {
+        const allowed = role === "admin" || role === "owner";
+        element.classList.toggle("hidden", !allowed);
       });
 
-      if (error) {
-        throw error;
+      $("displayName").value = currentProfile.display_name || "";
+
+      if (role === "admin" || role === "owner") {
+        loadAdminUsers();
       }
 
-      if (data.session && data.user) {
-        openApp(data.user);
-        return;
-      }
-
-      /*
-        Если сессии нет, значит Confirm Email всё ещё включён
-        в настройках Supabase.
-      */
-      showMessage(
-        "Аккаунт создан, но Supabase всё ещё требует подтверждение почты. Отключи Confirm Email в настройках проекта.",
-        "error"
-      );
+      loadPosts();
+      updateCounters();
     }
 
-    async function loginUser(email, passwordValue) {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: passwordValue
-        });
-
-      if (error) {
-        throw error;
-      }
-
-      if (data.user) {
-        openApp(data.user);
-      }
+    function showAuth() {
+      $("appScreen").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
     }
 
-    authForm.addEventListener("submit", async (event) => {
+    async function register(email, password) {
+      const { data, error } = await db.auth.signUp({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      if (!data.session) {
+        throw new Error(
+          "Регистрация создана, но Supabase требует подтверждение email. Отключи Confirm email в Authentication → Providers → Email."
+        );
+      }
+
+      currentUser = data.user;
+      await loadProfile();
+      showApp();
+    }
+
+    async function login(email, password) {
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      currentUser = data.user;
+      await loadProfile();
+      showApp();
+    }
+
+    $("authForm").addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      const email = document.getElementById("email").value.trim();
-      const passwordValue = password.value;
-      const confirmValue = confirmPassword.value;
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const confirm = $("confirmPassword").value;
 
-      if (!email || !passwordValue) {
-        showMessage("Заполни email и пароль.", "error");
+      if (password.length < 6) {
+        message($("authMessage"), "Пароль должен содержать минимум 6 символов.", "error");
         return;
       }
 
-      if (passwordValue.length < 6) {
-        showMessage("Пароль должен содержать минимум 6 символов.", "error");
+      if (authMode === "register" && password !== confirm) {
+        message($("authMessage"), "Пароли не совпадают.", "error");
         return;
       }
 
-      if (authMode === "register" && passwordValue !== confirmValue) {
-        showMessage("Пароли не совпадают.", "error");
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.style.opacity = ".6";
-      showMessage("Проверяем данные...");
+      $("authSubmit").disabled = true;
+      message($("authMessage"), "Проверяем данные...");
 
       try {
         if (authMode === "register") {
-          await registerUser(email, passwordValue);
+          await register(email, password);
         } else {
-          await loginUser(email, passwordValue);
+          await login(email, password);
         }
       } catch (error) {
         console.error(error);
 
-        let message = error?.message || "Произошла ошибка.";
+        let text = error.message || "Произошла ошибка.";
 
-        if (message.toLowerCase().includes("invalid login credentials")) {
-          message = "Неверный email или пароль.";
+        if (text.toLowerCase().includes("invalid login credentials")) {
+          text = "Неверный email или пароль.";
         }
 
-        if (message.toLowerCase().includes("user already registered")) {
-          message = "Этот email уже зарегистрирован. Попробуй войти.";
+        if (text.toLowerCase().includes("already registered")) {
+          text = "Этот email уже зарегистрирован.";
         }
 
-        showMessage(message, "error");
+        message($("authMessage"), text, "error");
       } finally {
-        submitButton.disabled = false;
-        submitButton.style.opacity = "1";
+        $("authSubmit").disabled = false;
       }
     });
 
-    loginTab.addEventListener("click", () => {
+    $("loginTab").addEventListener("click", () => setAuthMode("login"));
+    $("registerTab").addEventListener("click", () => setAuthMode("register"));
+
+    $("showPassword").addEventListener("click", () => {
+      $("password").type =
+        $("password").type === "password" ? "text" : "password";
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      await db.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      showAuth();
+      $("authForm").reset();
       setAuthMode("login");
     });
 
-    registerTab.addEventListener("click", () => {
-      setAuthMode("register");
-    });
-
-    passwordToggle.addEventListener("click", () => {
-      const hidden = password.type === "password";
-      password.type = hidden ? "text" : "password";
-    });
-
-    document
-      .getElementById("logoutButton")
-      .addEventListener("click", async () => {
-        const { error } = await supabaseClient.auth.signOut();
-
-        if (error) {
-          showMessage(error.message, "error");
-          return;
-        }
-
-        authForm.reset();
-        setAuthMode("login");
-        openAuth();
+    function openPage(page) {
+      $$(".page").forEach(item => {
+        item.classList.toggle("active", item.id === `${page}Page`);
       });
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        openApp(session.user);
-      } else {
-        openAuth();
-      }
+      $$(".nav-button").forEach(item => {
+        item.classList.toggle("active", item.dataset.page === page);
+      });
+
+      if (page === "feed") loadPosts();
+      if (page === "admin") loadAdminUsers();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $$("[data-page]").forEach(button => {
+      button.addEventListener("click", () => openPage(button.dataset.page));
     });
 
+    function updateCounters() {
+      $("musicCount").textContent = tracks.length;
+      $("fileCount").textContent = galleryFiles.length + reelsFiles.length;
+    }
+
+    function renderTracks() {
+      if (!tracks.length) {
+        $("trackList").innerHTML = `
+          <div class="empty">
+            Музыкальных файлов пока нет.
+          </div>
+        `;
+        return;
+      }
+
+      $("trackList").innerHTML = tracks.map((track, index) => `
+        <div class="track glass">
+          <div class="track-cover">
+            <svg class="icon"><use href="#music"></use></svg>
+          </div>
+
+          <div class="track-info">
+            <strong>${escapeHtml(track.name)}</strong>
+            <span>Локальный аудиофайл</span>
+          </div>
+
+          <button class="secondary play-track" data-index="${index}">
+            Воспроизвести
+          </button>
+        </div>
+      `).join("");
+
+      $$(".play-track").forEach(button => {
+        button.addEventListener("click", () => {
+          const track = tracks[Number(button.dataset.index)];
+          $("audioPlayer").src = track.url;
+          $("audioPlayer").play().catch(() => {});
+        });
+      });
+    }
+
+    function renderFiles(files, target) {
+      if (!files.length) {
+        $(target).innerHTML = `
+          <div class="empty" style="grid-column:1/-1">
+            Файлов пока нет.
+          </div>
+        `;
+        return;
+      }
+
+      $(target).innerHTML = files.map(file => {
+        const isVideo = file.type.startsWith("video");
+
+        return `
+          <div class="file-card">
+            ${
+              isVideo
+                ? `<video src="${file.url}" controls></video>`
+                : `<img src="${file.url}" alt="${escapeHtml(file.name)}">`
+            }
+
+            <div class="file-type">
+              <svg class="icon">
+                <use href="#${isVideo ? "play" : "image"}"></use>
+              </svg>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("musicInput").addEventListener("change", (event) => {
+      for (const file of event.target.files) {
+        tracks.push({
+          name: file.name,
+          type: file.type,
+          url: URL.createObjectURL(file)
+        });
+      }
+
+      renderTracks();
+      updateCounters();
+      event.target.value = "";
+    });
+
+    $("galleryInput").addEventListener("change", (event) => {
+      for (const file of event.target.files) {
+        galleryFiles.push({
+          name: file.name,
+          type: file.type,
+          url: URL.createObjectURL(file)
+        });
+      }
+
+      renderFiles(galleryFiles, "galleryGrid");
+      updateCounters();
+      event.target.value = "";
+    });
+
+    $("reelsInput").addEventListener("change", (event) => {
+      for (const file of event.target.files) {
+        reelsFiles.push({
+          name: file.name,
+          type: file.type,
+          url: URL.createObjectURL(file)
+        });
+      }
+
+      renderFiles(reelsFiles, "reelsGrid");
+      updateCounters();
+      event.target.value = "";
+    });
+
+    async function loadPosts() {
+      const { data, error } = await db
+        .from("posts")
+        .select("id,user_id,text,visibility,created_at")
+        .or(`visibility.eq.public,user_id.eq.${currentUser.id}`)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        $("feedList").innerHTML = `
+          <div class="empty">
+            Таблица публикаций ещё не создана в Supabase.
+            <br><br>
+            Выполни SQL из инструкции под кодом.
+          </div>
+        `;
+        return;
+      }
+
+      if (!data.length) {
+        $("feedList").innerHTML = `
+          <div class="empty">Публикаций пока нет.</div>
+        `;
+        return;
+      }
+
+      $("feedList").innerHTML = data.map(post => `
+        <article class="post glass">
+          <div class="post-head">
+            <strong>${post.user_id === currentUser.id ? "Твоя публикация" : "Публичная публикация"}</strong>
+            <span class="privacy">
+              ${post.visibility === "public" ? "Публичная" : "Приватная"}
+            </span>
+          </div>
+
+          <div class="post-body">${escapeHtml(post.text)}</div>
+
+          <div class="post-meta">
+            ${new Date(post.created_at).toLocaleString("ru-RU")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    $("postForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const text = $("postText").value.trim();
+      const visibility = $("postVisibility").value;
+
+      if (!text) {
+        message($("postMessage"), "Напиши текст публикации.", "error");
+        return;
+      }
+
+      const { error } = await db
+        .from("posts")
+        .insert({
+          user_id: currentUser.id,
+          text,
+          visibility
+        });
+
+      if (error) {
+        message($("postMessage"), error.message, "error");
+        return;
+      }
+
+      $("postText").value = "";
+      message($("postMessage"), "Публикация создана.", "success");
+      loadPosts();
+    });
+
+    async function loadAdminUsers() {
+      if (!currentProfile) return;
+      if (!["admin", "owner"].includes(currentProfile.role)) return;
+
+      const { data, error } = await db
+        .from("profiles")
+        .select("id,email,account_id,role,display_name,created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        $("adminList").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      $("adminList").innerHTML = data.map(user => `
+        <div class="admin-row glass">
+          <div class="admin-user">
+            <strong>${escapeHtml(user.display_name || user.email || "Без имени")}</strong>
+            <span>${escapeHtml(user.email || "")}</span>
+            <span>${escapeHtml(user.account_id || "")} · ${escapeHtml(user.role)}</span>
+          </div>
+
+          <button class="secondary copy-id" data-id="${escapeHtml(user.account_id || "")}">
+            Скопировать ID
+          </button>
+        </div>
+      `).join("");
+
+      $$(".copy-id").forEach(button => {
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.id);
+          button.textContent = "Скопировано";
+          setTimeout(() => button.textContent = "Скопировать ID", 1200);
+        });
+      });
+    }
+
+    $("changeRoleButton").addEventListener("click", async () => {
+      if (currentProfile.role !== "owner") {
+        message($("adminMessage"), "Только owner может менять роли.", "error");
+        return;
+      }
+
+      const accountId = $("targetAccountId").value.trim();
+      const role = $("targetRole").value;
+
+      if (!accountId) {
+        message($("adminMessage"), "Введи ID аккаунта.", "error");
+        return;
+      }
+
+      const { error } = await db.rpc("set_user_role", {
+        target_account_id: accountId,
+        new_role: role
+      });
+
+      if (error) {
+        message($("adminMessage"), error.message, "error");
+        return;
+      }
+
+      message($("adminMessage"), "Роль пользователя изменена.", "success");
+      $("targetAccountId").value = "";
+      loadAdminUsers();
+    });
+
+    $("saveProfile").addEventListener("click", async () => {
+      const name = $("displayName").value.trim();
+
+      const { error } = await db.rpc("update_my_profile", {
+        new_display_name: name,
+        new_avatar_url: null
+      });
+
+      if (error) {
+        message($("profileMessage"), error.message, "error");
+        return;
+      }
+
+      currentProfile.display_name = name;
+      message($("profileMessage"), "Профиль сохранён.", "success");
+    });
+
+    $("themeButton").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem(
+        "minios-theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+      );
+    });
+
+    function openAssistant() {
+      $("assistant").classList.add("open");
+    }
+
+    function closeAssistant() {
+      $("assistant").classList.remove("open");
+    }
+
+    $("openAssistant").addEventListener("click", openAssistant);
+    $("closeAssistant").addEventListener("click", closeAssistant);
+
+    $("clearChat").addEventListener("click", () => {
+      $("assistantBody").innerHTML = `
+        <div class="message-bubble">
+          Чат очищен. Можешь начать новый диалог.
+        </div>
+      `;
+    });
+
+    function assistantAnswer(command) {
+      const value = command.toLowerCase();
+
+      if (value.includes("музык")) {
+        closeAssistant();
+        openPage("music");
+        return "Открываю музыку.";
+      }
+
+      if (value.includes("галере")) {
+        closeAssistant();
+        openPage("gallery");
+        return "Открываю галерею.";
+      }
+
+      if (value.includes("reels") || value.includes("рилс")) {
+        closeAssistant();
+        openPage("reels");
+        return "Открываю Reels.";
+      }
+
+      if (value.includes("лент")) {
+        closeAssistant();
+        openPage("feed");
+        return "Открываю ленту.";
+      }
+
+      if (value.includes("админ")) {
+        if (["admin", "owner"].includes(currentProfile.role)) {
+          closeAssistant();
+          openPage("admin");
+          return "Открываю админ-панель.";
+        }
+
+        return "У тебя нет доступа к админ-панели.";
+      }
+
+      if (value.startsWith("стань ")) {
+        const character = command.slice(6).trim();
+        document.querySelector(".assistant-title .muted").textContent =
+          `Персонаж: ${character}`;
+
+        return `Хорошо. Теперь я общаюсь в стиле персонажа «${character}».`;
+      }
+
+      if (value.includes("кто ты")) {
+        return "Я Nova Assistant внутри MiniOS. Могу открывать разделы и выполнять команды интерфейса.";
+      }
+
+      return "Я работаю в локальном режиме интерфейса. Попробуй попросить открыть музыку, галерею, ленту, Reels или админ-панель.";
+    }
+
+    function addAssistantMessage(text, user = false) {
+      const element = document.createElement("div");
+      element.className = `message-bubble${user ? " user" : ""}`;
+      element.textContent = text;
+      $("assistantBody").appendChild(element);
+      $("assistantBody").scrollTop = $("assistantBody").scrollHeight;
+    }
+
+    $("assistantForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const input = $("assistantInput");
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      addAssistantMessage(text, true);
+      input.value = "";
+
+      setTimeout(() => {
+        addAssistantMessage(assistantAnswer(text));
+      }, 250);
+    });
+
+    $$(".quick").forEach(button => {
+      button.addEventListener("click", () => {
+        const text = button.dataset.command;
+        addAssistantMessage(text, true);
+
+        setTimeout(() => {
+          addAssistantMessage(assistantAnswer(text));
+        }, 250);
+      });
+    });
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
     async function init() {
+      if (localStorage.getItem("minios-theme") === "light") {
+        document.body.classList.add("light");
+      }
+
       const {
         data: { session }
-      } = await supabaseClient.auth.getSession();
+      } = await db.auth.getSession();
 
       if (session?.user) {
-        openApp(session.user);
+        currentUser = session.user;
+
+        try {
+          await loadProfile();
+          showApp();
+        } catch (error) {
+          console.error(error);
+          showAuth();
+        }
       } else {
-        openAuth();
+        showAuth();
       }
+
+      renderTracks();
+      renderFiles(galleryFiles, "galleryGrid");
+      renderFiles(reelsFiles, "reelsGrid");
+      updateCounters();
     }
+
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user && !currentUser) {
+        currentUser = session.user;
+
+        try {
+          await loadProfile();
+          showApp();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      if (!session) {
+        currentUser = null;
+        currentProfile = null;
+        showAuth();
+      }
+    });
 
     init();
   </script>
